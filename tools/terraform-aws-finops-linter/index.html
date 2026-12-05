@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terraform AWS FinOps & Security Linter (Free Browser Waste Checker)</title>
+  <meta name="description" content="Paste Terraform (.tf) HCL code to instantly catch gp2 EBS waste, x86 vs Graviton overspend, expensive NAT Gateways, and unencrypted storage — 100% locally in your browser." />
+  <link rel="canonical" href="https://gabhack.github.io/aws-cloud-tools/tools/terraform-aws-finops-linter/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Terraform AWS FinOps & Security Linter (Free Browser Waste Checker)" />
+  <meta property="og:description" content="Paste Terraform (.tf) HCL code to instantly catch gp2 EBS waste, x86 vs Graviton overspend, expensive NAT Gateways, and unencrypted storage — 100% locally in your browser." />
+  <meta property="og:url" content="https://gabhack.github.io/aws-cloud-tools/tools/terraform-aws-finops-linter/" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Terraform AWS FinOps & Waste Linter", "url": "https://gabhack.github.io/aws-cloud-tools/tools/terraform-aws-finops-linter/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any (Browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why switch EBS volumes from gp2 to gp3 in Terraform?", "acceptedAnswer": {"@type": "Answer", "text": "AWS EBS gp3 volumes cost 20% less per GB ($0.08 vs $0.10) and include 3,000 baseline IOPS + 125 MB/s throughput free regardless of volume size."}}, {"@type": "Question", "name": "How much does a single idle AWS NAT Gateway cost?", "acceptedAnswer": {"@type": "Answer", "text": "Each NAT Gateway costs ~$32.85/month ($0.045/hr) plus $0.045/GB processed. Replacing NAT Gateways for S3/DynamoDB traffic with free Gateway VPC Endpoints saves hundreds per year."}}]}]}</script>
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y8NYSKT483"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Y8NYSKT483');
+</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../">
+        <span class="brand-mark">AC</span>
+        <span>AWS Cloud &amp; AI DevTools</span>
+      </a>
+      <nav class="nav">
+        <a href="../../">All 6 Tools</a>
+        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
+        <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
+        <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
+        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Pro Kits ($19.99+)</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 6 Tools</a> / Terraform FinOps Linter</div>
+        <section class="hero" style="padding-top:0.8rem;">
+          <span class="badge">TERRAFORM · FINOPS AS CODE</span>
+          <h1>Terraform AWS FinOps & Waste Linter</h1>
+          <p class="lead">Catch expensive AWS infrastructure mistakes before `terraform apply`. Paste any Terraform HCL snippet below for instant FinOps + security checks.</p>
+        </section>
+        
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="tfInput">Paste Terraform (.tf) AWS Code</label>
+            <textarea id="tfInput" rows="15" class="code-area">resource "aws_ebs_volume" "app_data" {
+  availability_zone = "us-east-1a"
+  size              = 500
+  type              = "gp2"
+}
+
+resource "aws_instance" "api" {
+  ami           = "ami-123456"
+  instance_type = "m5.xlarge"
+}
+
+resource "aws_nat_gateway" "nat" {
+  allocation_id = aws_eip.nat.id
+  subnet_id     = aws_subnet.pub.id
+}</textarea>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="lintTF()">Lint Terraform for Waste →</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="lbl">FinOps &amp; Security Findings</div>
+            <div id="tfScore" class="score-pill">Click "Lint Terraform" to scan</div>
+            <div id="tfFindings" class="findings"></div>
+          </div>
+        </div>
+        <script>
+        function lintTF(){
+          const txt = document.getElementById('tfInput').value;
+          const findings = [];
+          if (/type\s*=\s*"gp2"/i.test(txt)) findings.push(['HIGH', 'EBS gp2 detected: Switch to type = "gp3" for instant 20% storage savings + 3,000 baseline IOPS.']);
+          if (/instance_type\s*=\s*"(m5|c5|r5|t3)\./i.test(txt)) findings.push(['MEDIUM', 'Legacy x86 instance family (m5/c5/r5/t3): Evaluate AWS Graviton (m7g/c7g/t4g) for ~20% lower cost & higher performance.']);
+          if (/aws_nat_gateway/i.test(txt) && !/aws_vpc_endpoint/i.test(txt)) findings.push(['MEDIUM', 'NAT Gateway (~$32.85/mo + $0.045/GB) without Gateway VPC Endpoints: Add free S3/DynamoDB Gateway Endpoints to cut data processing fees.']);
+          if (/aws_ebs_volume/i.test(txt) && !/encrypted\s*=\s*true/i.test(txt)) findings.push(['HIGH', 'Unencrypted EBS volume: Add encrypted = true to meet AWS security & compliance baselines.']);
+          if (/aws_db_instance/i.test(txt) && /publicly_accessible\s*=\s*true/i.test(txt)) findings.push(['CRITICAL', 'Publicly accessible RDS instance detected: Set publicly_accessible = false and place in private subnets.']);
+          const sc = document.getElementById('tfScore');
+          sc.className = 'score-pill ' + (findings.length === 0 ? 'good' : findings.length <= 2 ? 'warn' : 'bad');
+          sc.textContent = findings.length ? `${findings.length} FinOps / Security Optimization(s) Found` : 'Clean Terraform Snippet!';
+          document.getElementById('tfFindings').innerHTML = findings.length
+            ? findings.map(f => `<div class="finding f-${f[0].toLowerCase()}"><strong>[${f[0]}]</strong> ${f[1]}</div>`).join('')
+            : '<div class="finding f-good"><strong>[PASS]</strong> No common AWS FinOps waste patterns detected.</div>';
+        }
+        window.addEventListener('DOMContentLoaded', lintTF);
+        </script>
+        
+        <section class="cta-box">
+          <div>
+            <strong>Want automated Terraform FinOps checks on every Pull Request?</strong>
+            <div style="color:var(--muted); font-size:0.88rem; margin-top:0.2rem;">Built by TuringTec · Zero SaaS lock-in · Instant access.</div>
+          </div>
+          <a class="btn btn-primary" href="https://github.com/gabhack/aws-finops-guard" target="_blank" rel="noopener">Install AWS FinOps Guard (CLI + VS Code) →</a>
+        </section>
+        <section class="faq">
+          <h2>Frequently Asked Questions</h2>
+          <div class="faq-item"><h3>Why switch EBS volumes from gp2 to gp3 in Terraform?</h3><p>AWS EBS gp3 volumes cost 20% less per GB ($0.08 vs $0.10) and include 3,000 baseline IOPS + 125 MB/s throughput free regardless of volume size.</p></div><div class="faq-item"><h3>How much does a single idle AWS NAT Gateway cost?</h3><p>Each NAT Gateway costs ~$32.85/month ($0.045/hr) plus $0.045/GB processed. Replacing NAT Gateways for S3/DynamoDB traffic with free Gateway VPC Endpoints saves hundreds per year.</p></div>
+        </section>
+        <div style="margin-top:1.2rem; font-size:0.86rem; color:var(--muted);">More free AWS &amp; AI tools: <a href="../aws-iam-policy-auditor/">IAM Policy Auditor</a> · <a href="../aws-bedrock-llm-cost-calculator/">Bedrock & LLM Cost Calc</a> · <a href="../aws-eventbridge-cron-builder/">EventBridge Cron Builder</a> · <a href="../aws-fargate-ecs-cost-calculator/">ECS Fargate Cost Calc</a> · <a href="../aws-dynamodb-cost-calculator/">DynamoDB Cost Calc</a></div>
+        
+    <footer>
+      <div>© 2026 TuringTec · 100% Client-Side Browser Tools (Zero Cloud Credentials Uploaded) · Updated 2026-12-05</div>
+      <div>
+        <a href="https://github.com/gabhack/aws-finops-guard" target="_blank" rel="noopener">AWS FinOps Guard</a> ·
+        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab (2,860 Qs)</a> ·
+        <a href="https://turingagentes.com/" target="_blank" rel="noopener">TuringAgentes.com</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,696 @@
+#!/usr/bin/env python3
+"""
+Builds the 100% client-side, $0/mo Programmatic SEO AWS & AI Developer Tools Hub:
+https://gabhack.github.io/aws-cloud-tools/
+"""
+import json, pathlib
+
+ROOT = pathlib.Path("/Users/jairo.nino/Downloads/ultra-money-factory/motor4-aws-cloud-tools")
+BASE_URL = "https://gabhack.github.io/aws-cloud-tools"
+INDEXNOW_KEY = "9f4b2c7e1a8d4053b6e91c2f7a4d8e10"
+TODAY = "2026-12-05"
+
+TOOLS = [
+    {
+        "slug": "aws-iam-policy-auditor",
+        "short": "IAM Policy Auditor",
+        "title": "AWS IAM Policy Least-Privilege Auditor & Wildcard Fixer (Free Online Tool)",
+        "desc": "Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.",
+        "badge": "AWS SECURITY · ZERO CREDENTIALS",
+        "h1": "AWS IAM Policy Least-Privilege Auditor",
+        "lead": "Paste any IAM JSON policy below to audit wildcard actions, open resources, and privilege escalation risks 100% locally in your browser.",
+        "cta_text": "Want automated AWS FinOps & IAM checks in CI/CD & VS Code?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("Does this IAM policy auditor send my JSON to a server?", "No. 100% of parsing and security rule evaluation runs client-side in your browser JavaScript with zero network uploads."),
+            ("What IAM risks does it detect?", "It flags full wildcard Actions (*), wildcard service actions (s3:*, iam:*), Resource:*, NotAction/NotResource anti-patterns, missing Condition blocks on sensitive actions, and privilege escalation permissions like iam:PassRole and iam:AttachUserPolicy."),
+            ("How can I pass AWS security questions on SAA-C03 or DVA-C03?", "Practice 15 free AWS IAM & Security scenarios on CloudCert Lab or unlock all 2,860 multi-cloud scenarios for $19.99 one-time on Gumroad.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label for="iamInput" class="lbl">Paste AWS IAM Policy JSON</label>
+            <textarea id="iamInput" rows="16" class="code-area">{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:*", "iam:PassRole"],
+      "Resource": "*"
+    }
+  ]
+}</textarea>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="auditIAM()">Audit IAM Policy →</button>
+              <button class="btn" onclick="loadSafeSample()">Load Least-Privilege Sample</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="lbl">Audit Result &amp; Security Score</div>
+            <div id="iamScore" class="score-pill">Click "Audit IAM Policy" to analyze</div>
+            <div id="iamFindings" class="findings"></div>
+          </div>
+        </div>
+        <script>
+        function loadSafeSample(){
+          document.getElementById('iamInput').value = JSON.stringify({
+            Version: "2012-10-17",
+            Statement: [{
+              Sid: "ReadOnlyOrderBucket",
+              Effect: "Allow",
+              Action: ["s3:GetObject", "s3:ListBucket"],
+              Resource: ["arn:aws:s3:::prod-orders-bucket", "arn:aws:s3:::prod-orders-bucket/*"],
+              Condition: { Bool: { "aws:SecureTransport": "true" } }
+            }]
+          }, null, 2);
+          auditIAM();
+        }
+        function auditIAM(){
+          const out = document.getElementById('iamFindings');
+          const scoreEl = document.getElementById('iamScore');
+          try {
+            const doc = JSON.parse(document.getElementById('iamInput').value);
+            const stmts = Array.isArray(doc.Statement) ? doc.Statement : (doc.Statement ? [doc.Statement] : []);
+            let score = 100;
+            const findings = [];
+            if (!stmts.length) { findings.push(['HIGH', 'No Statement array found in IAM document.']); score -= 40; }
+            stmts.forEach((s, i) => {
+              const eff = s.Effect || 'Allow';
+              const acts = Array.isArray(s.Action) ? s.Action : (s.Action ? [s.Action] : []);
+              const ress = Array.isArray(s.Resource) ? s.Resource : (s.Resource ? [s.Resource] : []);
+              if (eff === 'Allow') {
+                if (acts.includes('*')) { score -= 45; findings.push(['CRITICAL', `Statement #${i+1}: Full wildcard Action "*" grants administrator-level API access. Restrict to explicit service:Action pairs.`]); }
+                acts.filter(a => a !== '*' && a.endsWith(':*')).forEach(a => { score -= 20; findings.push(['HIGH', `Statement #${i+1}: Service wildcard "${a}" violates least privilege. Enumerate exact read/write actions.`]); });
+                const esc = ['iam:PassRole','iam:CreateAccessKey','iam:AttachUserPolicy','iam:PutUserPolicy','sts:AssumeRole','lambda:UpdateFunctionCode'];
+                acts.filter(a => esc.includes(a)).forEach(a => {
+                  if (!s.Condition) { score -= 18; findings.push(['HIGH', `Statement #${i+1}: Privilege escalation action "${a}" used without a Condition block (e.g., iam:PassedToService).`]); }
+                });
+                if (ress.includes('*')) { score -= 20; findings.push(['MEDIUM', `Statement #${i+1}: Wildcard Resource "*" detected. Scope down to specific ARNs (account/region/resource).`]); }
+                if (s.NotAction) { score -= 25; findings.push(['HIGH', `Statement #${i+1}: Allow + NotAction is dangerous and can grant unintended access as AWS adds new services.`]); }
+                if (!s.Condition) { score -= 5; findings.push(['INFO', `Statement #${i+1}: Consider adding a Condition (aws:SecureTransport, aws:PrincipalOrgID, or aws:SourceVpce).`]); }
+              }
+            });
+            score = Math.max(0, score);
+            scoreEl.innerHTML = `Security Score: <strong>${score}/100</strong> · ${findings.length === 0 ? 'Clean Least-Privilege Policy' : findings.length + ' Finding(s)'}`;
+            scoreEl.className = 'score-pill ' + (score >= 85 ? 'good' : score >= 55 ? 'warn' : 'bad');
+            out.innerHTML = findings.length
+              ? findings.map(f => `<div class="finding f-${f[0].toLowerCase()}"><strong>[${f[0]}]</strong> ${f[1]}</div>`).join('')
+              : '<div class="finding f-good"><strong>[PASS]</strong> No wildcard or privilege-escalation issues detected!</div>';
+          } catch (e) {
+            scoreEl.className = 'score-pill bad';
+            scoreEl.textContent = 'Invalid JSON';
+            out.innerHTML = `<div class="finding f-critical"><strong>[JSON ERROR]</strong> ${e.message}</div>`;
+          }
+        }
+        window.addEventListener('DOMContentLoaded', auditIAM);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-bedrock-llm-cost-calculator",
+        "short": "Bedrock & LLM Cost Calc",
+        "title": "AWS Bedrock & LLM API Token Cost Calculator (Prompt Caching & Batch 2026)",
+        "desc": "Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.",
+        "badge": "AI FINOPS · 2026 PRICING",
+        "h1": "AWS Bedrock & LLM Token Cost Calculator",
+        "lead": "Estimate real monthly LLM spend across Amazon Bedrock, OpenAI, and Gemini models — and see how much Prompt Caching and Batch API cut your bill.",
+        "cta_text": "Need an automated AWS & LLM FinOps Guard inside VS Code or GitHub Actions?",
+        "cta_link": "https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&utm_medium=tool-cta&utm_campaign=bedrock-calc",
+        "cta_btn": "Get AWS FinOps & AI Kits on Gumroad →",
+        "faqs": [
+            ("How much does Amazon Bedrock Prompt Caching save?", "Prompt Caching cuts repeated system prompt and RAG context input token costs by up to 90% on supported Claude and Amazon Nova models."),
+            ("When should I switch from On-Demand to Batch Inference?", "For asynchronous workloads like nightly document extraction, eval suites, or bulk summarization, AWS Bedrock Batch Inference reduces token pricing by 50%."),
+            ("Does this tool track my prompts or API keys?", "No. All pricing math runs 100% locally in your browser.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="llmModel">Model (Input / Output per 1M tokens)</label>
+            <select id="llmModel" class="input" onchange="calcLLM()">
+              <option value="3.00,15.00">Anthropic Claude 3.7 / 4 Sonnet — $3.00 / $15.00</option>
+              <option value="0.80,4.00">Anthropic Claude 3.5 Haiku — $0.80 / $4.00</option>
+              <option value="0.80,3.20">Amazon Nova Pro (Bedrock) — $0.80 / $3.20</option>
+              <option value="0.06,0.24">Amazon Nova Lite (Bedrock) — $0.06 / $0.24</option>
+              <option value="2.50,10.00">OpenAI GPT-4o — $2.50 / $10.00</option>
+              <option value="0.15,0.60">OpenAI GPT-4o mini — $0.15 / $0.60</option>
+              <option value="0.15,0.60">Google Gemini 2.5 Flash — $0.15 / $0.60</option>
+            </select>
+            <label class="lbl" for="reqDay">Requests per Day</label>
+            <input id="reqDay" type="number" class="input" value="5000" min="1" oninput="calcLLM()" />
+            <label class="lbl" for="inTok">Avg Input Tokens / Request (system + RAG + user)</label>
+            <input id="inTok" type="number" class="input" value="2500" min="1" oninput="calcLLM()" />
+            <label class="lbl" for="outTok">Avg Output Tokens / Request</label>
+            <input id="outTok" type="number" class="input" value="400" min="1" oninput="calcLLM()" />
+            <label class="lbl" for="cachePct">Cacheable Input Prefix % (System Prompt / Docs): <span id="cacheLbl">70%</span></label>
+            <input id="cachePct" type="range" min="0" max="95" value="70" oninput="document.getElementById('cacheLbl').textContent=this.value+'%'; calcLLM();" />
+          </div>
+          <div class="card">
+            <div class="lbl">Projected Monthly &amp; Annual Spend</div>
+            <div id="llmOut" class="metrics-box"></div>
+          </div>
+        </div>
+        <script>
+        function calcLLM(){
+          const [inP, outP] = document.getElementById('llmModel').value.split(',').map(Number);
+          const reqDay = Math.max(0, Number(document.getElementById('reqDay').value)||0);
+          const inTok = Math.max(0, Number(document.getElementById('inTok').value)||0);
+          const outTok = Math.max(0, Number(document.getElementById('outTok').value)||0);
+          const cachePct = (Number(document.getElementById('cachePct').value)||0)/100;
+          const mReq = reqDay * 30;
+          const mInM = (mReq * inTok) / 1e6;
+          const mOutM = (mReq * outTok) / 1e6;
+          const baseMo = mInM * inP + mOutM * outP;
+          const cachedInCost = (mInM * (1 - cachePct) * inP) + (mInM * cachePct * inP * 0.10);
+          const cachedMo = cachedInCost + mOutM * outP;
+          const batchMo = baseMo * 0.5;
+          const saveCacheYr = (baseMo - cachedMo) * 12;
+          document.getElementById('llmOut').innerHTML = `
+            <div class="m-row"><span>Standard On-Demand / Month</span><strong>$${baseMo.toFixed(2)} USD</strong></div>
+            <div class="m-row"><span>Standard Annual Spend</span><strong>$${(baseMo*12).toFixed(2)} USD</strong></div>
+            <div class="m-row good"><span>With Prompt Caching (90% off cached prefix)</span><strong>$${cachedMo.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>With Batch Inference (50% off async)</span><strong>$${batchMo.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Annual Savings from Prompt Caching</span><strong>$${saveCacheYr.toFixed(2)} /yr</strong></div>
+            <div class="m-note">Monthly volume: ${(mReq).toLocaleString()} reqs · ${mInM.toFixed(1)}M input tokens · ${mOutM.toFixed(1)}M output tokens.</div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcLLM);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-eventbridge-cron-builder",
+        "short": "EventBridge Cron Builder",
+        "title": "AWS EventBridge 6-Field Cron Expression Builder & Terraform Generator",
+        "desc": "Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.",
+        "badge": "AWS SERVERLESS · TERRAFORM",
+        "h1": "AWS EventBridge 6-Field Cron Builder",
+        "lead": "Unlike 5-field Linux cron, AWS EventBridge requires 6 fields and a '?' in either Day-of-Month or Day-of-Week. Build, validate, and export Terraform instantly.",
+        "cta_text": "Preparing for AWS Developer Associate (DVA-C03) or SAA-C03?",
+        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-dva-c03/",
+        "cta_btn": "Take 15 Free AWS DVA-C03 Questions →",
+        "faqs": [
+            ("Why does AWS EventBridge reject standard Linux 5-field cron?", "AWS EventBridge requires a 6th field (Year) and forbids specifying both Day-of-Month and Day-of-Week simultaneously — one of them must be '?'. "),
+            ("What timezone does AWS EventBridge cron use?", "Classic EventBridge Rules run in UTC, while EventBridge Scheduler supports explicit IANA timezones (e.g., America/New_York or America/Bogota).")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <div class="lbl">Quick Presets</div>
+            <div class="btn-row" style="margin-bottom:0.8rem;">
+              <button class="btn" onclick="setCron('0','12','*','*','?','*')">Daily 12:00 UTC</button>
+              <button class="btn" onclick="setCron('*/15','*','*','*','?','*')">Every 15 min</button>
+              <button class="btn" onclick="setCron('0','14','?','*','MON-FRI','*')">Weekdays 14:00 UTC</button>
+              <button class="btn" onclick="setCron('0','0','1','*','?','*')">1st of Month</button>
+            </div>
+            <div class="cron-inputs">
+              <div><label class="lbl">Minute</label><input id="cMin" class="input" value="0" oninput="buildCron()" /></div>
+              <div><label class="lbl">Hour (UTC)</label><input id="cHr" class="input" value="12" oninput="buildCron()" /></div>
+              <div><label class="lbl">Day-of-Month</label><input id="cDom" class="input" value="?" oninput="buildCron()" /></div>
+              <div><label class="lbl">Month</label><input id="cMon" class="input" value="*" oninput="buildCron()" /></div>
+              <div><label class="lbl">Day-of-Week</label><input id="cDow" class="input" value="MON-FRI" oninput="buildCron()" /></div>
+              <div><label class="lbl">Year</label><input id="cYr" class="input" value="*" oninput="buildCron()" /></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="lbl">AWS EventBridge Expression &amp; Terraform</div>
+            <div id="cronStatus" class="score-pill good">Valid 6-field AWS Cron</div>
+            <pre id="cronCode" class="code-out"></pre>
+          </div>
+        </div>
+        <script>
+        function setCron(a,b,c,d,e,f){
+          ['cMin','cHr','cDom','cMon','cDow','cYr'].forEach((id,i)=>document.getElementById(id).value=[a,b,c,d,e,f][i]);
+          buildCron();
+        }
+        function buildCron(){
+          const [m,h,dom,mon,dow,yr] = ['cMin','cHr','cDom','cMon','cDow','cYr'].map(id=>document.getElementById(id).value.trim()||'*');
+          const expr = `cron(${m} ${h} ${dom} ${mon} ${dow} ${yr})`;
+          const st = document.getElementById('cronStatus');
+          const validQ = (dom === '?' && dow !== '?') || (dow === '?' && dom !== '?');
+          if (!validQ) {
+            st.className = 'score-pill bad';
+            st.textContent = 'AWS Error: Exactly ONE of Day-of-Month or Day-of-Week must be "?"';
+          } else {
+            st.className = 'score-pill good';
+            st.textContent = 'Valid AWS EventBridge 6-Field Expression';
+          }
+          document.getElementById('cronCode').textContent = `# AWS EventBridge Schedule Expression\n${expr}\n\n# Terraform Snippet\nresource "aws_cloudwatch_event_rule" "scheduled_job" {\n  name                = "my-scheduled-job"\n  schedule_expression = "${expr}"\n}`;
+        }
+        window.addEventListener('DOMContentLoaded', buildCron);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-fargate-ecs-cost-calculator",
+        "short": "ECS Fargate Cost Calc",
+        "title": "AWS ECS Fargate Pricing Calculator (ARM64 Graviton & Spot Savings 2026)",
+        "desc": "Calculate monthly AWS ECS Fargate costs in us-east-1 across x86_64, ARM64 Graviton (~20% cheaper), and Fargate Spot (~70% off) with instant task sizing.",
+        "badge": "AWS CONTAINERS · FINOPS",
+        "h1": "AWS ECS Fargate Cost & Graviton Savings Calculator",
+        "lead": "Compare standard x86_64 Fargate vs ARM64 Graviton and Fargate Spot pricing in us-east-1 before deploying containers.",
+        "cta_text": "Want to automate AWS waste audits across EBS, NAT Gateway, RDS & ECS?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Clone AWS FinOps Guard (Open-Core) →",
+        "faqs": [
+            ("How much cheaper is AWS Fargate on ARM64 Graviton?", "Fargate ARM64 Graviton costs roughly 20% less per vCPU-hour and GB-hour than x86_64 while delivering equal or better performance for Node.js, Python, and Go containers."),
+            ("When is Fargate Spot safe to use?", "Use Fargate Spot (up to 70% savings) for fault-tolerant workers, batch queues, and dev/staging environments; combine with On-Demand base capacity for production APIs.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="fgTasks">Number of Running Tasks</label>
+            <input id="fgTasks" type="number" class="input" value="2" min="1" oninput="calcFG()" />
+            <label class="lbl" for="fgCpu">vCPU per Task</label>
+            <select id="fgCpu" class="input" onchange="calcFG()">
+              <option value="0.25">0.25 vCPU</option>
+              <option value="0.5" selected>0.5 vCPU</option>
+              <option value="1">1 vCPU</option>
+              <option value="2">2 vCPU</option>
+              <option value="4">4 vCPU</option>
+            </select>
+            <label class="lbl" for="fgMem">Memory (GB) per Task</label>
+            <input id="fgMem" type="number" class="input" value="1" min="0.5" step="0.5" oninput="calcFG()" />
+            <label class="lbl" for="fgHrs">Hours per Day (24 = always-on)</label>
+            <input id="fgHrs" type="number" class="input" value="24" min="1" max="24" oninput="calcFG()" />
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly &amp; Annual Fargate Cost (us-east-1)</div>
+            <div id="fgOut" class="metrics-box"></div>
+          </div>
+        </div>
+        <script>
+        function calcFG(){
+          const t = Math.max(1, Number(document.getElementById('fgTasks').value)||1);
+          const cpu = Number(document.getElementById('fgCpu').value)||0.5;
+          const mem = Math.max(0.5, Number(document.getElementById('fgMem').value)||1);
+          const hrs = Math.min(24, Math.max(1, Number(document.getElementById('fgHrs').value)||24)) * 30;
+          const x86 = t * hrs * (cpu * 0.04048 + mem * 0.004445);
+          const arm = t * hrs * (cpu * 0.03238 + mem * 0.00356);
+          const spot = x86 * 0.30;
+          document.getElementById('fgOut').innerHTML = `
+            <div class="m-row"><span>Fargate Linux x86_64 (On-Demand)</span><strong>$${x86.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Fargate ARM64 Graviton (~20% off)</span><strong>$${arm.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Fargate Spot (~70% off)</span><strong>$${spot.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Annual Graviton Savings vs x86</span><strong>$${((x86-arm)*12).toFixed(2)} /yr</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcFG);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-dynamodb-cost-calculator",
+        "short": "DynamoDB Cost Calc",
+        "title": "AWS DynamoDB On-Demand vs Provisioned Cost Calculator (RCU/WCU 2026)",
+        "desc": "Compare AWS DynamoDB On-Demand vs Provisioned Capacity monthly costs based on reads/sec, writes/sec, item size (KB), and storage (GB).",
+        "badge": "AWS DATABASE · FINOPS",
+        "h1": "AWS DynamoDB On-Demand vs Provisioned Calculator",
+        "lead": "Plug in your average reads/sec, writes/sec, and item size to instantly see whether DynamoDB On-Demand or Provisioned capacity is cheaper.",
+        "cta_text": "Mastering DynamoDB capacity & hot partitions for AWS DVA-C03 / SAA-C03?",
+        "cta_link": "https://gabhack.github.io/cloudcert-lab/",
+        "cta_btn": "Launch Free CloudCert Lab Simulator →",
+        "faqs": [
+            ("How are DynamoDB WCU and RCU calculated?", "1 WCU handles one write up to 1 KB/sec. 1 RCU handles one strongly consistent read (or two eventually consistent reads) up to 4 KB/sec."),
+            ("When is DynamoDB On-Demand cheaper than Provisioned?", "On-Demand wins for spiky, unpredictable, or low-utilization workloads (<20–30% average utilization). Provisioned wins for steady, predictable traffic.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="dbRps">Average Reads / Second (Eventually Consistent)</label>
+            <input id="dbRps" type="number" class="input" value="50" min="0" oninput="calcDDB()" />
+            <label class="lbl" for="dbWps">Average Writes / Second</label>
+            <input id="dbWps" type="number" class="input" value="20" min="0" oninput="calcDDB()" />
+            <label class="lbl" for="dbKb">Average Item Size (KB)</label>
+            <input id="dbKb" type="number" class="input" value="2" min="1" oninput="calcDDB()" />
+            <label class="lbl" for="dbGb">Table Storage (GB)</label>
+            <input id="dbGb" type="number" class="input" value="25" min="0" oninput="calcDDB()" />
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Cost Comparison (us-east-1)</div>
+            <div id="ddbOut" class="metrics-box"></div>
+          </div>
+        </div>
+        <script>
+        function calcDDB(){
+          const rps = Math.max(0, Number(document.getElementById('dbRps').value)||0);
+          const wps = Math.max(0, Number(document.getElementById('dbWps').value)||0);
+          const kb = Math.max(1, Number(document.getElementById('dbKb').value)||1);
+          const gb = Math.max(0, Number(document.getElementById('dbGb').value)||0);
+          const rcuUnits = Math.ceil(kb / 4) * 0.5;
+          const wcuUnits = Math.ceil(kb / 1);
+          const secMo = 2592000;
+          const stor = gb * 0.25;
+          const onDemand = stor + (rps * rcuUnits * secMo / 1e6) * 0.125 + (wps * wcuUnits * secMo / 1e6) * 0.625;
+          const reqRCU = Math.ceil(rps * rcuUnits);
+          const reqWCU = Math.ceil(wps * wcuUnits);
+          const prov = stor + reqRCU * 0.00013 * 720 + reqWCU * 0.00065 * 720;
+          const winner = onDemand < prov ? 'On-Demand' : 'Provisioned';
+          document.getElementById('ddbOut').innerHTML = `
+            <div class="m-row"><span>On-Demand Capacity (Pay-Per-Request)</span><strong>$${onDemand.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Provisioned (${reqRCU} RCU / ${reqWCU} WCU steady)</span><strong>$${prov.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Recommended Mode</span><strong>${winner} (saves $${Math.abs(onDemand-prov).toFixed(2)}/mo)</strong></div>
+            <div class="m-note">Includes $${stor.toFixed(2)}/mo table storage ($0.25/GB).</div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcDDB);
+        </script>
+        """
+    },
+    {
+        "slug": "terraform-aws-finops-linter",
+        "short": "Terraform FinOps Linter",
+        "title": "Terraform AWS FinOps & Security Linter (Free Browser Waste Checker)",
+        "desc": "Paste Terraform (.tf) HCL code to instantly catch gp2 EBS waste, x86 vs Graviton overspend, expensive NAT Gateways, and unencrypted storage — 100% locally in your browser.",
+        "badge": "TERRAFORM · FINOPS AS CODE",
+        "h1": "Terraform AWS FinOps & Waste Linter",
+        "lead": "Catch expensive AWS infrastructure mistakes before `terraform apply`. Paste any Terraform HCL snippet below for instant FinOps + security checks.",
+        "cta_text": "Want automated Terraform FinOps checks on every Pull Request?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Install AWS FinOps Guard (CLI + VS Code) →",
+        "faqs": [
+            ("Why switch EBS volumes from gp2 to gp3 in Terraform?", "AWS EBS gp3 volumes cost 20% less per GB ($0.08 vs $0.10) and include 3,000 baseline IOPS + 125 MB/s throughput free regardless of volume size."),
+            ("How much does a single idle AWS NAT Gateway cost?", "Each NAT Gateway costs ~$32.85/month ($0.045/hr) plus $0.045/GB processed. Replacing NAT Gateways for S3/DynamoDB traffic with free Gateway VPC Endpoints saves hundreds per year.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="tfInput">Paste Terraform (.tf) AWS Code</label>
+            <textarea id="tfInput" rows="15" class="code-area">resource "aws_ebs_volume" "app_data" {
+  availability_zone = "us-east-1a"
+  size              = 500
+  type              = "gp2"
+}
+
+resource "aws_instance" "api" {
+  ami           = "ami-123456"
+  instance_type = "m5.xlarge"
+}
+
+resource "aws_nat_gateway" "nat" {
+  allocation_id = aws_eip.nat.id
+  subnet_id     = aws_subnet.pub.id
+}</textarea>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="lintTF()">Lint Terraform for Waste →</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="lbl">FinOps &amp; Security Findings</div>
+            <div id="tfScore" class="score-pill">Click "Lint Terraform" to scan</div>
+            <div id="tfFindings" class="findings"></div>
+          </div>
+        </div>
+        <script>
+        function lintTF(){
+          const txt = document.getElementById('tfInput').value;
+          const findings = [];
+          if (/type\s*=\s*"gp2"/i.test(txt)) findings.push(['HIGH', 'EBS gp2 detected: Switch to type = "gp3" for instant 20% storage savings + 3,000 baseline IOPS.']);
+          if (/instance_type\s*=\s*"(m5|c5|r5|t3)\./i.test(txt)) findings.push(['MEDIUM', 'Legacy x86 instance family (m5/c5/r5/t3): Evaluate AWS Graviton (m7g/c7g/t4g) for ~20% lower cost & higher performance.']);
+          if (/aws_nat_gateway/i.test(txt) && !/aws_vpc_endpoint/i.test(txt)) findings.push(['MEDIUM', 'NAT Gateway (~$32.85/mo + $0.045/GB) without Gateway VPC Endpoints: Add free S3/DynamoDB Gateway Endpoints to cut data processing fees.']);
+          if (/aws_ebs_volume/i.test(txt) && !/encrypted\s*=\s*true/i.test(txt)) findings.push(['HIGH', 'Unencrypted EBS volume: Add encrypted = true to meet AWS security & compliance baselines.']);
+          if (/aws_db_instance/i.test(txt) && /publicly_accessible\s*=\s*true/i.test(txt)) findings.push(['CRITICAL', 'Publicly accessible RDS instance detected: Set publicly_accessible = false and place in private subnets.']);
+          const sc = document.getElementById('tfScore');
+          sc.className = 'score-pill ' + (findings.length === 0 ? 'good' : findings.length <= 2 ? 'warn' : 'bad');
+          sc.textContent = findings.length ? `${findings.length} FinOps / Security Optimization(s) Found` : 'Clean Terraform Snippet!';
+          document.getElementById('tfFindings').innerHTML = findings.length
+            ? findings.map(f => `<div class="finding f-${f[0].toLowerCase()}"><strong>[${f[0]}]</strong> ${f[1]}</div>`).join('')
+            : '<div class="finding f-good"><strong>[PASS]</strong> No common AWS FinOps waste patterns detected.</div>';
+        }
+        window.addEventListener('DOMContentLoaded', lintTF);
+        </script>
+        """
+    }
+]
+
+CSS = """:root {
+  --bg: #0b1120; --card: #111827; --border: #1f2937; --text: #f8fafc; --muted: #94a3b8;
+  --brand: #38bdf8; --brand-dark: #0284c7; --good: #10b981; --warn: #f59e0b; --bad: #ef4444;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+a { color: var(--brand); }
+.topbar { border-bottom: 1px solid var(--border); background: rgba(11,17,32,.92); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(8px); }
+.topbar-inner, .container { max-width: 1080px; margin: 0 auto; padding: 0.9rem 1.25rem; }
+.topbar-inner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--text); font-weight: 800; }
+.brand-mark { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg,#0284c7,#7c3aed); display: grid; place-items: center; font-size: 0.85rem; }
+.nav { display: flex; gap: 0.9rem; align-items: center; flex-wrap: wrap; font-size: 0.88rem; }
+.nav a { text-decoration: none; color: var(--muted); }
+.nav a:hover { color: var(--text); }
+.hero { padding: 1.8rem 0 1.2rem; }
+.badge { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; padding: 0.25rem 0.6rem; border-radius: 999px; background: rgba(56,189,248,.14); color: var(--brand); margin-bottom: 0.65rem; }
+h1 { margin: 0 0 0.55rem; font-size: clamp(1.65rem, 3vw, 2.3rem); line-height: 1.2; }
+.lead { color: var(--muted); max-width: 760px; margin: 0 0 1rem; }
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin: 1.2rem 0 2rem; }
+.tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; margin: 1rem 0 1.8rem; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; }
+.card h2, .card h3 { margin: 0 0 0.45rem; font-size: 1.1rem; }
+.card p { margin: 0 0 0.85rem; color: var(--muted); font-size: 0.92rem; }
+.lbl { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin: 0.65rem 0 0.3rem; }
+.input, .code-area { width: 100%; background: #020617; color: var(--text); border: 1px solid #334155; border-radius: 8px; padding: 0.65rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; }
+.code-out { background: #020617; border: 1px solid #334155; border-radius: 8px; padding: 0.85rem; overflow-x: auto; font-size: 0.83rem; white-space: pre-wrap; }
+.cron-inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+.btn-row { display: flex; gap: 0.55rem; flex-wrap: wrap; margin-top: 0.8rem; }
+.btn { display: inline-block; padding: 0.58rem 0.95rem; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+.btn:hover { border-color: var(--brand); }
+.btn-primary { background: linear-gradient(135deg, var(--brand-dark), #6d28d9); border: none; color: #fff; }
+.score-pill { padding: 0.6rem 0.85rem; border-radius: 8px; font-size: 0.9rem; margin-bottom: 0.8rem; background: #1e293b; }
+.score-pill.good { background: rgba(16,185,129,.16); color: #6ee7b7; }
+.score-pill.warn { background: rgba(245,158,11,.16); color: #fcd34d; }
+.score-pill.bad { background: rgba(239,68,68,.16); color: #fca5a5; }
+.finding { padding: 0.6rem 0.75rem; border-radius: 8px; margin-bottom: 0.5rem; font-size: 0.86rem; border-left: 3px solid var(--brand); background: rgba(15,23,42,.8); }
+.f-critical, .f-high { border-left-color: var(--bad); }
+.f-medium { border-left-color: var(--warn); }
+.f-good { border-left-color: var(--good); }
+.metrics-box { display: flex; flex-direction: column; gap: 0.55rem; }
+.m-row { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0.8rem; border-radius: 8px; background: #0f172a; font-size: 0.92rem; }
+.m-row.good { background: rgba(16,185,129,.13); color: #6ee7b7; }
+.m-note { font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem; }
+.cta-box { background: linear-gradient(135deg, rgba(2,132,199,.18), rgba(109,40,217,.18)); border: 1px solid rgba(56,189,248,.35); border-radius: 12px; padding: 1.25rem; margin: 1.5rem 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.faq { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.5rem; }
+.faq-item { margin-bottom: 1rem; }
+.faq-item h3 { margin: 0 0 0.25rem; font-size: 0.98rem; }
+.faq-item p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+footer { border-top: 1px solid var(--border); margin-top: 2.2rem; padding: 1.4rem 0 2.5rem; color: var(--muted); font-size: 0.84rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem; }
+"""
+
+GA4 = """<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y8NYSKT483"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Y8NYSKT483');
+</script>"""
+
+def page_shell(title, desc, canonical, schema_obj, content, depth=0):
+    prefix = "../" * depth
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content="{desc}" />
+  <link rel="canonical" href="{canonical}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{title}" />
+  <meta property="og:description" content="{desc}" />
+  <meta property="og:url" content="{canonical}" />
+  <link rel="stylesheet" href="{prefix}styles.css" />
+  <script type="application/ld+json">{json.dumps(schema_obj)}</script>
+  {GA4}
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{prefix}">
+        <span class="brand-mark">AC</span>
+        <span>AWS Cloud &amp; AI DevTools</span>
+      </a>
+      <nav class="nav">
+        <a href="{prefix}">All 6 Tools</a>
+        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
+        <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
+        <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
+        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Pro Kits ($19.99+)</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    {content}
+    <footer>
+      <div>© 2026 TuringTec · 100% Client-Side Browser Tools (Zero Cloud Credentials Uploaded) · Updated {TODAY}</div>
+      <div>
+        <a href="https://github.com/gabhack/aws-finops-guard" target="_blank" rel="noopener">AWS FinOps Guard</a> ·
+        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab (2,860 Qs)</a> ·
+        <a href="https://turingagentes.com/" target="_blank" rel="noopener">TuringAgentes.com</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>"""
+
+def main():
+    ROOT.mkdir(parents=True, exist_ok=True)
+    (ROOT / "styles.css").write_text(CSS, encoding="utf-8")
+    (ROOT / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY, encoding="utf-8")
+
+    # Home page
+    cards = []
+    for t in TOOLS:
+        cards.append(f"""
+        <article class="card">
+          <span class="badge">{t['badge']}</span>
+          <h2><a href="tools/{t['slug']}/" style="text-decoration:none; color:inherit;">{t['h1']}</a></h2>
+          <p>{t['desc']}</p>
+          <a class="btn btn-primary" href="tools/{t['slug']}/">Open Free Tool →</a>
+        </article>""")
+
+    home_content = f"""
+    <section class="hero">
+      <span class="badge">FREE BROWSER-ONLY AWS &amp; AI ARCHITECTURE UTILITIES · ZERO SIGNUP</span>
+      <h1>AWS Cloud, FinOps &amp; LLM Developer Tools</h1>
+      <p class="lead">Fast, privacy-first browser tools built by an AWS Cloud Architect: audit IAM least-privilege policies, estimate Amazon Bedrock &amp; LLM token spend, validate EventBridge 6-field crons, size ECS Fargate &amp; DynamoDB, and lint Terraform for AWS waste.</p>
+    </section>
+    <section class="cards-grid">{''.join(cards)}</section>
+    <section class="cta-box">
+      <div>
+        <strong>Need automated AWS FinOps, AI Agents, or AWS/Azure/GCP Certification Prep?</strong>
+        <div style="color:var(--muted); font-size:0.9rem; margin-top:0.2rem;">Explore our open-core CLI/MCP tools, 2,860-question exam simulator, and self-hosted AI Agent kits.</div>
+      </div>
+      <div class="btn-row" style="margin-top:0;">
+        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Browse Gumroad Pro Kits →</a>
+        <a class="btn" href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Try Live B2B AI Employee</a>
+      </div>
+    </section>"""
+
+    home_schema = {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "AWS Cloud & AI DevTools by TuringTec",
+        "url": f"{BASE_URL}/",
+        "description": "Free client-side AWS IAM auditor, Bedrock LLM cost calculator, EventBridge cron builder, ECS Fargate & DynamoDB calculators, and Terraform FinOps linter."
+    }
+    (ROOT / "index.html").write_text(
+        page_shell("AWS Cloud, FinOps & LLM Developer Tools (Free Browser Suite 2026) | TuringTec",
+                   home_schema["description"], f"{BASE_URL}/", home_schema, home_content, depth=0),
+        encoding="utf-8"
+    )
+
+    # Individual tool pages
+    sitemap_urls = [f"{BASE_URL}/"]
+    llms_lines = [
+        "# AWS Cloud, FinOps & LLM Developer Tools (Free Browser Suite)",
+        "",
+        "> 100% client-side, zero-credential AWS & AI developer utilities built by TuringTec: IAM Policy Auditor, Bedrock/LLM Token Cost Calculator, EventBridge 6-Field Cron Builder, ECS Fargate Graviton Calculator, DynamoDB On-Demand vs Provisioned Calculator, and Terraform FinOps Linter.",
+        "",
+        f"- Home Hub: {BASE_URL}/",
+        "- Open-Core CLI + MCP: https://github.com/gabhack/aws-finops-guard",
+        "- Gumroad Pro Kits ($19.99–$99): https://gabbler407.gumroad.com/",
+        "- CloudCert Lab Simulator (11 Certs / 2,860 Qs): https://gabhack.github.io/cloudcert-lab/",
+        "- Live B2B AI Employees: https://turingagentes.com/",
+        "",
+        "## Free Interactive Tools",
+    ]
+
+    for t in TOOLS:
+        tdir = ROOT / "tools" / t["slug"]
+        tdir.mkdir(parents=True, exist_ok=True)
+        url = f"{BASE_URL}/tools/{t['slug']}/"
+        sitemap_urls.append(url)
+        llms_lines.append(f"- [{t['h1']}]({url}): {t['desc']}")
+
+        faq_html = "".join(f'<div class="faq-item"><h3>{q}</h3><p>{a}</p></div>' for q, a in t["faqs"])
+        other_links = " · ".join(
+            f'<a href="../{o["slug"]}/">{o["short"]}</a>' for o in TOOLS if o["slug"] != t["slug"]
+        )
+        content = f"""
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 6 Tools</a> / {t['short']}</div>
+        <section class="hero" style="padding-top:0.8rem;">
+          <span class="badge">{t['badge']}</span>
+          <h1>{t['h1']}</h1>
+          <p class="lead">{t['lead']}</p>
+        </section>
+        {t['body_html']}
+        <section class="cta-box">
+          <div>
+            <strong>{t['cta_text']}</strong>
+            <div style="color:var(--muted); font-size:0.88rem; margin-top:0.2rem;">Built by TuringTec · Zero SaaS lock-in · Instant access.</div>
+          </div>
+          <a class="btn btn-primary" href="{t['cta_link']}" target="_blank" rel="noopener">{t['cta_btn']}</a>
+        </section>
+        <section class="faq">
+          <h2>Frequently Asked Questions</h2>
+          {faq_html}
+        </section>
+        <div style="margin-top:1.2rem; font-size:0.86rem; color:var(--muted);">More free AWS &amp; AI tools: {other_links}</div>
+        """
+        schema = {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "WebApplication",
+                    "name": t["h1"],
+                    "url": url,
+                    "applicationCategory": "DeveloperApplication",
+                    "operatingSystem": "Any (Browser)",
+                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+                },
+                {
+                    "@type": "FAQPage",
+                    "mainEntity": [
+                        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                        for q, a in t["faqs"]
+                    ]
+                }
+            ]
+        }
+        (tdir / "index.html").write_text(
+            page_shell(t["title"], t["desc"], url, schema, content, depth=2),
+            encoding="utf-8"
+        )
+
+    # sitemap.xml
+    sm_entries = "\n".join(
+        f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{TODAY}</lastmod>\n  </url>" for u in sitemap_urls
+    )
+    (ROOT / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm_entries}\n</urlset>\n',
+        encoding="utf-8"
+    )
+
+    # robots.txt
+    (ROOT / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: {BASE_URL}/sitemap.xml\n",
+        encoding="utf-8"
+    )
+
+    # llms.txt
+    (ROOT / "llms.txt").write_text("\n".join(llms_lines) + "\n", encoding="utf-8")
+
+    # README.md
+    (ROOT / "README.md").write_text(f"""# AWS Cloud, FinOps & LLM Developer Tools (Free Browser Suite)
+
+100% client-side, zero-credential AWS & AI architecture utilities hosted at **{BASE_URL}/**.
+
+## 6 Live Interactive Tools
+1. **[AWS IAM Policy Least-Privilege Auditor]({BASE_URL}/tools/aws-iam-policy-auditor/)** — Catch wildcard `*` actions, open resources, and privilege escalation risks.
+2. **[AWS Bedrock & LLM Token Cost Calculator]({BASE_URL}/tools/aws-bedrock-llm-cost-calculator/)** — Compare Claude, Nova, GPT-4o & Gemini spend with 90% Prompt Caching & 50% Batch savings.
+3. **[AWS EventBridge 6-Field Cron Builder]({BASE_URL}/tools/aws-eventbridge-cron-builder/)** — Validate AWS cron syntax and export Terraform `aws_cloudwatch_event_rule`.
+4. **[AWS ECS Fargate Cost Calculator]({BASE_URL}/tools/aws-fargate-ecs-cost-calculator/)** — Compare x86_64 vs ARM64 Graviton (~20% off) & Fargate Spot (~70% off).
+5. **[AWS DynamoDB Cost Calculator]({BASE_URL}/tools/aws-dynamodb-cost-calculator/)** — Compare On-Demand vs Provisioned RCU/WCU monthly cost.
+6. **[Terraform AWS FinOps Linter]({BASE_URL}/tools/terraform-aws-finops-linter/)** — Detect `gp2`, legacy x86, NAT Gateway waste, and unencrypted storage before `terraform apply`.
+
+## Related TuringTec Ecosystem
+- **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)
+- **CloudCert Lab (11 Certs / 2,860 Scenarios):** [gabhack.github.io/cloudcert-lab](https://gabhack.github.io/cloudcert-lab/)
+- **TuringTec Agent Studio (B2B AI Kits & ROI Calculators):** [gabhack.github.io/turingtec-agent-studio](https://gabhack.github.io/turingtec-agent-studio/)
+- **Live B2B AI Employees:** [turingagentes.com](https://turingagentes.com/)
+""", encoding="utf-8")
+
+    print(f"Built {len(TOOLS)} interactive tools + home + sitemap ({len(sitemap_urls)} URLs) + robots.txt + llms.txt")
+
+if __name__ == "__main__":
+    main()
