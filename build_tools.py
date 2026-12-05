@@ -420,6 +420,166 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', lintTF);
         </script>
         """
+    },
+    {
+        "slug": "aws-lambda-cost-calculator",
+        "short": "Lambda Cost Calc",
+        "title": "AWS Lambda Pricing Calculator (ARM64 Graviton vs x86_64 & Free Tier 2026)",
+        "desc": "Calculate monthly AWS Lambda request and GB-second duration costs across x86_64 and ARM64 Graviton (20% cheaper) with the permanent 1M requests / 400k GB-s Free Tier.",
+        "badge": "AWS SERVERLESS · GRAVITON",
+        "h1": "AWS Lambda Pricing & ARM64 Graviton Calculator",
+        "lead": "Compute exact monthly GB-seconds and compare x86_64 ($0.0000166667/GB-s) vs ARM64 Graviton ($0.0000133334/GB-s — 20% off) including the permanent AWS Free Tier.",
+        "cta_text": "Preparing for AWS Developer Associate (DVA-C03) Lambda & SnapStart questions?",
+        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-dva-c03/",
+        "cta_btn": "Practice 15 Free DVA-C03 Questions →",
+        "faqs": [
+            ("How much cheaper is AWS Lambda on ARM64 Graviton?", "ARM64 Graviton cuts Lambda compute duration rates by 20% ($0.0000133334 vs $0.0000166667 per GB-second) and often executes Node.js/Python/Go faster for compounded savings."),
+            ("Does AWS Lambda Free Tier expire after 12 months?", "No. The Lambda Free Tier (1,000,000 requests and 400,000 GB-seconds per month) is always free for all AWS accounts.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="lamReq">Monthly Invocations (Requests)</label>
+            <input id="lamReq" type="number" class="input" value="10000000" min="0" oninput="calcLam()" />
+            <label class="lbl" for="lamMs">Avg Duration (Milliseconds)</label>
+            <input id="lamMs" type="number" class="input" value="200" min="1" oninput="calcLam()" />
+            <label class="lbl" for="lamMb">Memory Allocated (MB)</label>
+            <select id="lamMb" class="input" onchange="calcLam()">
+              <option value="128">128 MB</option>
+              <option value="256">256 MB</option>
+              <option value="512" selected>512 MB</option>
+              <option value="1024">1,024 MB</option>
+              <option value="1769">1,769 MB (1 vCPU)</option>
+              <option value="3008">3,008 MB</option>
+            </select>
+            <label class="lbl"><input id="lamFree" type="checkbox" checked onchange="calcLam()" /> Apply Permanent Free Tier (1M reqs + 400k GB-s)</label>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly AWS Lambda Cost (us-east-1)</div>
+            <div id="lamOut" class="metrics-box"></div>
+          </div>
+        </div>
+        <script>
+        function calcLam(){
+          const req = Math.max(0, Number(document.getElementById('lamReq').value)||0);
+          const ms = Math.max(1, Number(document.getElementById('lamMs').value)||1);
+          const mb = Number(document.getElementById('lamMb').value)||512;
+          const free = document.getElementById('lamFree').checked;
+          const gbs = (mb / 1024) * (ms / 1000) * req;
+          const billReq = free ? Math.max(0, req - 1e6) : req;
+          const billGbs = free ? Math.max(0, gbs - 400000) : gbs;
+          const reqCost = (billReq / 1e6) * 0.20;
+          const x86 = reqCost + billGbs * 0.0000166667;
+          const arm = reqCost + billGbs * 0.0000133334;
+          document.getElementById('lamOut').innerHTML = `
+            <div class="m-row"><span>Total Compute Volume</span><strong>${Math.round(gbs).toLocaleString()} GB-s</strong></div>
+            <div class="m-row"><span>x86_64 Monthly Cost</span><strong>$${x86.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>ARM64 Graviton Monthly Cost (20% off compute)</span><strong>$${arm.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Annual Graviton Savings</span><strong>$${((x86-arm)*12).toFixed(2)} /yr</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcLam);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-s3-storage-cost-calculator",
+        "short": "S3 Storage Calc",
+        "title": "AWS S3 Storage Class Cost Calculator (Standard vs Intelligent-Tiering vs Glacier IR 2026)",
+        "desc": "Compare monthly Amazon S3 costs across S3 Standard ($0.023/GB), S3 Intelligent-Tiering, and S3 Glacier Instant Retrieval ($0.004/GB + $0.03/GB retrieval) in us-east-1.",
+        "badge": "AWS STORAGE · FINOPS",
+        "h1": "AWS S3 Storage Class Cost Calculator",
+        "lead": "Find the cheapest Amazon S3 storage class by factoring in total GB stored, monthly retrieval volume, and object count monitoring fees.",
+        "cta_text": "Want automated AWS S3, EBS & RDS waste detection inside VS Code or CI/CD?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard (Free Open-Core) →",
+        "faqs": [
+            ("When is S3 Glacier Instant Retrieval cheaper than S3 Standard?", "Glacier Instant Retrieval ($0.004/GB — 83% cheaper than Standard) wins for cold archives stored 90+ days with rare reads (<60% of stored volume retrieved per month)."),
+            ("When should I avoid S3 Intelligent-Tiering?", "Avoid Intelligent-Tiering for millions of tiny objects under 128 KB, because objects under 128 KB are not transitioned and monitoring fees ($0.0025 per 1,000 objects) can add overhead.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="s3Gb">Total Storage (GB)</label>
+            <input id="s3Gb" type="number" class="input" value="5000" min="1" oninput="calcS3()" />
+            <label class="lbl" for="s3Ret">Data Retrieved per Month (GB)</label>
+            <input id="s3Ret" type="number" class="input" value="200" min="0" oninput="calcS3()" />
+            <label class="lbl" for="s3Obj">Monitored Objects &gt;128 KB (in Thousands)</label>
+            <input id="s3Obj" type="number" class="input" value="500" min="0" oninput="calcS3()" />
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Amazon S3 Cost Comparison (us-east-1)</div>
+            <div id="s3Out" class="metrics-box"></div>
+          </div>
+        </div>
+        <script>
+        function calcS3(){
+          const gb = Math.max(0, Number(document.getElementById('s3Gb').value)||0);
+          const ret = Math.max(0, Number(document.getElementById('s3Ret').value)||0);
+          const objK = Math.max(0, Number(document.getElementById('s3Obj').value)||0);
+          const std = gb * 0.023;
+          const it = gb * 0.0125 + objK * 0.0025;
+          const gir = gb * 0.004 + ret * 0.03;
+          const minCost = Math.min(std, it, gir);
+          const best = minCost === gir ? 'Glacier Instant Retrieval' : (minCost === it ? 'Intelligent-Tiering' : 'S3 Standard');
+          document.getElementById('s3Out').innerHTML = `
+            <div class="m-row"><span>S3 Standard ($0.023/GB · $0 retrieval)</span><strong>$${std.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>S3 Intelligent-Tiering (est. IA + monitoring)</span><strong>$${it.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>S3 Glacier Instant Retrieval ($0.004/GB + $0.03/GB ret)</span><strong>$${gir.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Cheapest Storage Class</span><strong>${best} ($${minCost.toFixed(2)}/mo)</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcS3);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-api-gateway-vs-alb-calculator",
+        "short": "API GW vs ALB Calc",
+        "title": "AWS API Gateway (HTTP vs REST) vs Application Load Balancer (ALB) Cost Calculator 2026",
+        "desc": "Compare monthly costs of AWS API Gateway HTTP API ($1.00/M), REST API ($3.50/M), and Application Load Balancer ($16.43 base + LCUs) for any monthly API volume.",
+        "badge": "AWS NETWORKING · FINOPS",
+        "h1": "AWS API Gateway (HTTP vs REST) vs ALB Cost Calculator",
+        "lead": "See the exact break-even point where switching from API Gateway REST API ($3.50/M) to HTTP API ($1.00/M) or ALB ($16.43/mo + LCU) saves thousands.",
+        "cta_text": "Mastering AWS API Gateway vs ALB architectural trade-offs for SAA-C03?",
+        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-saa-c03/",
+        "cta_btn": "Practice 15 Free SAA-C03 Questions →",
+        "faqs": [
+            ("When is AWS HTTP API better than REST API?", "HTTP API costs $1.00/M requests (71% cheaper than REST API's $3.50/M) and has lower latency — ideal unless you need API keys/usage plans, WAF, or built-in response caching."),
+            ("When does an Application Load Balancer beat API Gateway on cost?", "ALB has a ~$16.43/mo idle base fee plus LCU charges, so it loses at low traffic (<15M reqs/mo vs HTTP API) but wins massively at high steady throughput (50M–500M+ reqs/mo).")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="apiM">Monthly API Requests (in Millions)</label>
+            <input id="apiM" type="number" class="input" value="25" min="0.1" step="0.5" oninput="calcApi()" />
+            <label class="lbl" for="apiLcu">Estimated Average ALB LCUs (1 LCU ≈ 1 GB/hr or 25 new conn/s)</label>
+            <input id="apiLcu" type="number" class="input" value="2" min="1" step="1" oninput="calcApi()" />
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Cost Comparison (us-east-1)</div>
+            <div id="apiOut" class="metrics-box"></div>
+          </div>
+        </div>
+        <script>
+        function calcApi(){
+          const m = Math.max(0, Number(document.getElementById('apiM').value)||0);
+          const lcu = Math.max(1, Number(document.getElementById('apiLcu').value)||1);
+          const httpApi = m * 1.00;
+          const restApi = m * 3.50;
+          const alb = 16.43 + lcu * 0.008 * 730;
+          const minC = Math.min(httpApi, restApi, alb);
+          const win = minC === httpApi ? 'API Gateway HTTP API' : (minC === alb ? 'Application Load Balancer (ALB)' : 'API Gateway REST API');
+          document.getElementById('apiOut').innerHTML = `
+            <div class="m-row"><span>API Gateway HTTP API ($1.00 / 1M reqs)</span><strong>$${httpApi.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>API Gateway REST API ($3.50 / 1M reqs)</span><strong>$${restApi.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Application Load Balancer ($16.43 + ${lcu} LCU)</span><strong>$${alb.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Cheapest Routing Layer</span><strong>${win} ($${minC.toFixed(2)}/mo)</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcApi);
+        </script>
+        """
     }
 ]
 
@@ -510,7 +670,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
         <span>AWS Cloud &amp; AI DevTools</span>
       </a>
       <nav class="nav">
-        <a href="{prefix}">All 6 Tools</a>
+        <a href="{prefix}">All 9 Tools</a>
         <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
         <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
         <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
@@ -607,7 +767,7 @@ def main():
             f'<a href="../{o["slug"]}/">{o["short"]}</a>' for o in TOOLS if o["slug"] != t["slug"]
         )
         content = f"""
-        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 6 Tools</a> / {t['short']}</div>
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 9 Tools</a> / {t['short']}</div>
         <section class="hero" style="padding-top:0.8rem;">
           <span class="badge">{t['badge']}</span>
           <h1>{t['h1']}</h1>

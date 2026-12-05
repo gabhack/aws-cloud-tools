@@ -28,4 +28,16 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/terraform-aws-finops-linter/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-lambda-cost-calculator/</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-s3-storage-cost-calculator/</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-api-gateway-vs-alb-calculator/</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
 </urlset>
