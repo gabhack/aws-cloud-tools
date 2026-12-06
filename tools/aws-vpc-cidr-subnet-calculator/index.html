@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWS VPC CIDR Subnet Calculator (5 Reserved IPs & Terraform Multi-AZ)</title>
+  <meta name="description" content="Calculate exact usable IP addresses in any AWS VPC subnet CIDR (/16 to /28) accounting for AWS's 5 reserved IPs (.0, .1, .2, .3, broadcast) and generate Terraform cidrsubnet() code." />
+  <link rel="canonical" href="https://gabhack.github.io/aws-cloud-tools/tools/aws-vpc-cidr-subnet-calculator/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="AWS VPC CIDR Subnet Calculator (5 Reserved IPs & Terraform Multi-AZ)" />
+  <meta property="og:description" content="Calculate exact usable IP addresses in any AWS VPC subnet CIDR (/16 to /28) accounting for AWS's 5 reserved IPs (.0, .1, .2, .3, broadcast) and generate Terraform cidrsubnet() code." />
+  <meta property="og:url" content="https://gabhack.github.io/aws-cloud-tools/tools/aws-vpc-cidr-subnet-calculator/" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "AWS VPC CIDR & 5-Reserved-IP Subnet Calculator", "url": "https://gabhack.github.io/aws-cloud-tools/tools/aws-vpc-cidr-subnet-calculator/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any (Browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does AWS reserve 5 IP addresses per VPC subnet?", "acceptedAnswer": {"@type": "Answer", "text": "AWS reserves .0 (network), .1 (VPC router), .2 (Amazon DNS), .3 (future use), and the last IP (broadcast). Formula: 2^(32 - prefix) - 5."}}, {"@type": "Question", "name": "What is the smallest subnet CIDR allowed in an AWS VPC?", "acceptedAnswer": {"@type": "Answer", "text": "AWS allows subnets from /16 down to /28 (16 total IPs minus 5 reserved = 11 usable IPs)."}}]}]}</script>
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y8NYSKT483"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Y8NYSKT483');
+</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../">
+        <span class="brand-mark">AC</span>
+        <span>AWS Cloud &amp; AI DevTools</span>
+      </a>
+      <nav class="nav">
+        <a href="../../">All 12 Tools</a>
+        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
+        <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
+        <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
+        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Pro Kits ($19.99+)</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 12 Tools</a> / VPC CIDR Subnet Calc</div>
+        <section class="hero" style="padding-top:0.8rem;">
+          <span class="badge">AWS NETWORKING · TERRAFORM</span>
+          <h1>AWS VPC CIDR & 5-Reserved-IP Subnet Calculator</h1>
+          <p class="lead">AWS reserves 5 IP addresses in every subnet (not 2 like standard networking). Calculate exact usable hosts and generate Multi-AZ Terraform cidrsubnet() blocks.</p>
+        </section>
+        
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="vpcBase">Base VPC CIDR Block</label>
+            <input id="vpcBase" class="input" value="10.0.0.0/16" oninput="calcVPC()" />
+            <label class="lbl" for="subMask">Subnet Prefix Length (/16 to /28)</label>
+            <select id="subMask" class="input" onchange="calcVPC()">
+              <option value="20">/20 (4,091 usable IPs)</option>
+              <option value="22">/22 (1,019 usable IPs)</option>
+              <option value="24" selected>/24 (251 usable IPs — Recommended)</option>
+              <option value="25">/25 (123 usable IPs)</option>
+              <option value="26">/26 (59 usable IPs)</option>
+              <option value="27">/27 (27 usable IPs)</option>
+              <option value="28">/28 (11 usable IPs — AWS Minimum)</option>
+            </select>
+            <label class="lbl" for="azCnt">Availability Zones (Public + Private Pairs)</label>
+            <select id="azCnt" class="input" onchange="calcVPC()">
+              <option value="2">2 AZs (4 Subnets)</option>
+              <option value="3" selected>3 AZs (6 Subnets — Production HA)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">AWS Usable IPs &amp; Terraform cidrsubnet() Output</div>
+            <div id="vpcStats" class="metrics-box" style="margin-bottom:0.8rem;"></div>
+            <pre id="vpcTf" class="code-out"></pre>
+          </div>
+        </div>
+        <script>
+        function calcVPC(){
+          const base = (document.getElementById('vpcBase').value || '10.0.0.0/16').trim();
+          const vpcPrefix = Number((base.split('/')[1]) || 16);
+          const mask = Number(document.getElementById('subMask').value) || 24;
+          const azs = Number(document.getElementById('azCnt').value) || 3;
+          const total = Math.pow(2, 32 - mask);
+          const usable = Math.max(0, total - 5);
+          const newbits = Math.max(0, mask - vpcPrefix);
+          document.getElementById('vpcStats').innerHTML = `
+            <div class="m-row"><span>Total IPs per /${mask} Subnet</span><strong>${total.toLocaleString()}</strong></div>
+            <div class="m-row"><span>AWS Reserved IPs (.0, .1, .2, .3, broadcast)</span><strong>5</strong></div>
+            <div class="m-row good"><span>Usable EC2 / ENI / RDS IPs per Subnet</span><strong>${usable.toLocaleString()}</strong></div>
+          `;
+          document.getElementById('vpcTf').textContent = `# Terraform Multi-AZ (${azs} AZs · /${mask} subnets)
+resource "aws_subnet" "public" {
+  count      = ${azs}
+  vpc_id     = aws_vpc.main.id
+  cidr_block = cidrsubnet("${base}", ${newbits}, count.index)
+}
+
+resource "aws_subnet" "private" {
+  count      = ${azs}
+  vpc_id     = aws_vpc.main.id
+  cidr_block = cidrsubnet("${base}", ${newbits}, count.index + ${azs})
+}`;
+        }
+        window.addEventListener('DOMContentLoaded', calcVPC);
+        </script>
+        
+        <section class="cta-box">
+          <div>
+            <strong>Need production AWS/AI Agent templates or CloudCert Lab SAA-C03 prep?</strong>
+            <div style="color:var(--muted); font-size:0.88rem; margin-top:0.2rem;">Built by TuringTec · Zero SaaS lock-in · Instant access.</div>
+          </div>
+          <a class="btn btn-primary" href="https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&utm_medium=tool-cta&utm_campaign=vpc-cidr" target="_blank" rel="noopener">Explore TuringTec Pro Kits ($19.99+) →</a>
+        </section>
+        <section class="faq">
+          <h2>Frequently Asked Questions</h2>
+          <div class="faq-item"><h3>Why does AWS reserve 5 IP addresses per VPC subnet?</h3><p>AWS reserves .0 (network), .1 (VPC router), .2 (Amazon DNS), .3 (future use), and the last IP (broadcast). Formula: 2^(32 - prefix) - 5.</p></div><div class="faq-item"><h3>What is the smallest subnet CIDR allowed in an AWS VPC?</h3><p>AWS allows subnets from /16 down to /28 (16 total IPs minus 5 reserved = 11 usable IPs).</p></div>
+        </section>
+        <div style="margin-top:1.2rem; font-size:0.86rem; color:var(--muted);">More free AWS &amp; AI tools: <a href="../aws-iam-policy-auditor/">IAM Policy Auditor</a> · <a href="../aws-bedrock-llm-cost-calculator/">Bedrock & LLM Cost Calc</a> · <a href="../aws-eventbridge-cron-builder/">EventBridge Cron Builder</a> · <a href="../aws-fargate-ecs-cost-calculator/">ECS Fargate Cost Calc</a> · <a href="../aws-dynamodb-cost-calculator/">DynamoDB Cost Calc</a> · <a href="../terraform-aws-finops-linter/">Terraform FinOps Linter</a> · <a href="../aws-lambda-cost-calculator/">Lambda Cost Calc</a> · <a href="../aws-s3-storage-cost-calculator/">S3 Storage Calc</a> · <a href="../aws-api-gateway-vs-alb-calculator/">API GW vs ALB Calc</a> · <a href="../aws-cloudwatch-logs-cost-calculator/">CloudWatch Logs Calc</a> · <a href="../aws-aurora-serverless-vs-rds-calculator/">Aurora v2 vs RDS Calc</a></div>
+        
+    <footer>
+      <div>© 2026 TuringTec · 100% Client-Side Browser Tools (Zero Cloud Credentials Uploaded) · Updated 2026-12-05</div>
+      <div>
+        <a href="https://github.com/gabhack/aws-finops-guard" target="_blank" rel="noopener">AWS FinOps Guard</a> ·
+        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab (2,860 Qs)</a> ·
+        <a href="https://turingagentes.com/" target="_blank" rel="noopener">TuringAgentes.com</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

@@ -580,6 +580,171 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcApi);
         </script>
         """
+    },
+    {
+        "slug": "aws-cloudwatch-logs-cost-calculator",
+        "short": "CloudWatch Logs Calc",
+        "title": "AWS CloudWatch Logs Cost Calculator (Standard vs Infrequent Access 2026)",
+        "desc": "Calculate monthly AWS CloudWatch Logs ingestion ($0.50/GB Standard vs $0.25/GB Infrequent Access) and compressed storage costs ($0.03 vs $0.018/GB) in us-east-1.",
+        "badge": "AWS OBSERVABILITY · FINOPS",
+        "h1": "AWS CloudWatch Logs Cost Calculator",
+        "lead": "See how switching high-volume Lambda, ECS, or VPC Flow Logs from Standard ($0.50/GB) to Infrequent Access ($0.25/GB) cuts CloudWatch bills by 50%.",
+        "cta_text": "Want automated CloudWatch, EBS & NAT Gateway waste audits in VS Code?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard (Free CLI + MCP) →",
+        "faqs": [
+            ("How much cheaper is CloudWatch Logs Infrequent Access?", "Infrequent Access cuts log ingestion by 50% ($0.25/GB vs $0.50/GB in us-east-1) while preserving CloudWatch Logs Insights queries — ideal for debug and compliance logs that do not need real-time Metric Filters or Live Tail."),
+            ("Why do forgotten CloudWatch Log Groups grow forever?", "By default AWS sets Log Group retention to Never Expire. Setting retention to 14 or 30 days prevents compounding monthly compressed storage fees.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="cwGb">Monthly Log Ingestion (GB / Month)</label>
+            <input id="cwGb" type="number" class="input" value="500" min="1" oninput="calcCW()" />
+            <label class="lbl" for="cwRet">Retention Period (Months Stored)</label>
+            <input id="cwRet" type="number" class="input" value="6" min="1" max="120" oninput="calcCW()" />
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly CloudWatch Logs Cost (us-east-1)</div>
+            <div id="cwOut" class="metrics-box"></div>
+          </div>
+        </div>
+        <script>
+        function calcCW(){
+          const gb = Math.max(0, Number(document.getElementById('cwGb').value)||0);
+          const mos = Math.max(1, Number(document.getElementById('cwRet').value)||1);
+          const compGb = gb * mos * 0.15;
+          const std = gb * 0.50 + compGb * 0.03;
+          const ia = gb * 0.25 + compGb * 0.018;
+          document.getElementById('cwOut').innerHTML = `
+            <div class="m-row"><span>Standard Log Class ($0.50/GB ingest + $0.03/GB stored)</span><strong>$${std.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Infrequent Access ($0.25/GB ingest + $0.018/GB stored)</span><strong>$${ia.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Annual Savings with Infrequent Access</span><strong>$${((std-ia)*12).toFixed(2)} /yr</strong></div>
+            <div class="m-note">Assumes AWS standard ~0.15x gzip compression ratio (${compGb.toFixed(1)} GB compressed stored).</div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcCW);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-aurora-serverless-vs-rds-calculator",
+        "short": "Aurora v2 vs RDS Calc",
+        "title": "AWS Aurora Serverless v2 (ACU) vs RDS PostgreSQL Cost Calculator 2026",
+        "desc": "Compare monthly AWS Aurora Serverless v2 ($0.12/ACU-hr + scale-to-zero) against provisioned Amazon RDS PostgreSQL (Single-AZ & Multi-AZ) in us-east-1.",
+        "badge": "AWS DATABASES · FINOPS",
+        "h1": "AWS Aurora Serverless v2 vs RDS PostgreSQL Calculator",
+        "lead": "Plug in your average ACU load, active hours/day, and storage GB to see whether Aurora Serverless v2 or fixed RDS PostgreSQL is cheaper.",
+        "cta_text": "Studying Aurora Serverless v2 & RDS Multi-AZ for AWS SAA-C03 / DEA-C01?",
+        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-saa-c03/",
+        "cta_btn": "Practice 15 Free SAA-C03 Questions →",
+        "faqs": [
+            ("How much does 1 Aurora Capacity Unit (ACU) cost?", "Aurora Serverless v2 costs $0.12 per ACU-hour in us-east-1 (~2 GiB RAM per ACU), billed per second with scale-to-zero auto-pause for idle dev/staging clusters."),
+            ("When is provisioned RDS PostgreSQL cheaper than Aurora Serverless v2?", "For steady 24/7 workloads, provisioned RDS Graviton instances often beat Aurora Serverless v2, whereas spiky or part-time workloads save 40–80% on Serverless v2.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="auAcu">Average Active Aurora ACUs (0.5 to 128)</label>
+            <input id="auAcu" type="number" class="input" value="2" min="0.5" step="0.5" oninput="calcAu()" />
+            <label class="lbl" for="auHrs">Active Hours per Day (Scale-to-Zero when idle)</label>
+            <input id="auHrs" type="number" class="input" value="10" min="1" max="24" oninput="calcAu()" />
+            <label class="lbl" for="auGb">Database Storage (GB)</label>
+            <input id="auGb" type="number" class="input" value="100" min="10" oninput="calcAu()" />
+            <label class="lbl" for="rdsInst">Compare Against RDS PostgreSQL Instance</label>
+            <select id="rdsInst" class="input" onchange="calcAu()">
+              <option value="0.068,db.t3.medium (2 vCPU / 4 GB)">db.t3.medium ($0.068/hr Single-AZ)</option>
+              <option value="0.26,db.r7g.large (2 vCPU / 16 GB)" selected>db.r7g.large Graviton ($0.26/hr Single-AZ)</option>
+              <option value="0.52,db.r7g.xlarge (4 vCPU / 32 GB)">db.r7g.xlarge Graviton ($0.52/hr Single-AZ)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Database Cost Comparison (us-east-1)</div>
+            <div id="auOut" class="metrics-box"></div>
+          </div>
+        </div>
+        <script>
+        function calcAu(){
+          const acu = Math.max(0.5, Number(document.getElementById('auAcu').value)||0.5);
+          const hrs = Math.min(24, Math.max(1, Number(document.getElementById('auHrs').value)||10)) * 30;
+          const gb = Math.max(10, Number(document.getElementById('auGb').value)||100);
+          const [rdsHr, rdsName] = document.getElementById('rdsInst').value.split(',');
+          const aurora = acu * hrs * 0.12 + gb * 0.10;
+          const rdsSingle = Number(rdsHr) * 730 + gb * 0.115;
+          const rdsMulti = Number(rdsHr) * 2 * 730 + gb * 0.23;
+          const best = aurora < rdsSingle ? 'Aurora Serverless v2' : 'RDS Single-AZ';
+          document.getElementById('auOut').innerHTML = `
+            <div class="m-row"><span>Aurora Serverless v2 (${acu} ACU × ${hrs}h + ${gb}GB)</span><strong>$${aurora.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>RDS ${rdsName} (Single-AZ)</span><strong>$${rdsSingle.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>RDS ${rdsName} (Multi-AZ HA)</span><strong>$${rdsMulti.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Cheapest Compute Option</span><strong>${best} (saves $${Math.abs(aurora-rdsMulti).toFixed(2)}/mo vs Multi-AZ)</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcAu);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-vpc-cidr-subnet-calculator",
+        "short": "VPC CIDR Subnet Calc",
+        "title": "AWS VPC CIDR Subnet Calculator (5 Reserved IPs & Terraform Multi-AZ)",
+        "desc": "Calculate exact usable IP addresses in any AWS VPC subnet CIDR (/16 to /28) accounting for AWS's 5 reserved IPs (.0, .1, .2, .3, broadcast) and generate Terraform cidrsubnet() code.",
+        "badge": "AWS NETWORKING · TERRAFORM",
+        "h1": "AWS VPC CIDR & 5-Reserved-IP Subnet Calculator",
+        "lead": "AWS reserves 5 IP addresses in every subnet (not 2 like standard networking). Calculate exact usable hosts and generate Multi-AZ Terraform cidrsubnet() blocks.",
+        "cta_text": "Need production AWS/AI Agent templates or CloudCert Lab SAA-C03 prep?",
+        "cta_link": "https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&utm_medium=tool-cta&utm_campaign=vpc-cidr",
+        "cta_btn": "Explore TuringTec Pro Kits ($19.99+) →",
+        "faqs": [
+            ("Why does AWS reserve 5 IP addresses per VPC subnet?", "AWS reserves .0 (network), .1 (VPC router), .2 (Amazon DNS), .3 (future use), and the last IP (broadcast). Formula: 2^(32 - prefix) - 5."),
+            ("What is the smallest subnet CIDR allowed in an AWS VPC?", "AWS allows subnets from /16 down to /28 (16 total IPs minus 5 reserved = 11 usable IPs).")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="vpcBase">Base VPC CIDR Block</label>
+            <input id="vpcBase" class="input" value="10.0.0.0/16" oninput="calcVPC()" />
+            <label class="lbl" for="subMask">Subnet Prefix Length (/16 to /28)</label>
+            <select id="subMask" class="input" onchange="calcVPC()">
+              <option value="20">/20 (4,091 usable IPs)</option>
+              <option value="22">/22 (1,019 usable IPs)</option>
+              <option value="24" selected>/24 (251 usable IPs — Recommended)</option>
+              <option value="25">/25 (123 usable IPs)</option>
+              <option value="26">/26 (59 usable IPs)</option>
+              <option value="27">/27 (27 usable IPs)</option>
+              <option value="28">/28 (11 usable IPs — AWS Minimum)</option>
+            </select>
+            <label class="lbl" for="azCnt">Availability Zones (Public + Private Pairs)</label>
+            <select id="azCnt" class="input" onchange="calcVPC()">
+              <option value="2">2 AZs (4 Subnets)</option>
+              <option value="3" selected>3 AZs (6 Subnets — Production HA)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">AWS Usable IPs &amp; Terraform cidrsubnet() Output</div>
+            <div id="vpcStats" class="metrics-box" style="margin-bottom:0.8rem;"></div>
+            <pre id="vpcTf" class="code-out"></pre>
+          </div>
+        </div>
+        <script>
+        function calcVPC(){
+          const base = (document.getElementById('vpcBase').value || '10.0.0.0/16').trim();
+          const vpcPrefix = Number((base.split('/')[1]) || 16);
+          const mask = Number(document.getElementById('subMask').value) || 24;
+          const azs = Number(document.getElementById('azCnt').value) || 3;
+          const total = Math.pow(2, 32 - mask);
+          const usable = Math.max(0, total - 5);
+          const newbits = Math.max(0, mask - vpcPrefix);
+          document.getElementById('vpcStats').innerHTML = `
+            <div class="m-row"><span>Total IPs per /${mask} Subnet</span><strong>${total.toLocaleString()}</strong></div>
+            <div class="m-row"><span>AWS Reserved IPs (.0, .1, .2, .3, broadcast)</span><strong>5</strong></div>
+            <div class="m-row good"><span>Usable EC2 / ENI / RDS IPs per Subnet</span><strong>${usable.toLocaleString()}</strong></div>
+          `;
+          document.getElementById('vpcTf').textContent = `# Terraform Multi-AZ (${azs} AZs · /${mask} subnets)\nresource "aws_subnet" "public" {\n  count      = ${azs}\n  vpc_id     = aws_vpc.main.id\n  cidr_block = cidrsubnet("${base}", ${newbits}, count.index)\n}\n\nresource "aws_subnet" "private" {\n  count      = ${azs}\n  vpc_id     = aws_vpc.main.id\n  cidr_block = cidrsubnet("${base}", ${newbits}, count.index + ${azs})\n}`;
+        }
+        window.addEventListener('DOMContentLoaded', calcVPC);
+        </script>
+        """
     }
 ]
 
@@ -670,7 +835,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
         <span>AWS Cloud &amp; AI DevTools</span>
       </a>
       <nav class="nav">
-        <a href="{prefix}">All 9 Tools</a>
+        <a href="{prefix}">All 12 Tools</a>
         <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
         <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
         <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
@@ -767,7 +932,7 @@ def main():
             f'<a href="../{o["slug"]}/">{o["short"]}</a>' for o in TOOLS if o["slug"] != t["slug"]
         )
         content = f"""
-        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 9 Tools</a> / {t['short']}</div>
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 12 Tools</a> / {t['short']}</div>
         <section class="hero" style="padding-top:0.8rem;">
           <span class="badge">{t['badge']}</span>
           <h1>{t['h1']}</h1>
