@@ -8,7 +8,7 @@ import json, pathlib
 ROOT = pathlib.Path("/Users/jairo.nino/Downloads/ultra-money-factory/motor4-aws-cloud-tools")
 BASE_URL = "https://gabhack.github.io/aws-cloud-tools"
 INDEXNOW_KEY = "9f4b2c7e1a8d4053b6e91c2f7a4d8e10"
-TODAY = "2026-12-05"
+TODAY = "2026-12-06"
 
 TOOLS = [
     {
@@ -745,6 +745,162 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcVPC);
         </script>
         """
+    },
+    {
+        "slug": "aws-nat-gateway-vs-vpc-endpoint-calculator",
+        "short": "NAT GW vs Endpoint Calc",
+        "title": "AWS NAT Gateway vs Free VPC Gateway Endpoint Cost Calculator (us-east-1 2026)",
+        "desc": "Calculate monthly AWS NAT Gateway costs ($0.045/hr + $0.045/GB) and see instant savings from routing S3 & DynamoDB traffic through $0.00 VPC Gateway Endpoints.",
+        "badge": "AWS NETWORKING · FINOPS",
+        "h1": "AWS NAT Gateway vs VPC Gateway Endpoint Calculator",
+        "lead": "NAT Gateways charge $32.85/mo per AZ plus $0.045/GB processed — even for internal S3 and DynamoDB traffic. Calculate how much free VPC Gateway Endpoints save.",
+        "cta_text": "Detect idle NAT Gateways & missing VPC Endpoints automatically in VS Code or CI/CD:",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard (Free CLI + MCP) →",
+        "faqs": [
+            ("How much does an AWS VPC Gateway Endpoint for S3 or DynamoDB cost?", "$0.00. VPC Gateway Endpoints have zero hourly fee and zero data processing charges, instantly eliminating NAT Gateway $0.045/GB fees for S3 and DynamoDB traffic."),
+            ("What about VPC Interface Endpoints (PrivateLink) for ECR or CloudWatch?", "Interface Endpoints cost ~$0.01/hr per AZ (~$7.30/mo) + $0.01/GB — still 78% cheaper per GB than a NAT Gateway when traffic exceeds ~250 GB/mo.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="natCnt">Number of NAT Gateways (1 per AZ for HA)</label>
+            <input id="natCnt" type="number" class="input" value="2" min="1" oninput="calcNat()" />
+            <label class="lbl" for="natGb">Monthly S3 / DynamoDB Data via NAT (GB)</label>
+            <input id="natGb" type="number" class="input" value="2000" min="0" oninput="calcNat()" />
+            <label class="lbl" for="natOther">Other Public Internet Data via NAT (GB)</label>
+            <input id="natOther" type="number" class="input" value="500" min="0" oninput="calcNat()" />
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly NAT Gateway Cost &amp; Endpoint Savings</div>
+            <div id="natOut" class="metrics-box"></div>
+          </div>
+        </div>
+        <script>
+        function calcNat(){
+          const n = Math.max(1, Number(document.getElementById('natCnt').value)||1);
+          const s3gb = Math.max(0, Number(document.getElementById('natGb').value)||0);
+          const oth = Math.max(0, Number(document.getElementById('natOther').value)||0);
+          const base = n * 0.045 * 730;
+          const totalNat = base + (s3gb + oth) * 0.045;
+          const afterEp = base + oth * 0.045;
+          const saveMo = s3gb * 0.045;
+          document.getElementById('natOut').innerHTML = `
+            <div class="m-row"><span>Current NAT Gateway Bill (${n} AZs + ${(s3gb+oth).toLocaleString()} GB)</span><strong>$${totalNat.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>With Free S3/DynamoDB VPC Gateway Endpoints</span><strong>$${afterEp.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Annual Savings from Free Gateway Endpoints</span><strong>$${(saveMo*12).toFixed(2)} /yr</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcNat);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-sqs-sns-eventbridge-cost-calculator",
+        "short": "SQS vs SNS vs EB Calc",
+        "title": "AWS SQS (Standard vs FIFO) vs SNS vs EventBridge Cost Calculator 2026",
+        "desc": "Compare monthly AWS messaging costs across SQS Standard ($0.40/M), SQS FIFO ($0.50/M), SNS ($0.50/M + free SQS/Lambda fan-out), and EventBridge custom events ($1.00/M) including 64KB chunking.",
+        "badge": "AWS MESSAGING · SERVERLESS",
+        "h1": "AWS SQS vs SNS vs EventBridge Cost Calculator",
+        "lead": "Account for AWS's 64 KB billing chunk rule and compare SQS Standard, SQS FIFO, SNS fan-out, and EventBridge custom buses.",
+        "cta_text": "Preparing for AWS DVA-C03 or SAA-C03 decoupling & event-driven questions?",
+        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-dva-c03/",
+        "cta_btn": "Practice 15 Free DVA-C03 Scenarios →",
+        "faqs": [
+            ("How does the SQS / SNS 64 KB chunk rule affect billing?", "Every 64 KB chunk of a message counts as 1 billable request. A 256 KB message is billed as 4 requests; batching up to 10 small messages in SendMessageBatch cuts SQS request costs by up to 90%."),
+            ("Does Amazon SNS charge for delivering messages to SQS or Lambda?", "No. SNS delivers messages to Amazon SQS queues and AWS Lambda functions at $0.00 delivery fee — you only pay the $0.50/M SNS publish fee plus standard SQS/Lambda usage.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="msgM">Monthly Messages / Events (in Millions)</label>
+            <input id="msgM" type="number" class="input" value="20" min="0.1" step="1" oninput="calcMsg()" />
+            <label class="lbl" for="msgKb">Average Payload Size (KB — billed in 64 KB chunks)</label>
+            <input id="msgKb" type="number" class="input" value="16" min="1" max="1024" oninput="calcMsg()" />
+            <label class="lbl" for="msgBatch">SQS Batch Size (1 to 10 messages/request)</label>
+            <input id="msgBatch" type="number" class="input" value="1" min="1" max="10" oninput="calcMsg()" />
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Messaging Cost Comparison (us-east-1)</div>
+            <div id="msgOut" class="metrics-box"></div>
+          </div>
+        </div>
+        <script>
+        function calcMsg(){
+          const m = Math.max(0, Number(document.getElementById('msgM').value)||0);
+          const kb = Math.max(1, Number(document.getElementById('msgKb').value)||1);
+          const batch = Math.min(10, Math.max(1, Number(document.getElementById('msgBatch').value)||1));
+          const chunks = Math.ceil(kb / 64);
+          // SQS: Send + Receive + Delete = 3 actions per message (divided by batch)
+          const sqsBillM = Math.max(0, (m * chunks * 3 / batch) - 1);
+          const sqsStd = sqsBillM * 0.40;
+          const sqsFifo = sqsBillM * 0.50;
+          const snsPub = Math.max(0, (m * chunks) - 1) * 0.50;
+          const ebCustom = m * chunks * 1.00;
+          document.getElementById('msgOut').innerHTML = `
+            <div class="m-row good"><span>SQS Standard (Send+Recv+Del · batch ${batch} · $0.40/M)</span><strong>$${sqsStd.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>SQS FIFO (Exactly-Once · $0.50/M)</span><strong>$${sqsFifo.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>SNS Publish (Free fan-out to SQS/Lambda · $0.50/M)</span><strong>$${snsPub.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>EventBridge Custom Bus ($1.00/M events)</span><strong>$${ebCustom.toFixed(2)} /mo</strong></div>
+            <div class="m-note">Each ${kb} KB payload = ${chunks} billable 64 KB chunk(s). Includes 1M free-tier requests on SQS/SNS.</div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcMsg);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-ec2-savings-plan-spot-calculator",
+        "short": "EC2 Savings & Spot Calc",
+        "title": "AWS EC2 On-Demand vs Compute Savings Plans vs Spot Discount Calculator 2026",
+        "desc": "Calculate monthly and annual AWS EC2 savings by splitting workloads across Compute Savings Plans (up to 66% off), Spot Instances (up to 90% off), and On-Demand.",
+        "badge": "AWS COMPUTE · FINOPS",
+        "h1": "AWS EC2 Savings Plans vs Spot Hybrid Calculator",
+        "lead": "Model a hybrid FinOps compute strategy: lock steady baseline capacity with Compute Savings Plans and shift stateless workers to EC2 Spot.",
+        "cta_text": "Want our production AWS AI SaaS Terraform + FinOps starter kits?",
+        "cta_link": "https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&utm_medium=tool-cta&utm_campaign=ec2-savings",
+        "cta_btn": "Browse TuringTec Pro Kits ($19.99–$99) →",
+        "faqs": [
+            ("Do AWS Compute Savings Plans also cover Fargate and Lambda?", "Yes. Compute Savings Plans automatically apply across EC2 (any family, size, OS, region), AWS Fargate, and AWS Lambda for up to 66% off On-Demand."),
+            ("How much warning does AWS give before reclaiming a Spot Instance?", "AWS sends a 2-minute Spot Instance interruption notice via EventBridge and instance metadata, making Spot ideal for stateless workers, batch jobs, and CI/CD runners.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="ec2Base">Current Monthly EC2 On-Demand Spend ($ USD)</label>
+            <input id="ec2Base" type="number" class="input" value="2500" min="10" oninput="calcEC2()" />
+            <label class="lbl" for="spPct">% Covered by Compute Savings Plan (~45% avg 1yr / 66% 3yr): <span id="spLbl">60%</span></label>
+            <input id="spPct" type="range" min="0" max="100" value="60" oninput="document.getElementById('spLbl').textContent=this.value+'%'; calcEC2();" />
+            <label class="lbl" for="spotPct">% Shifted to EC2 Spot (~75% avg discount): <span id="spotLbl">25%</span></label>
+            <input id="spotPct" type="range" min="0" max="100" value="25" oninput="document.getElementById('spotLbl').textContent=this.value+'%'; calcEC2();" />
+          </div>
+          <div class="card">
+            <div class="lbl">Optimized Hybrid Compute Projection</div>
+            <div id="ec2Out" class="metrics-box"></div>
+          </div>
+        </div>
+        <script>
+        function calcEC2(){
+          const base = Math.max(0, Number(document.getElementById('ec2Base').value)||0);
+          let sp = Number(document.getElementById('spPct').value)||0;
+          let spot = Number(document.getElementById('spotPct').value)||0;
+          if (sp + spot > 100) spot = 100 - sp;
+          const od = 100 - sp - spot;
+          const spCost = base * (sp/100) * 0.55;
+          const spotCost = base * (spot/100) * 0.25;
+          const odCost = base * (od/100);
+          const total = spCost + spotCost + odCost;
+          const saveMo = base - total;
+          document.getElementById('ec2Out').innerHTML = `
+            <div class="m-row"><span>Baseline 100% On-Demand</span><strong>$${base.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Hybrid (${sp}% Savings Plan · ${spot}% Spot · ${od}% On-Demand)</span><strong>$${total.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Estimated Monthly Savings (${base ? Math.round(saveMo/base*100) : 0}% off)</span><strong>$${saveMo.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Estimated Annual FinOps Savings</span><strong>$${(saveMo*12).toFixed(2)} /yr</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcEC2);
+        </script>
+        """
     }
 ]
 
@@ -835,7 +991,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
         <span>AWS Cloud &amp; AI DevTools</span>
       </a>
       <nav class="nav">
-        <a href="{prefix}">All 12 Tools</a>
+        <a href="{prefix}">All 15 Tools</a>
         <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
         <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
         <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
@@ -932,7 +1088,7 @@ def main():
             f'<a href="../{o["slug"]}/">{o["short"]}</a>' for o in TOOLS if o["slug"] != t["slug"]
         )
         content = f"""
-        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 12 Tools</a> / {t['short']}</div>
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 15 Tools</a> / {t['short']}</div>
         <section class="hero" style="padding-top:0.8rem;">
           <span class="badge">{t['badge']}</span>
           <h1>{t['h1']}</h1>
