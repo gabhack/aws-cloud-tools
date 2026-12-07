@@ -64,4 +64,16 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-ec2-savings-plan-spot-calculator/</loc>
     <lastmod>2026-12-06</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-ebs-gp2-vs-gp3-vs-io2-calculator/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-cloudfront-vs-s3-egress-calculator/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-step-functions-standard-vs-express-calculator/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
 </urlset>

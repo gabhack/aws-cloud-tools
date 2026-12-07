@@ -901,6 +901,189 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcEC2);
         </script>
         """
+    },
+    {
+        "slug": "aws-ebs-gp2-vs-gp3-vs-io2-calculator",
+        "short": "EBS gp2 vs gp3 vs io2",
+        "title": "AWS EBS gp2 vs gp3 vs io2 Cost & IOPS Calculator (2026 Free FinOps Tool)",
+        "desc": "Compare monthly AWS EBS storage, provisioned IOPS, and throughput costs across gp2 ($0.10/GB), gp3 ($0.08/GB with 3,000 free IOPS & 125 MB/s), and io2 ($0.125/GB + $0.065/IOPS) in us-east-1.",
+        "badge": "AWS STORAGE FINOPS · ZERO SIGNUP",
+        "h1": "AWS EBS gp2 vs gp3 vs io2 Cost Calculator",
+        "lead": "Calculate your instant 20%+ EBS savings by migrating legacy gp2 volumes to gp3, or compare high-IOPS gp3 vs io2 Provisioned IOPS SSD.",
+        "cta_text": "Want to auto-detect legacy gp2 & unattached EBS volumes in Terraform/AWS?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How much cheaper is AWS EBS gp3 than gp2 in 2026?", "In us-east-1, gp3 storage costs $0.08/GB-month vs $0.10/GB-month for gp2 (a flat 20% storage discount) and includes 3,000 IOPS and 125 MB/s throughput free regardless of volume size."),
+            ("Can I migrate EBS gp2 to gp3 without downtime?", "Yes. AWS Elastic Volumes lets you modify a live gp2 volume to gp3 online via console, CLI (aws ec2 modify-volume --volume-type gp3), or Terraform with zero instance downtime."),
+            ("When should I choose EBS io2 over gp3?", "Use gp3 up to 16,000 IOPS and 1,000 MB/s. Choose io2 only when you need >16,000 IOPS, sub-millisecond latency, Multi-Attach, or 99.999% durability for mission-critical databases.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="ebsGb">Total Volume Size (GB)</label>
+            <input id="ebsGb" type="number" class="input" value="1000" min="1" oninput="calcEBS()">
+            <label class="lbl" for="ebsIops">Required IOPS (up to 64,000)</label>
+            <input id="ebsIops" type="number" class="input" value="4000" min="100" oninput="calcEBS()">
+            <label class="lbl" for="ebsThru">Required Throughput (MB/s, up to 1,000)</label>
+            <input id="ebsThru" type="number" class="input" value="250" min="125" oninput="calcEBS()">
+            <label class="lbl" for="ebsVols">Number of Volumes</label>
+            <input id="ebsVols" type="number" class="input" value="10" min="1" oninput="calcEBS()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly AWS EBS Cost Breakdown (us-east-1)</div>
+            <div id="ebsOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcEBS(){
+          const gb = Math.max(1, Number(document.getElementById('ebsGb').value)||0);
+          const iops = Math.max(100, Number(document.getElementById('ebsIops').value)||0);
+          const thru = Math.max(125, Number(document.getElementById('ebsThru').value)||0);
+          const vols = Math.max(1, Number(document.getElementById('ebsVols').value)||1);
+          const gp2EffectiveGb = Math.max(gb, Math.ceil(iops / 3));
+          const gp2 = gp2EffectiveGb * 0.10 * vols;
+          const gp3Storage = gb * 0.08;
+          const gp3Iops = Math.max(0, Math.min(iops, 16000) - 3000) * 0.005;
+          const gp3Thru = Math.max(0, Math.min(thru, 1000) - 125) * 0.04;
+          const gp3 = (gp3Storage + gp3Iops + gp3Thru) * vols;
+          const io2 = (gb * 0.125 + iops * 0.065) * vols;
+          const save = gp2 - gp3;
+          const pct = gp2 ? Math.round((save / gp2) * 100) : 0;
+          const gp3Warn = iops > 16000 ? ' (capped at 16k IOPS — use io2)' : '';
+          document.getElementById('ebsOut').innerHTML = `
+            <div class="m-row"><span>EBS gp2 (needs ${gp2EffectiveGb} GB/vol for ${iops} IOPS)</span><strong>$${gp2.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>EBS gp3 (3,000 IOPS + 125 MB/s free/vol)${gp3Warn}</span><strong>$${gp3.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>EBS io2 Provisioned IOPS (99.999% durability)</span><strong>$${io2.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>gp2 → gp3 Savings (${pct}% off · $${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcEBS);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-cloudfront-vs-s3-egress-calculator",
+        "short": "CloudFront vs S3 Egress",
+        "title": "AWS CloudFront vs S3 Direct Data Transfer Egress Calculator (Free 2026 Tool)",
+        "desc": "Compare serving files directly from Amazon S3 ($0.09/GB egress) vs placing Amazon CloudFront in front (1 TB/mo + 10M requests Always-Free + $0 S3 origin fetch).",
+        "badge": "AWS CDN & EGRESS FINOPS",
+        "h1": "AWS CloudFront vs S3 Direct Egress Calculator",
+        "lead": "Stop paying $0.09/GB for S3 internet egress: see how CloudFront's 1 TB/month Always-Free tier and $0 S3 origin transfer cut monthly AWS bandwidth bills.",
+        "cta_text": "Want automated AWS architecture & FinOps exam prep (SAA-C03 / SAP-C02)?",
+        "cta_link": "https://gabhack.github.io/cloudcert-lab/",
+        "cta_btn": "Practice Free on CloudCert Lab →",
+        "faqs": [
+            ("Is Amazon CloudFront really cheaper than serving directly from S3?", "Yes. CloudFront includes 1 TB of data transfer out and 10 million HTTP/HTTPS requests free every month forever, charges $0.00 for S3-to-CloudFront origin fetches, and costs $0.085/GB after 1 TB vs S3's $0.09/GB."),
+            ("Does S3 charge data transfer to CloudFront?", "No. Data transfer from Amazon S3 (or any AWS origin like ALB/EC2) to Amazon CloudFront is $0.00/GB."),
+            ("What if I serve >10 TB per month?", "CloudFront volume tiers drop to $0.080/GB (10–50 TB) and $0.060/GB (50–150 TB), plus you can lock in up to 30% extra savings with a CloudFront Security Savings Bundle.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="cfGb">Monthly Internet Egress (GB)</label>
+            <input id="cfGb" type="number" class="input" value="2500" min="1" oninput="calcCF()">
+            <label class="lbl" for="cfReq">Monthly HTTP/HTTPS Requests (Millions)</label>
+            <input id="cfReq" type="number" class="input" value="25" min="0" oninput="calcCF()">
+            <label class="lbl" for="cfHit">Expected Cache Hit Ratio (%)</label>
+            <input id="cfHit" type="number" class="input" value="85" min="0" max="100" oninput="calcCF()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Egress Cost Comparison (US/Europe)</div>
+            <div id="cfOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcCF(){
+          const gb = Math.max(0, Number(document.getElementById('cfGb').value)||0);
+          const reqM = Math.max(0, Number(document.getElementById('cfReq').value)||0);
+          const hit = Math.min(100, Math.max(0, Number(document.getElementById('cfHit').value)||0));
+          const s3BillableGb = Math.max(0, gb - 100);
+          const s3Egress = s3BillableGb * 0.09;
+          const s3Gets = reqM * 0.40;
+          const s3Total = s3Egress + s3Gets;
+          const cfBillableGb = Math.max(0, gb - 1024);
+          const cfEgress = cfBillableGb * 0.085;
+          const cfBillableReqM = Math.max(0, reqM - 10);
+          const cfReqCost = cfBillableReqM * 1.00;
+          const originGets = reqM * (1 - hit/100) * 0.40;
+          const cfTotal = cfEgress + cfReqCost + originGets;
+          const save = s3Total - cfTotal;
+          document.getElementById('cfOut').innerHTML = `
+            <div class="m-row"><span>Amazon S3 Direct (100 GB free · $0.09/GB + GETs)</span><strong>$${s3Total.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>CloudFront + S3 Origin (1 TB + 10M req Always-Free · $0 origin transfer)</span><strong>$${cfTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${save >= 0 ? 'good' : ''}"><span>Monthly Net Savings with CloudFront</span><strong>$${save.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Annualized Bandwidth Savings</span><strong>$${(save*12).toFixed(2)} /yr</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcCF);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-step-functions-standard-vs-express-calculator",
+        "short": "Step Functions Standard vs Express",
+        "title": "AWS Step Functions Standard vs Express Workflows Cost Calculator (2026)",
+        "desc": "Compare AWS Step Functions Standard Workflows ($25/M state transitions) vs Express Workflows ($1/M requests + $0.00001667/GB-s) to cut serverless orchestration bills by up to 99%.",
+        "badge": "AWS SERVERLESS FINOPS",
+        "h1": "AWS Step Functions Standard vs Express Calculator",
+        "lead": "High-volume Step Functions Standard workflows can quickly become your #1 serverless bill. Compare Standard vs Express Workflows for your exact execution volume and duration.",
+        "cta_text": "Want an AWS Serverless + Bedrock AI Starter Kit ready to deploy?",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Clone AWS AI SaaS Starter (MIT Free) →",
+        "faqs": [
+            ("Why is Step Functions Express so much cheaper than Standard?", "Standard Workflows bill $25.00 per million state transitions (a 10-step workflow = 10 transitions per run). Express Workflows bill $1.00 per million executions plus $0.00001667/GB-second duration, saving 80%–99% for short high-volume flows."),
+            ("What are the limits of Express Workflows?", "Express Workflows run for a maximum of 5 minutes (vs 1 year for Standard), use at-least-once execution (asynchronous) or at-most-once (synchronous), and do not support native .sync/.waitForTaskToken callbacks."),
+            ("When should I stick with Standard Workflows?", "Use Standard Workflows for long-running human approvals, payment sagas requiring exactly-once guarantees, or low-volume ETL pipelines under 50,000 executions/month.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="sfExec">Monthly Workflow Executions (Thousands)</label>
+            <input id="sfExec" type="number" class="input" value="1000" min="1" oninput="calcSF()">
+            <label class="lbl" for="sfSteps">State Transitions per Execution</label>
+            <input id="sfSteps" type="number" class="input" value="12" min="1" oninput="calcSF()">
+            <label class="lbl" for="sfDur">Average Execution Duration (ms, max 300,000 for Express)</label>
+            <input id="sfDur" type="number" class="input" value="800" min="100" oninput="calcSF()">
+            <label class="lbl" for="sfMem">Express Memory Allocation (MB)</label>
+            <select id="sfMem" class="input" onchange="calcSF()">
+              <option value="64" selected>64 MB (default for most payloads)</option>
+              <option value="128">128 MB</option>
+              <option value="256">256 MB</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Orchestration Cost (us-east-1)</div>
+            <div id="sfOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcSF(){
+          const execK = Math.max(0, Number(document.getElementById('sfExec').value)||0);
+          const steps = Math.max(1, Number(document.getElementById('sfSteps').value)||1);
+          const durMs = Math.max(100, Number(document.getElementById('sfDur').value)||100);
+          const memMb = Number(document.getElementById('sfMem').value)||64;
+          const execs = execK * 1000;
+          const transitions = execs * steps;
+          const stdCost = Math.max(0, transitions - 4000) / 1e6 * 25.0;
+          const durBillSec = Math.ceil(durMs / 100) * 0.1;
+          const gbSec = execs * durBillSec * (memMb / 1024);
+          const expReq = (execs / 1e6) * 1.0;
+          const expDur = gbSec * 0.00001667;
+          const expCost = expReq + expDur;
+          const save = stdCost - expCost;
+          const pct = stdCost ? Math.round((save / stdCost) * 100) : 0;
+          const winner = durMs > 300000 ? 'Standard required (>5 min duration)' : (expCost < stdCost ? 'Express Workflows' : 'Standard Workflows');
+          document.getElementById('sfOut').innerHTML = `
+            <div class="m-row"><span>Standard Workflows (${(transitions/1e6).toFixed(2)}M transitions)</span><strong>$${stdCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Express Workflows ($1/M req + ${gbSec.toFixed(0)} GB-s)</span><strong>$${expCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Winner: ${winner}</span><strong>${save >= 0 ? 'Save ' + pct + '% ($' + save.toFixed(2) + '/mo)' : 'Standard cheaper'}</strong></div>
+            <div class="m-row"><span>Annualized Orchestration Savings</span><strong>$${Math.max(0, save*12).toFixed(2)} /yr</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcSF);
+        </script>
+        """
     }
 ]
 
@@ -991,7 +1174,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
         <span>AWS Cloud &amp; AI DevTools</span>
       </a>
       <nav class="nav">
-        <a href="{prefix}">All 15 Tools</a>
+        <a href="{prefix}">All 18 Tools</a>
         <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
         <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
         <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
@@ -1088,7 +1271,7 @@ def main():
             f'<a href="../{o["slug"]}/">{o["short"]}</a>' for o in TOOLS if o["slug"] != t["slug"]
         )
         content = f"""
-        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 15 Tools</a> / {t['short']}</div>
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 18 Tools</a> / {t['short']}</div>
         <section class="hero" style="padding-top:0.8rem;">
           <span class="badge">{t['badge']}</span>
           <h1>{t['h1']}</h1>
@@ -1152,20 +1335,20 @@ def main():
     (ROOT / "llms.txt").write_text("\n".join(llms_lines) + "\n", encoding="utf-8")
 
     # README.md
+    readme_tools = "\n".join(
+        f"{i}. **[{t['h1']}]({BASE_URL}/tools/{t['slug']}/)** — {t['desc']}"
+        for i, t in enumerate(TOOLS, 1)
+    )
     (ROOT / "README.md").write_text(f"""# AWS Cloud, FinOps & LLM Developer Tools (Free Browser Suite)
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **{BASE_URL}/**.
 
-## 6 Live Interactive Tools
-1. **[AWS IAM Policy Least-Privilege Auditor]({BASE_URL}/tools/aws-iam-policy-auditor/)** — Catch wildcard `*` actions, open resources, and privilege escalation risks.
-2. **[AWS Bedrock & LLM Token Cost Calculator]({BASE_URL}/tools/aws-bedrock-llm-cost-calculator/)** — Compare Claude, Nova, GPT-4o & Gemini spend with 90% Prompt Caching & 50% Batch savings.
-3. **[AWS EventBridge 6-Field Cron Builder]({BASE_URL}/tools/aws-eventbridge-cron-builder/)** — Validate AWS cron syntax and export Terraform `aws_cloudwatch_event_rule`.
-4. **[AWS ECS Fargate Cost Calculator]({BASE_URL}/tools/aws-fargate-ecs-cost-calculator/)** — Compare x86_64 vs ARM64 Graviton (~20% off) & Fargate Spot (~70% off).
-5. **[AWS DynamoDB Cost Calculator]({BASE_URL}/tools/aws-dynamodb-cost-calculator/)** — Compare On-Demand vs Provisioned RCU/WCU monthly cost.
-6. **[Terraform AWS FinOps Linter]({BASE_URL}/tools/terraform-aws-finops-linter/)** — Detect `gp2`, legacy x86, NAT Gateway waste, and unencrypted storage before `terraform apply`.
+## {len(TOOLS)} Live Interactive Tools
+{readme_tools}
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)
+- **AWS AI SaaS Terraform Starter (MIT):** [gabhack/aws-ai-saas-terraform-starter](https://github.com/gabhack/aws-ai-saas-terraform-starter)
 - **CloudCert Lab (11 Certs / 2,860 Scenarios):** [gabhack.github.io/cloudcert-lab](https://gabhack.github.io/cloudcert-lab/)
 - **TuringTec Agent Studio (B2B AI Kits & ROI Calculators):** [gabhack.github.io/turingtec-agent-studio](https://gabhack.github.io/turingtec-agent-studio/)
 - **Live B2B AI Employees:** [turingagentes.com](https://turingagentes.com/)
