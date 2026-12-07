@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amazon Bedrock Knowledge Bases Vector Store Cost Calculator (OpenSearch vs S3 Vectors vs Aurora pgvector)</title>
+  <meta name="description" content="Compare monthly AWS RAG vector database costs for Amazon Bedrock Knowledge Bases: OpenSearch Serverless OCUs vs Amazon S3 Vectors (up to 90% cheaper) vs Aurora PostgreSQL pgvector." />
+  <link rel="canonical" href="https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-rag-vector-store-cost-calculator/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Amazon Bedrock Knowledge Bases Vector Store Cost Calculator (OpenSearch vs S3 Vectors vs Aurora pgvector)" />
+  <meta property="og:description" content="Compare monthly AWS RAG vector database costs for Amazon Bedrock Knowledge Bases: OpenSearch Serverless OCUs vs Amazon S3 Vectors (up to 90% cheaper) vs Aurora PostgreSQL pgvector." />
+  <meta property="og:url" content="https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-rag-vector-store-cost-calculator/" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Amazon Bedrock RAG Vector Store Cost Calculator", "url": "https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-rag-vector-store-cost-calculator/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any (Browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why is OpenSearch Serverless expensive for small Bedrock Knowledge Bases?", "acceptedAnswer": {"@type": "Answer", "text": "Production OpenSearch Serverless collections with redundancy historically required a 2-OCU minimum (~$350/month even idle). Even with newer scale-to-zero dev tiers, steady OCU usage scales quickly compared to S3 Vectors."}}, {"@type": "Question", "name": "How much cheaper is Amazon S3 Vectors for RAG?", "acceptedAnswer": {"@type": "Answer", "text": "Amazon S3 Vectors eliminates always-on compute nodes and bills strictly for vector storage and similarity queries, delivering up to 90% lower monthly costs for sporadic or massive-scale vector indexes."}}, {"@type": "Question", "name": "When should I use Aurora PostgreSQL with pgvector instead?", "acceptedAnswer": {"@type": "Answer", "text": "If your SaaS app already runs on Aurora PostgreSQL, enabling pgvector adds $0 incremental compute overhead and lets you combine relational SQL WHERE filters with semantic vector search in one ACID transaction."}}]}]}</script>
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y8NYSKT483"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Y8NYSKT483');
+</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../">
+        <span class="brand-mark">AC</span>
+        <span>AWS Cloud &amp; AI DevTools</span>
+      </a>
+      <nav class="nav">
+        <a href="../../">All 21 Tools</a>
+        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
+        <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
+        <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
+        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Pro Kits ($19.99+)</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 21 Tools</a> / Bedrock RAG Vector Store</div>
+        <section class="hero" style="padding-top:0.8rem;">
+          <span class="badge">AI / RAG FINOPS · 2026</span>
+          <h1>Amazon Bedrock RAG Vector Store Cost Calculator</h1>
+          <p class="lead">Bedrock Knowledge Bases charges $0 for orchestration — your vector store is 90% of the bill. Compare OpenSearch Serverless OCUs, Amazon S3 Vectors, and Aurora PostgreSQL pgvector before deploying RAG.</p>
+        </section>
+        
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="ragVecs">Total Vector Embeddings (Millions · 1536-dim)</label>
+            <input id="ragVecs" type="number" class="input" value="2" min="0.1" step="0.1" oninput="calcRAG()">
+            <label class="lbl" for="ragQ">Monthly RAG Similarity Queries (Thousands)</label>
+            <input id="ragQ" type="number" class="input" value="200" min="1" oninput="calcRAG()">
+            <label class="lbl" for="ragOcu">OpenSearch Serverless Active OCUs (2 = Prod HA min)</label>
+            <input id="ragOcu" type="number" class="input" value="2" min="0.5" step="0.5" oninput="calcRAG()">
+            <label class="lbl" for="ragPg">Already Running Aurora PostgreSQL?</label>
+            <select id="ragPg" class="input" onchange="calcRAG()">
+              <option value="no" selected>No — Dedicated Aurora Serverless v2 (min 1 ACU avg)</option>
+              <option value="yes">Yes — Reuse existing Aurora PostgreSQL cluster ($0 extra compute)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Estimated Monthly Vector Store Cost (us-east-1)</div>
+            <div id="ragOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcRAG(){
+          const vecM = Math.max(0.1, Number(document.getElementById('ragVecs').value)||0.1);
+          const qK = Math.max(0, Number(document.getElementById('ragQ').value)||0);
+          const ocu = Math.max(0.5, Number(document.getElementById('ragOcu').value)||2);
+          const reusePg = document.getElementById('ragPg').value === 'yes';
+          const vecGb = vecM * 6.2; // ~6.2 GB per 1M 1536-dim float32 vectors + metadata
+          const aoss = ocu * 0.24 * 730 + vecGb * 0.024;
+          const s3v = vecGb * 0.06 + (qK / 1000) * 2.50 + vecM * 0.20;
+          const aurora = reusePg ? (vecGb * 0.10) : (1.0 * 0.12 * 730 + vecGb * 0.10);
+          const cheapest = Math.min(aoss, s3v, aurora);
+          const saveVsAoss = aoss - cheapest;
+          document.getElementById('ragOut').innerHTML = `
+            <div class="m-row"><span>OpenSearch Serverless (${ocu} OCUs · ${vecGb.toFixed(1)} GB)</span><strong>$${aoss.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Amazon S3 Vectors (Serverless · Zero Idle Compute)</span><strong>$${s3v.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${reusePg ? 'good' : ''}"><span>Aurora PostgreSQL pgvector (${reusePg ? 'Shared Cluster' : 'Dedicated 1 ACU'})</span><strong>$${aurora.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Max Savings vs OpenSearch Serverless ($${(saveVsAoss*12).toFixed(0)}/yr)</span><strong>$${saveVsAoss.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcRAG);
+        </script>
+        
+        <section class="cta-box">
+          <div>
+            <strong>Want production AI Agents & RAG deployed on your own infrastructure?</strong>
+            <div style="color:var(--muted); font-size:0.88rem; margin-top:0.2rem;">Built by TuringTec · Zero SaaS lock-in · Instant access.</div>
+          </div>
+          <a class="btn btn-primary" href="https://turingagentes.com/?utm_source=aws-cloud-tools&utm_medium=bedrock-rag-calc" target="_blank" rel="noopener">Explore Live AI Agents (TuringAgentes.com) →</a>
+        </section>
+        <section class="faq">
+          <h2>Frequently Asked Questions</h2>
+          <div class="faq-item"><h3>Why is OpenSearch Serverless expensive for small Bedrock Knowledge Bases?</h3><p>Production OpenSearch Serverless collections with redundancy historically required a 2-OCU minimum (~$350/month even idle). Even with newer scale-to-zero dev tiers, steady OCU usage scales quickly compared to S3 Vectors.</p></div><div class="faq-item"><h3>How much cheaper is Amazon S3 Vectors for RAG?</h3><p>Amazon S3 Vectors eliminates always-on compute nodes and bills strictly for vector storage and similarity queries, delivering up to 90% lower monthly costs for sporadic or massive-scale vector indexes.</p></div><div class="faq-item"><h3>When should I use Aurora PostgreSQL with pgvector instead?</h3><p>If your SaaS app already runs on Aurora PostgreSQL, enabling pgvector adds $0 incremental compute overhead and lets you combine relational SQL WHERE filters with semantic vector search in one ACID transaction.</p></div>
+        </section>
+        <div style="margin-top:1.2rem; font-size:0.86rem; color:var(--muted);">More free AWS &amp; AI tools: <a href="../aws-iam-policy-auditor/">IAM Policy Auditor</a> · <a href="../aws-bedrock-llm-cost-calculator/">Bedrock & LLM Cost Calc</a> · <a href="../aws-eventbridge-cron-builder/">EventBridge Cron Builder</a> · <a href="../aws-fargate-ecs-cost-calculator/">ECS Fargate Cost Calc</a> · <a href="../aws-dynamodb-cost-calculator/">DynamoDB Cost Calc</a> · <a href="../terraform-aws-finops-linter/">Terraform FinOps Linter</a> · <a href="../aws-lambda-cost-calculator/">Lambda Cost Calc</a> · <a href="../aws-s3-storage-cost-calculator/">S3 Storage Calc</a> · <a href="../aws-api-gateway-vs-alb-calculator/">API GW vs ALB Calc</a> · <a href="../aws-cloudwatch-logs-cost-calculator/">CloudWatch Logs Calc</a> · <a href="../aws-aurora-serverless-vs-rds-calculator/">Aurora v2 vs RDS Calc</a> · <a href="../aws-vpc-cidr-subnet-calculator/">VPC CIDR Subnet Calc</a> · <a href="../aws-nat-gateway-vs-vpc-endpoint-calculator/">NAT GW vs Endpoint Calc</a> · <a href="../aws-sqs-sns-eventbridge-cost-calculator/">SQS vs SNS vs EB Calc</a> · <a href="../aws-ec2-savings-plan-spot-calculator/">EC2 Savings & Spot Calc</a> · <a href="../aws-ebs-gp2-vs-gp3-vs-io2-calculator/">EBS gp2 vs gp3 vs io2</a> · <a href="../aws-cloudfront-vs-s3-egress-calculator/">CloudFront vs S3 Egress</a> · <a href="../aws-step-functions-standard-vs-express-calculator/">Step Functions Standard vs Express</a> · <a href="../aws-eks-vs-ecs-fargate-cost-calculator/">EKS vs ECS Fargate</a> · <a href="../aws-secrets-manager-vs-ssm-parameter-store-calculator/">Secrets Manager vs SSM</a></div>
+        
+    <footer>
+      <div>© 2026 TuringTec · 100% Client-Side Browser Tools (Zero Cloud Credentials Uploaded) · Updated 2026-12-07</div>
+      <div>
+        <a href="https://github.com/gabhack/aws-finops-guard" target="_blank" rel="noopener">AWS FinOps Guard</a> ·
+        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab (2,860 Qs)</a> ·
+        <a href="https://turingagentes.com/" target="_blank" rel="noopener">TuringAgentes.com</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

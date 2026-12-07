@@ -2,78 +2,90 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-fargate-ecs-cost-calculator/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-dynamodb-cost-calculator/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/terraform-aws-finops-linter/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-lambda-cost-calculator/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-s3-storage-cost-calculator/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-api-gateway-vs-alb-calculator/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-cloudwatch-logs-cost-calculator/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-aurora-serverless-vs-rds-calculator/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-vpc-cidr-subnet-calculator/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-nat-gateway-vs-vpc-endpoint-calculator/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-sqs-sns-eventbridge-cost-calculator/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-ec2-savings-plan-spot-calculator/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-ebs-gp2-vs-gp3-vs-io2-calculator/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-cloudfront-vs-s3-egress-calculator/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-step-functions-standard-vs-express-calculator/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-eks-vs-ecs-fargate-cost-calculator/</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-secrets-manager-vs-ssm-parameter-store-calculator/</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-rag-vector-store-cost-calculator/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
 </urlset>

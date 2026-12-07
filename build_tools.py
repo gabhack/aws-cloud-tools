@@ -8,7 +8,7 @@ import json, pathlib
 ROOT = pathlib.Path("/Users/jairo.nino/Downloads/ultra-money-factory/motor4-aws-cloud-tools")
 BASE_URL = "https://gabhack.github.io/aws-cloud-tools"
 INDEXNOW_KEY = "9f4b2c7e1a8d4053b6e91c2f7a4d8e10"
-TODAY = "2026-12-06"
+TODAY = "2026-12-07"
 
 TOOLS = [
     {
@@ -1084,6 +1084,186 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcSF);
         </script>
         """
+    },
+    {
+        "slug": "aws-eks-vs-ecs-fargate-cost-calculator",
+        "short": "EKS vs ECS Fargate",
+        "title": "AWS EKS vs ECS Fargate Cost Calculator — Control Plane & Extended Support (2026)",
+        "desc": "Compare Amazon EKS ($0.10/hr Standard or $0.60/hr Extended Support control plane per cluster) vs Amazon ECS ($0.00/hr control plane) running identical Fargate vCPU & RAM workloads.",
+        "badge": "AWS CONTAINERS FINOPS · 2026",
+        "h1": "AWS EKS vs ECS Fargate Cost Calculator",
+        "lead": "See how much Kubernetes control plane overhead ($73/mo Standard or $438/mo Extended Support per cluster) adds to your multi-environment AWS bill compared to ECS on Fargate ($0 control plane).",
+        "cta_text": "Want a production Terraform ECS Fargate ARM64 Graviton + Bedrock AI starter?",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Clone AWS AI SaaS Starter (MIT Free) →",
+        "faqs": [
+            ("How much does the Amazon EKS control plane cost vs ECS in 2026?", "Amazon ECS charges $0.00/hour for the control plane. Amazon EKS charges $0.10/hour (~$73/month) per cluster under Standard Support, and $0.60/hour (~$438/month) per cluster under Extended Support for older Kubernetes versions."),
+            ("Is AWS Fargate compute pricing different between EKS and ECS?", "No. Fargate bills identically per vCPU-hour and GB-hour of memory on both ECS and EKS. The fixed monthly difference comes from the EKS control plane fee multiplied by your number of clusters (dev/stage/prod)."),
+            ("When should I pay for EKS Extended Support ($0.60/hr)?", "Only temporarily while upgrading a legacy cluster. Running 3 clusters (dev, staging, prod) on EKS Extended Support costs $1,314/month ($15,768/year) just for control planes before a single pod runs.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="ekClusters">Number of Clusters (e.g. dev, stage, prod)</label>
+            <input id="ekClusters" type="number" class="input" value="3" min="1" oninput="calcEKS()">
+            <label class="lbl" for="ekSupport">EKS Kubernetes Support Tier</label>
+            <select id="ekSupport" class="input" onchange="calcEKS()">
+              <option value="0.10" selected>Standard Support ($0.10/hr · ~$73/mo per cluster)</option>
+              <option value="0.60">Extended Support ($0.60/hr · ~$438/mo per cluster — 6x penalty)</option>
+            </select>
+            <label class="lbl" for="ekVcpu">Total Running Fargate vCPUs (across all clusters)</label>
+            <input id="ekVcpu" type="number" class="input" value="8" min="0.25" step="0.25" oninput="calcEKS()">
+            <label class="lbl" for="ekMem">Total Running Fargate Memory (GB)</label>
+            <input id="ekMem" type="number" class="input" value="16" min="0.5" step="0.5" oninput="calcEKS()">
+            <label class="lbl" for="ekArch">Fargate CPU Architecture</label>
+            <select id="ekArch" class="input" onchange="calcEKS()">
+              <option value="arm64" selected>ARM64 Graviton (~20% cheaper)</option>
+              <option value="x86">x86_64 Linux</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Container Orchestration Cost (us-east-1 · 730 hrs)</div>
+            <div id="eksOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcEKS(){
+          const clusters = Math.max(1, Number(document.getElementById('ekClusters').value)||1);
+          const cpRate = Number(document.getElementById('ekSupport').value)||0.10;
+          const vcpu = Math.max(0, Number(document.getElementById('ekVcpu').value)||0);
+          const mem = Math.max(0, Number(document.getElementById('ekMem').value)||0);
+          const arm = document.getElementById('ekArch').value === 'arm64';
+          const vcpuHr = arm ? 0.03238 : 0.04048;
+          const memHr = arm ? 0.00356 : 0.004445;
+          const fargateCompute = (vcpu * vcpuHr + mem * memHr) * 730;
+          const eksCP = clusters * cpRate * 730;
+          const eksTotal = eksCP + fargateCompute;
+          const ecsTotal = fargateCompute;
+          const save = eksTotal - ecsTotal;
+          const pct = eksTotal ? Math.round((save / eksTotal) * 100) : 0;
+          document.getElementById('eksOut').innerHTML = `
+            <div class="m-row"><span>EKS + Fargate (${clusters} clusters CP $${eksCP.toFixed(2)} + Compute $${fargateCompute.toFixed(2)})</span><strong>$${eksTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>ECS + Fargate ($0.00 Control Plane + identical Compute)</span><strong>$${ecsTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Control Plane Savings with ECS (${pct}% off)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Annualized Control Plane Overhead Avoided</span><strong>$${(save*12).toFixed(2)} /yr</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcEKS);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-secrets-manager-vs-ssm-parameter-store-calculator",
+        "short": "Secrets Manager vs SSM",
+        "title": "AWS Secrets Manager vs SSM Parameter Store vs KMS Cost Calculator (2026)",
+        "desc": "Compare AWS Secrets Manager ($0.40/secret/mo + $0.05/10k API calls) vs SSM Parameter Store Standard ($0.00/mo up to 10k SecureString) & Advanced ($0.05/param/mo) plus KMS CMK fees.",
+        "badge": "AWS SECURITY & FINOPS",
+        "h1": "AWS Secrets Manager vs SSM Parameter Store Calculator",
+        "lead": "Stop overpaying $0.40/month per static API key or environment variable. Calculate exact monthly savings by moving non-rotating secrets to SSM Parameter Store Standard SecureString ($0/mo).",
+        "cta_text": "Want automated AWS security & FinOps checks in CI/CD & VS Code?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How much does AWS Secrets Manager cost compared to SSM Parameter Store?", "AWS Secrets Manager costs $0.40 per secret per month plus $0.05 per 10,000 API calls. SSM Parameter Store Standard SecureString is $0.00/month for up to 10,000 parameters per region."),
+            ("Is SSM Parameter Store Standard SecureString encrypted?", "Yes. SecureString parameters are encrypted at rest with AWS KMS (using the free AWS-managed alias/aws/ssm key or a $1.00/month Customer Managed Key)."),
+            ("When is AWS Secrets Manager worth the $0.40/secret fee?", "Use Secrets Manager for RDS/Aurora/Redshift database credentials that require native automated rotation, cross-account sharing, or multi-region replication.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="smCount">Total Secrets / Config Parameters</label>
+            <input id="smCount" type="number" class="input" value="250" min="1" oninput="calcSecrets()">
+            <label class="lbl" for="smCalls">Monthly Secret Fetch API Calls (Thousands)</label>
+            <input id="smCalls" type="number" class="input" value="5000" min="0" oninput="calcSecrets()">
+            <label class="lbl" for="smKms">Customer Managed KMS Keys (CMKs at $1/key/mo)</label>
+            <input id="smKms" type="number" class="input" value="1" min="0" oninput="calcSecrets()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Secrets Storage &amp; API Cost (us-east-1)</div>
+            <div id="smOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcSecrets(){
+          const count = Math.max(0, Number(document.getElementById('smCount').value)||0);
+          const callsK = Math.max(0, Number(document.getElementById('smCalls').value)||0);
+          const cmks = Math.max(0, Number(document.getElementById('smKms').value)||0);
+          const calls = callsK * 1000;
+          const kmsFee = cmks * 1.00 + Math.max(0, calls - 20000) / 10000 * 0.03;
+          const smTotal = count * 0.40 + (calls / 10000) * 0.05 + cmks * 1.00;
+          const ssmStd = count <= 10000 ? kmsFee : (count * 0.05 + (calls / 10000) * 0.05 + kmsFee);
+          const ssmAdv = count * 0.05 + (calls / 10000) * 0.05 + kmsFee;
+          const save = smTotal - ssmStd;
+          const pct = smTotal ? Math.round((save / smTotal) * 100) : 0;
+          document.getElementById('smOut').innerHTML = `
+            <div class="m-row"><span>AWS Secrets Manager ($0.40/secret + $0.05/10k calls)</span><strong>$${smTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>SSM Parameter Store Standard SecureString (${count <= 10000 ? '$0 storage' : '>10k needs Advanced'})</span><strong>$${ssmStd.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>SSM Parameter Store Advanced ($0.05/param + API + KMS)</span><strong>$${ssmAdv.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Moving to SSM Standard (${pct}% off · $${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcSecrets);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-bedrock-rag-vector-store-cost-calculator",
+        "short": "Bedrock RAG Vector Store",
+        "title": "Amazon Bedrock Knowledge Bases Vector Store Cost Calculator (OpenSearch vs S3 Vectors vs Aurora pgvector)",
+        "desc": "Compare monthly AWS RAG vector database costs for Amazon Bedrock Knowledge Bases: OpenSearch Serverless OCUs vs Amazon S3 Vectors (up to 90% cheaper) vs Aurora PostgreSQL pgvector.",
+        "badge": "AI / RAG FINOPS · 2026",
+        "h1": "Amazon Bedrock RAG Vector Store Cost Calculator",
+        "lead": "Bedrock Knowledge Bases charges $0 for orchestration — your vector store is 90% of the bill. Compare OpenSearch Serverless OCUs, Amazon S3 Vectors, and Aurora PostgreSQL pgvector before deploying RAG.",
+        "cta_text": "Want production AI Agents & RAG deployed on your own infrastructure?",
+        "cta_link": "https://turingagentes.com/?utm_source=aws-cloud-tools&utm_medium=bedrock-rag-calc",
+        "cta_btn": "Explore Live AI Agents (TuringAgentes.com) →",
+        "faqs": [
+            ("Why is OpenSearch Serverless expensive for small Bedrock Knowledge Bases?", "Production OpenSearch Serverless collections with redundancy historically required a 2-OCU minimum (~$350/month even idle). Even with newer scale-to-zero dev tiers, steady OCU usage scales quickly compared to S3 Vectors."),
+            ("How much cheaper is Amazon S3 Vectors for RAG?", "Amazon S3 Vectors eliminates always-on compute nodes and bills strictly for vector storage and similarity queries, delivering up to 90% lower monthly costs for sporadic or massive-scale vector indexes."),
+            ("When should I use Aurora PostgreSQL with pgvector instead?", "If your SaaS app already runs on Aurora PostgreSQL, enabling pgvector adds $0 incremental compute overhead and lets you combine relational SQL WHERE filters with semantic vector search in one ACID transaction.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="ragVecs">Total Vector Embeddings (Millions · 1536-dim)</label>
+            <input id="ragVecs" type="number" class="input" value="2" min="0.1" step="0.1" oninput="calcRAG()">
+            <label class="lbl" for="ragQ">Monthly RAG Similarity Queries (Thousands)</label>
+            <input id="ragQ" type="number" class="input" value="200" min="1" oninput="calcRAG()">
+            <label class="lbl" for="ragOcu">OpenSearch Serverless Active OCUs (2 = Prod HA min)</label>
+            <input id="ragOcu" type="number" class="input" value="2" min="0.5" step="0.5" oninput="calcRAG()">
+            <label class="lbl" for="ragPg">Already Running Aurora PostgreSQL?</label>
+            <select id="ragPg" class="input" onchange="calcRAG()">
+              <option value="no" selected>No — Dedicated Aurora Serverless v2 (min 1 ACU avg)</option>
+              <option value="yes">Yes — Reuse existing Aurora PostgreSQL cluster ($0 extra compute)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Estimated Monthly Vector Store Cost (us-east-1)</div>
+            <div id="ragOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcRAG(){
+          const vecM = Math.max(0.1, Number(document.getElementById('ragVecs').value)||0.1);
+          const qK = Math.max(0, Number(document.getElementById('ragQ').value)||0);
+          const ocu = Math.max(0.5, Number(document.getElementById('ragOcu').value)||2);
+          const reusePg = document.getElementById('ragPg').value === 'yes';
+          const vecGb = vecM * 6.2; // ~6.2 GB per 1M 1536-dim float32 vectors + metadata
+          const aoss = ocu * 0.24 * 730 + vecGb * 0.024;
+          const s3v = vecGb * 0.06 + (qK / 1000) * 2.50 + vecM * 0.20;
+          const aurora = reusePg ? (vecGb * 0.10) : (1.0 * 0.12 * 730 + vecGb * 0.10);
+          const cheapest = Math.min(aoss, s3v, aurora);
+          const saveVsAoss = aoss - cheapest;
+          document.getElementById('ragOut').innerHTML = `
+            <div class="m-row"><span>OpenSearch Serverless (${ocu} OCUs · ${vecGb.toFixed(1)} GB)</span><strong>$${aoss.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Amazon S3 Vectors (Serverless · Zero Idle Compute)</span><strong>$${s3v.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${reusePg ? 'good' : ''}"><span>Aurora PostgreSQL pgvector (${reusePg ? 'Shared Cluster' : 'Dedicated 1 ACU'})</span><strong>$${aurora.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Max Savings vs OpenSearch Serverless ($${(saveVsAoss*12).toFixed(0)}/yr)</span><strong>$${saveVsAoss.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcRAG);
+        </script>
+        """
     }
 ]
 
@@ -1174,7 +1354,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
         <span>AWS Cloud &amp; AI DevTools</span>
       </a>
       <nav class="nav">
-        <a href="{prefix}">All 18 Tools</a>
+        <a href="{prefix}">All 21 Tools</a>
         <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
         <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
         <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
@@ -1271,7 +1451,7 @@ def main():
             f'<a href="../{o["slug"]}/">{o["short"]}</a>' for o in TOOLS if o["slug"] != t["slug"]
         )
         content = f"""
-        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 18 Tools</a> / {t['short']}</div>
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 21 Tools</a> / {t['short']}</div>
         <section class="hero" style="padding-top:0.8rem;">
           <span class="badge">{t['badge']}</span>
           <h1>{t['h1']}</h1>

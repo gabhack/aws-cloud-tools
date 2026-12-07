@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 18 Live Interactive Tools
+## 21 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -21,6 +21,9 @@
 16. **[AWS EBS gp2 vs gp3 vs io2 Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-ebs-gp2-vs-gp3-vs-io2-calculator/)** — Compare monthly AWS EBS storage, provisioned IOPS, and throughput costs across gp2 ($0.10/GB), gp3 ($0.08/GB with 3,000 free IOPS & 125 MB/s), and io2 ($0.125/GB + $0.065/IOPS) in us-east-1.
 17. **[AWS CloudFront vs S3 Direct Egress Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-cloudfront-vs-s3-egress-calculator/)** — Compare serving files directly from Amazon S3 ($0.09/GB egress) vs placing Amazon CloudFront in front (1 TB/mo + 10M requests Always-Free + $0 S3 origin fetch).
 18. **[AWS Step Functions Standard vs Express Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-step-functions-standard-vs-express-calculator/)** — Compare AWS Step Functions Standard Workflows ($25/M state transitions) vs Express Workflows ($1/M requests + $0.00001667/GB-s) to cut serverless orchestration bills by up to 99%.
+19. **[AWS EKS vs ECS Fargate Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-eks-vs-ecs-fargate-cost-calculator/)** — Compare Amazon EKS ($0.10/hr Standard or $0.60/hr Extended Support control plane per cluster) vs Amazon ECS ($0.00/hr control plane) running identical Fargate vCPU & RAM workloads.
+20. **[AWS Secrets Manager vs SSM Parameter Store Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-secrets-manager-vs-ssm-parameter-store-calculator/)** — Compare AWS Secrets Manager ($0.40/secret/mo + $0.05/10k API calls) vs SSM Parameter Store Standard ($0.00/mo up to 10k SecureString) & Advanced ($0.05/param/mo) plus KMS CMK fees.
+21. **[Amazon Bedrock RAG Vector Store Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-rag-vector-store-cost-calculator/)** — Compare monthly AWS RAG vector database costs for Amazon Bedrock Knowledge Bases: OpenSearch Serverless OCUs vs Amazon S3 Vectors (up to 90% cheaper) vs Aurora PostgreSQL pgvector.
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)
