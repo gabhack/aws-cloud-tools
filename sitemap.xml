@@ -88,4 +88,16 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-rag-vector-store-cost-calculator/</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-elasticache-valkey-vs-redis-calculator/</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-transit-gateway-vs-vpc-peering-calculator/</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-waf-vs-shield-advanced-cost-calculator/</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
 </urlset>

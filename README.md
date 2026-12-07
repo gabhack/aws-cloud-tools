@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 21 Live Interactive Tools
+## 24 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -24,6 +24,9 @@
 19. **[AWS EKS vs ECS Fargate Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-eks-vs-ecs-fargate-cost-calculator/)** — Compare Amazon EKS ($0.10/hr Standard or $0.60/hr Extended Support control plane per cluster) vs Amazon ECS ($0.00/hr control plane) running identical Fargate vCPU & RAM workloads.
 20. **[AWS Secrets Manager vs SSM Parameter Store Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-secrets-manager-vs-ssm-parameter-store-calculator/)** — Compare AWS Secrets Manager ($0.40/secret/mo + $0.05/10k API calls) vs SSM Parameter Store Standard ($0.00/mo up to 10k SecureString) & Advanced ($0.05/param/mo) plus KMS CMK fees.
 21. **[Amazon Bedrock RAG Vector Store Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-rag-vector-store-cost-calculator/)** — Compare monthly AWS RAG vector database costs for Amazon Bedrock Knowledge Bases: OpenSearch Serverless OCUs vs Amazon S3 Vectors (up to 90% cheaper) vs Aurora PostgreSQL pgvector.
+22. **[AWS ElastiCache Valkey vs Redis OSS Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-elasticache-valkey-vs-redis-calculator/)** — Calculate your 20% node savings and 33%+ serverless savings migrating Amazon ElastiCache from Redis OSS ($0.125/GB-hr, 1 GB min ~$91/mo) to Valkey ($0.084/GB-hr, 100 MB min ~$6/mo).
+23. **[AWS Transit Gateway vs VPC Peering Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-transit-gateway-vs-vpc-peering-calculator/)** — Compare AWS Transit Gateway ($0.05/hr attachment = $36.50/mo + $0.02/GB processing) vs VPC Peering ($0/hr, $0/GB same-AZ, $0.01/GB cross-AZ) and see full-mesh connection counts.
+24. **[AWS WAF vs Shield Advanced Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-waf-vs-shield-advanced-cost-calculator/)** — Calculate monthly AWS WAF bills ($5/WebACL + $1/rule + $0.60/M requests) and find the exact traffic breakeven point vs AWS Shield Advanced ($3,000/mo flat including 50B WAF requests).
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)

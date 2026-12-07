@@ -1264,6 +1264,179 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcRAG);
         </script>
         """
+    },
+    {
+        "slug": "aws-elasticache-valkey-vs-redis-calculator",
+        "short": "ElastiCache Valkey vs Redis",
+        "title": "AWS ElastiCache Valkey vs Redis OSS Cost Calculator (Node & Serverless 2026)",
+        "desc": "Calculate your 20% node savings and 33%+ serverless savings migrating Amazon ElastiCache from Redis OSS ($0.125/GB-hr, 1 GB min ~$91/mo) to Valkey ($0.084/GB-hr, 100 MB min ~$6/mo).",
+        "badge": "AWS CACHING FINOPS · 2026",
+        "h1": "AWS ElastiCache Valkey vs Redis OSS Calculator",
+        "lead": "Migrating from ElastiCache Redis OSS to Valkey is a drop-in upgrade that cuts node bills by 20%, serverless storage by 33%, and drops the idle serverless floor from ~$91/mo (1 GB min) to ~$6/mo (100 MB min).",
+        "cta_text": "Want automated AWS FinOps detection for legacy Redis & idle caches?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How much cheaper is Amazon ElastiCache for Valkey than Redis OSS?", "Provisioned Valkey nodes are 20% cheaper than identical Redis OSS nodes. Serverless Valkey is ~33% cheaper per GB-hour ($0.084 vs $0.125) and lowers the minimum storage floor from 1 GB (~$91/mo) to 100 MB (~$6/mo)."),
+            ("Does migrating ElastiCache Redis OSS to Valkey require code changes?", "No for standard Redis data structures and Pub/Sub. Valkey is a drop-in open-source compatible engine that supports online in-place upgrades from Redis OSS 7.1 and earlier."),
+            ("What is the Redis OSS Extended Support penalty on AWS?", "Legacy Redis OSS 4 and 5 versions incur an 80%+ Extended Support surcharge on top of standard On-Demand node rates. Upgrading to Valkey eliminates Extended Support fees completely.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="ecMode">ElastiCache Deployment Mode</label>
+            <select id="ecMode" class="input" onchange="calcValkey()">
+              <option value="serverless" selected>Serverless (GB-hr storage + ECPUs)</option>
+              <option value="nodes">Provisioned Nodes (On-Demand Monthly Spend)</option>
+            </select>
+            <label class="lbl" for="ecGb">Average Cached Data Size (GB · Serverless)</label>
+            <input id="ecGb" type="number" class="input" value="0.5" min="0.1" step="0.1" oninput="calcValkey()">
+            <label class="lbl" for="ecEcpu">Monthly Requests / ECPUs (Millions · Serverless)</label>
+            <input id="ecEcpu" type="number" class="input" value="50" min="0" oninput="calcValkey()">
+            <label class="lbl" for="ecNodeSpend">Current Redis OSS Node Monthly Bill ($ · Node Mode)</label>
+            <input id="ecNodeSpend" type="number" class="input" value="600" min="0" oninput="calcValkey()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly ElastiCache Cost Comparison (us-east-1)</div>
+            <div id="ecOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcValkey(){
+          const mode = document.getElementById('ecMode').value;
+          const gb = Math.max(0.1, Number(document.getElementById('ecGb').value)||0.1);
+          const ecpuM = Math.max(0, Number(document.getElementById('ecEcpu').value)||0);
+          const nodeSpend = Math.max(0, Number(document.getElementById('ecNodeSpend').value)||0);
+          let redis, valkey, labelR, labelV;
+          if (mode === 'serverless') {
+            const redisGb = Math.max(1.0, gb);
+            const valkeyGb = Math.max(0.1, gb);
+            redis = redisGb * 0.125 * 730 + ecpuM * 0.0034;
+            valkey = valkeyGb * 0.084 * 730 + ecpuM * 0.0023;
+            labelR = `Redis OSS Serverless (min 1 GB → ${redisGb.toFixed(1)} GB billed)`;
+            labelV = `Valkey Serverless (min 0.1 GB → ${valkeyGb.toFixed(1)} GB billed)`;
+          } else {
+            redis = nodeSpend;
+            valkey = nodeSpend * 0.80;
+            labelR = 'ElastiCache Redis OSS Provisioned Nodes';
+            labelV = 'ElastiCache for Valkey Nodes (20% instant discount)';
+          }
+          const save = redis - valkey;
+          const pct = redis ? Math.round((save / redis) * 100) : 0;
+          document.getElementById('ecOut').innerHTML = `
+            <div class="m-row"><span>${labelR}</span><strong>$${redis.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>${labelV}</span><strong>$${valkey.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Migrating to Valkey (${pct}% off)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Annualized Caching Savings</span><strong>$${(save*12).toFixed(2)} /yr</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcValkey);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-transit-gateway-vs-vpc-peering-calculator",
+        "short": "Transit Gateway vs VPC Peering",
+        "title": "AWS Transit Gateway vs VPC Peering Cost & Mesh Calculator (2026)",
+        "desc": "Compare AWS Transit Gateway ($0.05/hr attachment = $36.50/mo + $0.02/GB processing) vs VPC Peering ($0/hr, $0/GB same-AZ, $0.01/GB cross-AZ) and see full-mesh connection counts.",
+        "badge": "AWS NETWORKING FINOPS",
+        "h1": "AWS Transit Gateway vs VPC Peering Calculator",
+        "lead": "Calculate whether hub-and-spoke Transit Gateway ($36.50/mo per VPC + $0.02/GB) is worth the operational simplicity vs zero-hourly-fee VPC Peering.",
+        "cta_text": "Studying AWS Networking for SAA-C03 or ANS-C01?",
+        "cta_link": "https://gabhack.github.io/cloudcert-lab/",
+        "cta_btn": "Practice Free on CloudCert Lab →",
+        "faqs": [
+            ("How much does AWS Transit Gateway cost per VPC?", "In us-east-1, each VPC attachment costs $0.05/hour (~$36.50/month) plus $0.02 per GB of data processed through the Transit Gateway."),
+            ("Is VPC Peering free within the same Availability Zone?", "Yes. VPC Peering has $0.00 hourly attachment fees and $0.00/GB data transfer within the same Availability Zone (even across AWS accounts). Cross-AZ peering traffic costs $0.01/GB each direction."),
+            ("How many VPC Peering links are needed for a full mesh?", "A full mesh of N VPCs requires N*(N-1)/2 peering connections (e.g., 10 VPCs = 45 peering links vs only 10 attachments on a Transit Gateway).")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="tgVpcs">Number of Connected VPCs</label>
+            <input id="tgVpcs" type="number" class="input" value="6" min="2" oninput="calcTGW()">
+            <label class="lbl" for="tgGb">Monthly Inter-VPC Traffic (GB)</label>
+            <input id="tgGb" type="number" class="input" value="5000" min="0" oninput="calcTGW()">
+            <label class="lbl" for="tgCrossAz">Percentage of Traffic Crossing Availability Zones (%)</label>
+            <input id="tgCrossAz" type="number" class="input" value="50" min="0" max="100" oninput="calcTGW()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Inter-VPC Networking Cost (us-east-1)</div>
+            <div id="tgOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcTGW(){
+          const vpcs = Math.max(2, Number(document.getElementById('tgVpcs').value)||2);
+          const gb = Math.max(0, Number(document.getElementById('tgGb').value)||0);
+          const xaz = Math.min(100, Math.max(0, Number(document.getElementById('tgCrossAz').value)||0)) / 100;
+          const tgwAttach = vpcs * 0.05 * 730;
+          const tgwData = gb * 0.02;
+          const tgwTotal = tgwAttach + tgwData;
+          const peerData = gb * xaz * 0.02;
+          const meshLinks = Math.round(vpcs * (vpcs - 1) / 2);
+          const save = tgwTotal - peerData;
+          document.getElementById('tgOut').innerHTML = `
+            <div class="m-row"><span>Transit Gateway (${vpcs} attachments $${tgwAttach.toFixed(0)} + $${tgwData.toFixed(0)} data)</span><strong>$${tgwTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>VPC Peering ($0/hr · ${meshLinks} full-mesh links · cross-AZ data only)</span><strong>$${peerData.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Cost Delta (Peering saves $${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Topology Complexity</span><strong>${vpcs} TGW attachments vs ${meshLinks} Peering links</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcTGW);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-waf-vs-shield-advanced-cost-calculator",
+        "short": "AWS WAF vs Shield Advanced",
+        "title": "AWS WAF vs Shield Advanced Breakeven Cost Calculator (2026)",
+        "desc": "Calculate monthly AWS WAF bills ($5/WebACL + $1/rule + $0.60/M requests) and find the exact traffic breakeven point vs AWS Shield Advanced ($3,000/mo flat including 50B WAF requests).",
+        "badge": "AWS EDGE SECURITY FINOPS",
+        "h1": "AWS WAF vs Shield Advanced Cost Calculator",
+        "lead": "Estimate your monthly AWS WAF Web ACL, rule, and request inspection bill — and check whether high request volume makes Shield Advanced ($3,000/mo flat with 50B WAF requests included) cheaper.",
+        "cta_text": "Want automated AWS Security & FinOps auditing for your repos?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How much does AWS WAF cost per million requests?", "Standard AWS WAF costs $5.00/month per Web ACL, $1.00/month per rule or managed rule group, and $0.60 per 1 million inspected requests (up to 1,500 WCUs)."),
+            ("When does AWS Shield Advanced ($3,000/mo) become cheaper than standalone WAF?", "Shield Advanced waives standard AWS WAF Web ACL, rule, and request fees up to 50 billion requests/month. Purely on WAF request math, breakeven occurs around ~5 billion requests/month — though enterprises also buy it for 24/7 DRT support and DDoS cost protection."),
+            ("Does Shield Advanced include Bot Control?", "No. Premium AWS WAF add-ons like Bot Control ($10/mo + per-request fees) and Fraud Control are billed separately even with Shield Advanced.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="wafAcls">Number of Web ACLs</label>
+            <input id="wafAcls" type="number" class="input" value="3" min="1" oninput="calcWAF()">
+            <label class="lbl" for="wafRules">Total Rules / Rule Groups (across all Web ACLs)</label>
+            <input id="wafRules" type="number" class="input" value="18" min="1" oninput="calcWAF()">
+            <label class="lbl" for="wafReqM">Monthly Inspected Requests (Millions)</label>
+            <input id="wafReqM" type="number" class="input" value="500" min="1" oninput="calcWAF()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Edge Security Cost Breakdown</div>
+            <div id="wafOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcWAF(){
+          const acls = Math.max(1, Number(document.getElementById('wafAcls').value)||1);
+          const rules = Math.max(0, Number(document.getElementById('wafRules').value)||0);
+          const reqM = Math.max(0, Number(document.getElementById('wafReqM').value)||0);
+          const wafTotal = acls * 5 + rules * 1 + reqM * 0.60;
+          const shieldOverage = Math.max(0, reqM - 50000) * 0.15;
+          const shieldTotal = 3000 + shieldOverage;
+          const winner = shieldTotal < wafTotal ? 'AWS Shield Advanced (saves $' + (wafTotal - shieldTotal).toFixed(0) + '/mo)' : 'Standalone AWS WAF (saves $' + (shieldTotal - wafTotal).toFixed(0) + '/mo)';
+          document.getElementById('wafOut').innerHTML = `
+            <div class="m-row ${wafTotal <= shieldTotal ? 'good' : ''}"><span>Standalone AWS WAF (${acls} ACLs + ${rules} rules + ${reqM}M reqs)</span><strong>$${wafTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${shieldTotal < wafTotal ? 'good' : ''}"><span>AWS Shield Advanced ($3,000 flat · 50B WAF reqs included)</span><strong>$${shieldTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Cost Winner</span><strong>${winner}</strong></div>
+            <div class="m-row"><span>Pure WAF-Fee Breakeven Volume</span><strong>~5,000M (5B) reqs/mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcWAF);
+        </script>
+        """
     }
 ]
 
@@ -1354,7 +1527,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
         <span>AWS Cloud &amp; AI DevTools</span>
       </a>
       <nav class="nav">
-        <a href="{prefix}">All 21 Tools</a>
+        <a href="{prefix}">All 24 Tools</a>
         <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
         <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
         <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
@@ -1452,7 +1625,7 @@ def main():
             f'<a href="../{o["slug"]}/">{o["short"]}</a>' for o in TOOLS if o["slug"] != t["slug"]
         )
         content = f"""
-        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 21 Tools</a> / {t['short']}</div>
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 24 Tools</a> / {t['short']}</div>
         <section class="hero" style="padding-top:0.8rem;">
           <span class="badge">{t['badge']}</span>
           <h1>{t['h1']}</h1>
