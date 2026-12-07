@@ -100,4 +100,12 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-waf-vs-shield-advanced-cost-calculator/</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-rds-extended-support-cost-calculator/</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-kinesis-vs-msk-serverless-cost-calculator/</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
 </urlset>

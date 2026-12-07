@@ -1437,6 +1437,115 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcWAF);
         </script>
         """
+    },
+    {
+        "slug": "aws-rds-extended-support-cost-calculator",
+        "short": "RDS Extended Support",
+        "title": "AWS RDS Extended Support Cost Calculator — MySQL 5.7/8.0 & PostgreSQL 11-13 (2026)",
+        "desc": "Calculate your hidden AWS RDS & Aurora Extended Support surcharge ($0.10/vCPU-hr Years 1-2, $0.20/vCPU-hr Year 3 — doubled for Multi-AZ + Read Replicas) before automatic enrollment hits your bill.",
+        "badge": "AWS DATABASE FINOPS · 2026",
+        "h1": "AWS RDS Extended Support Cost Calculator",
+        "lead": "RDS automatically enrolls end-of-standard-support MySQL & PostgreSQL databases into Extended Support ($0.10/vCPU-hr in Years 1–2, doubling to $0.20/vCPU-hr in Year 3 — and Multi-AZ doubles it again). Quantify your upgrade ROI.",
+        "cta_text": "Want automated AWS FinOps detection for oversized & legacy RDS databases?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How much does AWS RDS Extended Support cost per vCPU-hour?", "In US East regions, RDS Extended Support costs $0.10 per vCPU-hour during Years 1 and 2 past standard support, and jumps to $0.20 per vCPU-hour in Year 3+. Aurora Serverless v2 bills $0.085 (Years 1–2) and $0.170 (Year 3+) per ACU-hour."),
+            ("Does Multi-AZ double RDS Extended Support charges?", "Yes. Both the primary instance and standby replica accrue vCPU-hour Extended Support fees, effectively doubling your monthly surcharge. Each Read Replica on the unsupported major version is also billed separately."),
+            ("How do I stop paying AWS RDS Extended Support?", "Perform a major version upgrade (e.g., MySQL 5.7 → 8.0 → 8.4 or PostgreSQL 12/13 → 16/17) using Blue/Green Deployments for near-zero downtime, or decommission legacy staging databases.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="rdsVcpu">vCPUs per DB Instance (e.g. db.r6g.2xlarge = 8 vCPUs)</label>
+            <input id="rdsVcpu" type="number" class="input" value="8" min="1" oninput="calcRDSExt()">
+            <label class="lbl" for="rdsCount">Number of Primary DB Instances</label>
+            <input id="rdsCount" type="number" class="input" value="2" min="1" oninput="calcRDSExt()">
+            <label class="lbl" for="rdsMultiAz">Deployment Architecture</label>
+            <select id="rdsMultiAz" class="input" onchange="calcRDSExt()">
+              <option value="2" selected>Multi-AZ (2x vCPUs billed — Primary + Standby)</option>
+              <option value="1">Single-AZ (1x vCPUs billed)</option>
+            </select>
+            <label class="lbl" for="rdsReplicas">Additional Read Replicas on Legacy Version</label>
+            <input id="rdsReplicas" type="number" class="input" value="1" min="0" oninput="calcRDSExt()">
+          </div>
+          <div class="card">
+            <div class="lbl">Avoidable RDS Extended Support Penalty (us-east-1 · 730 hrs)</div>
+            <div id="rdsExtOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcRDSExt(){
+          const vcpu = Math.max(1, Number(document.getElementById('rdsVcpu').value)||1);
+          const count = Math.max(1, Number(document.getElementById('rdsCount').value)||1);
+          const maz = Number(document.getElementById('rdsMultiAz').value)||1;
+          const reps = Math.max(0, Number(document.getElementById('rdsReplicas').value)||0);
+          const totalVcpus = (count * maz + reps) * vcpu;
+          const yr12Mo = totalVcpus * 0.10 * 730;
+          const yr3Mo = totalVcpus * 0.20 * 730;
+          document.getElementById('rdsExtOut').innerHTML = `
+            <div class="m-row"><span>Total Billable Legacy vCPUs (${count} primary × ${maz} + ${reps} replicas)</span><strong>${totalVcpus} vCPUs</strong></div>
+            <div class="m-row"><span>Years 1–2 Penalty ($0.10/vCPU-hr)</span><strong>$${yr12Mo.toFixed(2)} /mo ($${(yr12Mo*12).toFixed(0)}/yr)</strong></div>
+            <div class="m-row"><span>Year 3+ Penalty ($0.20/vCPU-hr — 2x spike)</span><strong>$${yr3Mo.toFixed(2)} /mo ($${(yr3Mo*12).toFixed(0)}/yr)</strong></div>
+            <div class="m-row good"><span>Instant Savings by Upgrading Major Version</span><strong>$0.00 surcharge (100% avoided)</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcRDSExt);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-kinesis-vs-msk-serverless-cost-calculator",
+        "short": "Kinesis vs MSK Serverless",
+        "title": "AWS Kinesis Data Streams vs Amazon MSK Serverless Cost Calculator (2026)",
+        "desc": "Compare Amazon Kinesis Data Streams (Provisioned $0.015/shard-hr vs On-Demand $0.04/stream-hr + $0.08/GB) against Amazon MSK Serverless ($0.75/cluster-hr = ~$547.50/mo floor).",
+        "badge": "AWS STREAMING FINOPS",
+        "h1": "AWS Kinesis Data Streams vs MSK Serverless Calculator",
+        "lead": "Amazon MSK Serverless carries a hidden ~$547.50/month cluster-hour floor before your first byte flows. Compare KDS Provisioned, KDS On-Demand, and MSK Serverless for your exact streaming throughput.",
+        "cta_text": "Preparing for AWS Data Engineer (DEA-C01) or Solutions Architect (SAA-C03)?",
+        "cta_link": "https://gabhack.github.io/cloudcert-lab/",
+        "cta_btn": "Practice Free on CloudCert Lab →",
+        "faqs": [
+            ("Why is Amazon MSK Serverless so expensive at low traffic?", "MSK Serverless charges a flat $0.75 per cluster-hour (~$547.50/month) baseline fee plus $0.0015/partition-hour, $0.10/GB data-in, and $0.05/GB data-out — making it pricey for low-to-medium streams."),
+            ("When is Kinesis Data Streams Provisioned cheaper than On-Demand?", "For steady, predictable streams. Each Provisioned shard costs ~$10.95/month ($0.015/hr) + $0.014/million PUT units and handles 1 MB/s ingest (~2.5 TB/month per shard), dramatically undercutting On-Demand's $0.08/GB ingest fee."),
+            ("What is Kinesis On-Demand Advantage mode?", "KDS On-Demand Advantage reduces data ingest, retrieval, and extended retention unit rates by at least 60% compared to On-Demand Standard for higher-volume accounts.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="ksGb">Monthly Data Ingested (GB)</label>
+            <input id="ksGb" type="number" class="input" value="2000" min="1" oninput="calcStream()">
+            <label class="lbl" for="ksConsumers">Number of Consumer Applications Reading Stream</label>
+            <input id="ksConsumers" type="number" class="input" value="2" min="1" oninput="calcStream()">
+            <label class="lbl" for="ksShards">Provisioned Shards / Kafka Partitions Needed</label>
+            <input id="ksShards" type="number" class="input" value="4" min="1" oninput="calcStream()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Streaming Architecture Cost (us-east-1 · 730 hrs)</div>
+            <div id="ksOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcStream(){
+          const gb = Math.max(1, Number(document.getElementById('ksGb').value)||1);
+          const cons = Math.max(1, Number(document.getElementById('ksConsumers').value)||1);
+          const shards = Math.max(1, Number(document.getElementById('ksShards').value)||1);
+          const putUnitsM = (gb * 1024 * 1024) / 25 / 1e6;
+          const kdsProv = shards * 0.015 * 730 + putUnitsM * 0.014;
+          const kdsOd = 0.04 * 730 + gb * 0.08 + gb * cons * 0.04;
+          const msk = 0.75 * 730 + shards * 0.0015 * 730 + gb * 0.10 + gb * cons * 0.05;
+          const minCost = Math.min(kdsProv, kdsOd, msk);
+          const save = msk - minCost;
+          document.getElementById('ksOut').innerHTML = `
+            <div class="m-row ${kdsProv === minCost ? 'good' : ''}"><span>Kinesis Provisioned (${shards} shards + PUT units)</span><strong>$${kdsProv.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${kdsOd === minCost ? 'good' : ''}"><span>Kinesis On-Demand Standard ($29.20/mo + $0.08/GB in + $0.04/GB out)</span><strong>$${kdsOd.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Amazon MSK Serverless ($547.50/mo cluster floor + partitions + data)</span><strong>$${msk.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Savings vs MSK Serverless ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcStream);
+        </script>
+        """
     }
 ]
 
@@ -1527,7 +1636,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
         <span>AWS Cloud &amp; AI DevTools</span>
       </a>
       <nav class="nav">
-        <a href="{prefix}">All 24 Tools</a>
+        <a href="{prefix}">All 26 Tools</a>
         <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
         <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
         <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
@@ -1625,7 +1734,7 @@ def main():
             f'<a href="../{o["slug"]}/">{o["short"]}</a>' for o in TOOLS if o["slug"] != t["slug"]
         )
         content = f"""
-        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 24 Tools</a> / {t['short']}</div>
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 26 Tools</a> / {t['short']}</div>
         <section class="hero" style="padding-top:0.8rem;">
           <span class="badge">{t['badge']}</span>
           <h1>{t['h1']}</h1>
