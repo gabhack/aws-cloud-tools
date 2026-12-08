@@ -1951,16 +1951,42 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
 </body>
 </html>"""
 
+def classify_tool(t):
+    s = (t["slug"] + " " + t["badge"]).lower()
+    if any(k in s for k in ("iam", "terraform", "secrets", "cognito")):
+        return "security"
+    if any(k in s for k in ("bedrock", "llm", "rag", "step-functions", "eventbridge", "sqs", "cloudwatch")):
+        return "ai"
+    if any(k in s for k in ("vpc", "nat-gateway", "transit-gateway", "cloudfront", "api-gateway", "waf")):
+        return "network"
+    if any(k in s for k in ("eks", "fargate", "app-runner", "ec2", "lambda")):
+        return "compute"
+    return "data"
+
 def main():
     ROOT.mkdir(parents=True, exist_ok=True)
-    (ROOT / "styles.css").write_text(CSS, encoding="utf-8")
+    extra_css = """
+.filter-bar { display: flex; flex-direction: column; gap: 0.75rem; margin: 0.5rem 0 1.4rem; padding: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.search-row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.search-row .input { flex: 1; min-width: 240px; font-family: inherit; font-size: 0.94rem; padding: 0.7rem 0.9rem; }
+.pill-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+.pill { padding: 0.38rem 0.78rem; border-radius: 999px; border: 1px solid #334155; background: #0f172a; color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.pill:hover { border-color: var(--brand); color: var(--text); }
+.pill.active { background: linear-gradient(135deg, var(--brand-dark), #6d28d9); border-color: transparent; color: #fff; }
+.filter-meta { font-size: 0.82rem; color: var(--muted); }
+"""
+    (ROOT / "styles.css").write_text(CSS + extra_css, encoding="utf-8")
     (ROOT / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY, encoding="utf-8")
 
     # Home page
     cards = []
+    counts = {"compute": 0, "data": 0, "network": 0, "ai": 0, "security": 0}
     for t in TOOLS:
+        cat = classify_tool(t)
+        counts[cat] += 1
+        search_blob = f"{t['h1']} {t['short']} {t['desc']} {t['badge']} {t['slug']}".lower().replace('"', "")
         cards.append(f"""
-        <article class="card">
+        <article class="card tool-card" data-cat="{cat}" data-search="{search_blob}">
           <span class="badge">{t['badge']}</span>
           <h2><a href="tools/{t['slug']}/" style="text-decoration:none; color:inherit;">{t['h1']}</a></h2>
           <p>{t['desc']}</p>
@@ -1969,11 +1995,57 @@ def main():
 
     home_content = f"""
     <section class="hero">
-      <span class="badge">FREE BROWSER-ONLY AWS &amp; AI ARCHITECTURE UTILITIES · ZERO SIGNUP</span>
+      <span class="badge">{len(TOOLS)} FREE BROWSER-ONLY AWS &amp; AI ARCHITECTURE UTILITIES · ZERO SIGNUP</span>
       <h1>AWS Cloud, FinOps &amp; LLM Developer Tools</h1>
-      <p class="lead">Fast, privacy-first browser tools built by an AWS Cloud Architect: audit IAM least-privilege policies, estimate Amazon Bedrock &amp; LLM token spend, validate EventBridge 6-field crons, size ECS Fargate &amp; DynamoDB, and lint Terraform for AWS waste.</p>
+      <p class="lead">Fast, privacy-first browser tools built by an AWS Cloud Architect: audit IAM least-privilege policies, estimate Amazon Bedrock &amp; RAG vector spend, compare EKS/Fargate/App Runner, RDS Extended Support, Valkey, Aurora DSQL, and lint Terraform for AWS waste.</p>
     </section>
-    <section class="cards-grid">{''.join(cards)}</section>
+    <section class="filter-bar" aria-label="Search and filter AWS developer tools">
+      <div class="search-row">
+        <input id="toolSearch" type="search" class="input" placeholder="Search {len(TOOLS)} AWS &amp; AI tools (e.g. Bedrock, EKS, RDS, Valkey, VPC, NAT, Cognito, Terraform)..." oninput="filterTools()" />
+        <span id="toolCount" class="filter-meta">Showing {len(TOOLS)} of {len(TOOLS)} free tools</span>
+      </div>
+      <div class="pill-row" role="group" aria-label="Tool categories">
+        <button class="pill active" data-cat="all" onclick="setCat('all')">All ({len(TOOLS)})</button>
+        <button class="pill" data-cat="compute" onclick="setCat('compute')">Compute &amp; Containers ({counts['compute']})</button>
+        <button class="pill" data-cat="data" onclick="setCat('data')">Databases &amp; Storage ({counts['data']})</button>
+        <button class="pill" data-cat="network" onclick="setCat('network')">Networking &amp; Edge ({counts['network']})</button>
+        <button class="pill" data-cat="ai" onclick="setCat('ai')">AI / Bedrock &amp; Serverless ({counts['ai']})</button>
+        <button class="pill" data-cat="security" onclick="setCat('security')">Security, Auth &amp; IaC ({counts['security']})</button>
+      </div>
+    </section>
+    <section id="toolsGrid" class="cards-grid">{''.join(cards)}</section>
+    <script>
+    let activeCat = 'all';
+    function setCat(cat) {{
+      activeCat = cat;
+      document.querySelectorAll('.pill').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+      filterTools();
+    }}
+    function filterTools() {{
+      const q = (document.getElementById('toolSearch').value || '').trim().toLowerCase();
+      const cards = document.querySelectorAll('.tool-card');
+      let shown = 0;
+      cards.forEach(c => {{
+        const matchCat = activeCat === 'all' || c.dataset.cat === activeCat;
+        const matchQ = !q || c.dataset.search.includes(q);
+        const ok = matchCat && matchQ;
+        c.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      }});
+      document.getElementById('toolCount').textContent = `Showing ${{shown}} of ${{cards.length}} free tools`;
+      const params = new URLSearchParams();
+      if (q) params.set('q', q);
+      if (activeCat !== 'all') params.set('cat', activeCat);
+      const qs = params.toString();
+      history.replaceState(null, '', qs ? '?' + qs : window.location.pathname);
+    }}
+    window.addEventListener('DOMContentLoaded', () => {{
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('q')) document.getElementById('toolSearch').value = params.get('q');
+      if (params.get('cat')) setCat(params.get('cat'));
+      else if (params.get('q')) filterTools();
+    }});
+    </script>
     <section class="cta-box">
       <div>
         <strong>Need automated AWS FinOps, AI Agents, or AWS/Azure/GCP Certification Prep?</strong>
@@ -1990,7 +2062,12 @@ def main():
         "@type": "WebSite",
         "name": "AWS Cloud & AI DevTools by TuringTec",
         "url": f"{BASE_URL}/",
-        "description": "Free client-side AWS IAM auditor, Bedrock LLM cost calculator, EventBridge cron builder, ECS Fargate & DynamoDB calculators, and Terraform FinOps linter."
+        "description": f"{len(TOOLS)} free client-side AWS FinOps, AI/Bedrock, Networking, Database & IAM developer calculators with zero signup.",
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": f"{BASE_URL}/?q={{search_term_string}}",
+            "query-input": "required name=search_term_string"
+        }
     }
     (ROOT / "index.html").write_text(
         page_shell("AWS Cloud, FinOps & LLM Developer Tools (Free Browser Suite 2026) | TuringTec",
