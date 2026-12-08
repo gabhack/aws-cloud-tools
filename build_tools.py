@@ -8,7 +8,7 @@ import json, pathlib
 ROOT = pathlib.Path("/Users/jairo.nino/Downloads/ultra-money-factory/motor4-aws-cloud-tools")
 BASE_URL = "https://gabhack.github.io/aws-cloud-tools"
 INDEXNOW_KEY = "9f4b2c7e1a8d4053b6e91c2f7a4d8e10"
-TODAY = "2026-12-07"
+TODAY = "2026-12-08"
 
 TOOLS = [
     {
@@ -1663,6 +1663,76 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcSnaps);
         </script>
         """
+    },
+    {
+        "slug": "aws-aurora-dsql-vs-serverless-vs-dynamodb-calculator",
+        "short": "Aurora DSQL vs Serverless",
+        "title": "Amazon Aurora DSQL vs Aurora Serverless v2 vs DynamoDB Cost Calculator (2026)",
+        "desc": "Compare monthly Amazon Aurora DSQL ($8/M DPUs + $0.33/GB-mo + free tier) vs Aurora Serverless v2 ($0.12/ACU-hr) and DynamoDB On-Demand in us-east-1.",
+        "badge": "AWS DATABASE FINOPS · 2026",
+        "h1": "Amazon Aurora DSQL vs Aurora Serverless v2 vs DynamoDB Calculator",
+        "lead": "Model request-based Distributed Processing Units (DPUs) on Amazon Aurora DSQL ($8.00/M DPUs, scale-to-zero) against Aurora Serverless v2 ACU-hours and DynamoDB On-Demand.",
+        "cta_text": "Preparing for AWS SAA-C03, DEA-C01, or SAP-C03 database & architecture questions?",
+        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-saa-c03/",
+        "cta_btn": "Practice Free AWS Architecture Qs →",
+        "faqs": [
+            ("How does Amazon Aurora DSQL pricing work in us-east-1?", "Aurora DSQL bills by Distributed Processing Units (DPUs) at $8.00 per million DPUs plus $0.33/GB-month storage, with a monthly free tier of 100,000 DPUs and 1 GB. Idle compute cost is $0.00."),
+            ("When is Aurora DSQL cheaper than Aurora Serverless v2?", "For bursty, spiky, or multi-region active-active SQL workloads with low average utilization or long idle windows, Aurora DSQL avoids paying hourly ACU floors ($0.12/ACU-hr). Steady high-throughput OLTP often favors Aurora Serverless v2 or provisioned RDS."),
+            ("How does DynamoDB On-Demand compare for key-value workloads?", "For non-relational key-value access patterns without SQL joins, DynamoDB On-Demand ($0.125/M reads, $0.625/M writes, $0.25/GB-month) usually undercuts distributed SQL engines.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="dsqlMillions">Monthly Database Operations / Requests (Millions)</label>
+            <input id="dsqlMillions" type="number" class="input" value="15" min="0.1" step="0.5" oninput="calcDsql()">
+            <label class="lbl" for="dsqlWritePct">Write Share (% of requests · reads vs writes/transactions)</label>
+            <input id="dsqlWritePct" type="number" class="input" value="25" min="0" max="100" oninput="calcDsql()">
+            <label class="lbl" for="dsqlGb">Database Storage Footprint (GB)</label>
+            <input id="dsqlGb" type="number" class="input" value="50" min="1" oninput="calcDsql()">
+            <label class="lbl" for="dsqlAcu">Aurora Serverless v2 Avg ACUs (0.5–128 when active)</label>
+            <input id="dsqlAcu" type="number" class="input" value="2" min="0.5" step="0.5" oninput="calcDsql()">
+            <label class="lbl" for="dsqlHours">Aurora Serverless v2 Active Hours / Month (730 = 24/7)</label>
+            <input id="dsqlHours" type="number" class="input" value="730" min="1" max="730" oninput="calcDsql()">
+          </div>
+          <div class="card">
+            <div class="lbl">Estimated Monthly Cost Comparison (us-east-1)</div>
+            <div id="dsqlOut" class="metrics-box"></div>
+            <div class="m-note">Estimates assume ~1.25 DPUs average per SQL query/write after 100k free DPUs &amp; 1 GB storage on Aurora DSQL; DynamoDB includes 25 GB free storage.</div>
+          </div>
+        </div>
+        <script>
+        function calcDsql(){
+          const reqM = Math.max(0.1, Number(document.getElementById('dsqlMillions').value)||0.1);
+          const wPct = Math.min(100, Math.max(0, Number(document.getElementById('dsqlWritePct').value)||0)) / 100;
+          const gb = Math.max(1, Number(document.getElementById('dsqlGb').value)||1);
+          const acus = Math.max(0.5, Number(document.getElementById('dsqlAcu').value)||0.5);
+          const hrs = Math.min(730, Math.max(1, Number(document.getElementById('dsqlHours').value)||1));
+
+          const dpusM = Math.max(0, reqM * (1 + wPct) - 0.1);
+          const dsqlCompute = dpusM * 8.0;
+          const dsqlStorage = Math.max(0, gb - 1) * 0.33;
+          const dsqlTotal = dsqlCompute + dsqlStorage;
+
+          const aurCompute = acus * hrs * 0.12;
+          const aurStorage = gb * 0.10 + reqM * 0.20;
+          const aurTotal = aurCompute + aurStorage;
+
+          const readsM = reqM * (1 - wPct);
+          const writesM = reqM * wPct;
+          const ddbTotal = readsM * 0.125 + writesM * 0.625 + Math.max(0, gb - 25) * 0.25;
+
+          const minCost = Math.min(dsqlTotal, aurTotal, ddbTotal);
+          const winner = minCost === ddbTotal ? 'DynamoDB On-Demand (NoSQL)' : (minCost === dsqlTotal ? 'Amazon Aurora DSQL (Serverless SQL)' : 'Aurora Serverless v2');
+          document.getElementById('dsqlOut').innerHTML = `
+            <div class="m-row ${dsqlTotal === minCost ? 'good' : ''}"><span>Amazon Aurora DSQL (${dpusM.toFixed(1)}M billable DPUs + ${gb} GB)</span><strong>$${dsqlTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${aurTotal === minCost ? 'good' : ''}"><span>Aurora Serverless v2 (${acus} ACU × ${hrs}h + I/O)</span><strong>$${aurTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${ddbTotal === minCost ? 'good' : ''}"><span>DynamoDB On-Demand (${readsM.toFixed(1)}M R / ${writesM.toFixed(1)}M W)</span><strong>$${ddbTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Lowest-Cost Engine</span><strong>${winner}</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcDsql);
+        </script>
+        """
     }
 ]
 
@@ -1753,7 +1823,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
         <span>AWS Cloud &amp; AI DevTools</span>
       </a>
       <nav class="nav">
-        <a href="{prefix}">All 28 Tools</a>
+        <a href="{prefix}">All {len(TOOLS)} Tools</a>
         <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
         <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
         <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
@@ -1851,7 +1921,7 @@ def main():
             f'<a href="../{o["slug"]}/">{o["short"]}</a>' for o in TOOLS if o["slug"] != t["slug"]
         )
         content = f"""
-        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 28 Tools</a> / {t['short']}</div>
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All {len(TOOLS)} Tools</a> / {t['short']}</div>
         <section class="hero" style="padding-top:0.8rem;">
           <span class="badge">{t['badge']}</span>
           <h1>{t['h1']}</h1>
