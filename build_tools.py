@@ -1546,6 +1546,123 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcStream);
         </script>
         """
+    },
+    {
+        "slug": "aws-redshift-serverless-vs-athena-calculator",
+        "short": "Redshift Serverless vs Athena",
+        "title": "AWS Redshift Serverless (RPU) vs Amazon Athena ($5/TB) Cost Calculator (2026)",
+        "desc": "Compare Amazon Redshift Serverless ($0.375/RPU-hr active compute + $0.024/GB RMS) vs Amazon Athena ($5.00/TB scanned, $0 idle) and see Parquet 90% scan reduction impact.",
+        "badge": "AWS ANALYTICS FINOPS · 2026",
+        "h1": "AWS Redshift Serverless vs Amazon Athena Calculator",
+        "lead": "Decide between paying for active compute time (Redshift Serverless RPUs) vs paying per TB scanned on S3 (Amazon Athena) — including the massive impact of converting CSV/JSON to Apache Parquet.",
+        "cta_text": "Studying for AWS Data Engineer Associate (DEA-C01) or SAA-C03?",
+        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-dea-c01/",
+        "cta_btn": "Practice DEA-C01 Free on CloudCert Lab →",
+        "faqs": [
+            ("How much does Amazon Redshift Serverless cost per hour?", "In us-east-1, Redshift Serverless bills $0.375 per RPU-hour (minimum base capacity 4 RPUs = $1.50/active hour, billed per second with a 60-second minimum, $0 compute when idle) plus $0.024/GB-month for Redshift Managed Storage."),
+            ("How much does Amazon Athena cost per TB scanned?", "Amazon Athena On-Demand bills $5.00 per Terabyte (TB) of data scanned (10 MB minimum per query) with $0 idle cost. Failed queries and DDL statements are free."),
+            ("How can I cut Amazon Athena bills by up to 90%?", "Convert raw CSV/JSON files on S3 into columnar compressed formats like Apache Parquet or ORC and partition tables by date/region so Athena scans only required columns and partitions.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="anTb">Monthly Data Scanned by Queries (TB · Raw/Uncompressed)</label>
+            <input id="anTb" type="number" class="input" value="50" min="0.1" step="0.5" oninput="calcAnalytics()">
+            <label class="lbl" for="anFormat">S3 Data Format for Athena</label>
+            <select id="anFormat" class="input" onchange="calcAnalytics()">
+              <option value="1.0">Raw CSV / JSON (100% scanned)</option>
+              <option value="0.20" selected>Apache Parquet + Partitioning (~80% less scanned)</option>
+            </select>
+            <label class="lbl" for="anRpu">Redshift Serverless Base RPUs (min 4)</label>
+            <input id="anRpu" type="number" class="input" value="8" min="4" step="4" oninput="calcAnalytics()">
+            <label class="lbl" for="anHrs">Redshift Active Query Hours per Month</label>
+            <input id="anHrs" type="number" class="input" value="120" min="1" oninput="calcAnalytics()">
+            <label class="lbl" for="anGb">Stored Warehouse Data (GB)</label>
+            <input id="anGb" type="number" class="input" value="2000" min="1" oninput="calcAnalytics()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Serverless Analytics Cost (us-east-1)</div>
+            <div id="anOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcAnalytics(){
+          const tb = Math.max(0.1, Number(document.getElementById('anTb').value)||0.1);
+          const factor = Number(document.getElementById('anFormat').value)||1.0;
+          const rpu = Math.max(4, Number(document.getElementById('anRpu').value)||4);
+          const hrs = Math.max(0, Number(document.getElementById('anHrs').value)||0);
+          const gb = Math.max(0, Number(document.getElementById('anGb').value)||0);
+          const athenaEffectiveTb = tb * factor;
+          const athenaTotal = athenaEffectiveTb * 5.00 + gb * 0.023;
+          const rsCompute = rpu * hrs * 0.375;
+          const rsStorage = gb * 0.024;
+          const rsTotal = rsCompute + rsStorage;
+          const diff = Math.abs(athenaTotal - rsTotal);
+          const winner = athenaTotal <= rsTotal ? 'Amazon Athena (saves $' + diff.toFixed(0) + '/mo)' : 'Redshift Serverless (saves $' + diff.toFixed(0) + '/mo)';
+          document.getElementById('anOut').innerHTML = `
+            <div class="m-row ${athenaTotal <= rsTotal ? 'good' : ''}"><span>Amazon Athena (${athenaEffectiveTb.toFixed(1)} TB scanned + S3 storage)</span><strong>$${athenaTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${rsTotal < athenaTotal ? 'good' : ''}"><span>Redshift Serverless (${rpu} RPUs × ${hrs}h = $${rsCompute.toFixed(0)} + $${rsStorage.toFixed(0)} RMS)</span><strong>$${rsTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Cost Winner</span><strong>${winner}</strong></div>
+            <div class="m-row"><span>Annualized Difference</span><strong>$${(diff*12).toFixed(2)} /yr</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcAnalytics);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-ebs-snapshots-standard-vs-archive-calculator",
+        "short": "EBS Snapshots vs Archive",
+        "title": "AWS EBS Snapshots Standard vs Archive & AWS Backup Cold Storage Calculator (2026)",
+        "desc": "Calculate 75% monthly backup savings moving long-term EBS snapshots from Standard ($0.05/GB-mo) to EBS Snapshots Archive / AWS Backup Cold Storage ($0.0125/GB-mo, 90-day min).",
+        "badge": "AWS BACKUP FINOPS",
+        "h1": "AWS EBS Snapshots Standard vs Archive Calculator",
+        "lead": "Cut compliance and long-term EBS backup bills by up to 75% ($0.05 → $0.0125/GB-month) while accounting for the strict 90-day minimum retention and $0.03/GB restore fee.",
+        "cta_text": "Want automated AWS storage & snapshot waste detection in CI/CD?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How much cheaper is EBS Snapshots Archive than Standard?", "In us-east-1, EBS Snapshots Archive (and AWS Backup Cold Storage for EBS) costs $0.0125/GB-month vs $0.05/GB-month for Standard — an exact 75% storage discount."),
+            ("What is the 90-day catch on EBS Snapshots Archive?", "Archived snapshots carry a strict 90-day minimum retention period. Deleting or permanently restoring before 90 days triggers a prorated early-deletion fee for the remaining days, plus a $0.03/GB retrieval fee."),
+            ("Does AWS Backup Cold Storage for EBS use EBS Snapshots Archive?", "Yes. Under the hood, AWS Backup cold storage for EBS maps directly to the EBS Snapshots Archive tier with identical $0.0125/GB-month storage pricing and 90-day minimum retention.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="snGb">Total Retained Snapshot Data (GB)</label>
+            <input id="snGb" type="number" class="input" value="10000" min="1" oninput="calcSnaps()">
+            <label class="lbl" for="snMonths">Retention Duration (Months · Archive requires ≥3 mo)</label>
+            <input id="snMonths" type="number" class="input" value="12" min="1" oninput="calcSnaps()">
+            <label class="lbl" for="snRestorePct">Expected Data Restored Over Retention (%)</label>
+            <input id="snRestorePct" type="number" class="input" value="5" min="0" max="100" oninput="calcSnaps()">
+          </div>
+          <div class="card">
+            <div class="lbl">Total Cost Over Retention Window (us-east-1)</div>
+            <div id="snOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcSnaps(){
+          const gb = Math.max(1, Number(document.getElementById('snGb').value)||1);
+          const mo = Math.max(1, Number(document.getElementById('snMonths').value)||1);
+          const restPct = Math.min(100, Math.max(0, Number(document.getElementById('snRestorePct').value)||0)) / 100;
+          const stdTotal = gb * 0.05 * mo;
+          const billedArchiveMo = Math.max(3, mo);
+          const archStorage = gb * 0.0125 * billedArchiveMo;
+          const archRestore = gb * restPct * 0.03;
+          const archTotal = archStorage + archRestore;
+          const save = stdTotal - archTotal;
+          const pct = stdTotal ? Math.round((save / stdTotal) * 100) : 0;
+          document.getElementById('snOut').innerHTML = `
+            <div class="m-row"><span>EBS Snapshots Standard ($0.05/GB × ${mo} mo)</span><strong>$${stdTotal.toFixed(2)} total</strong></div>
+            <div class="m-row good"><span>Archive / AWS Backup Cold (${billedArchiveMo} mo min + $${archRestore.toFixed(0)} restore)</span><strong>$${archTotal.toFixed(2)} total</strong></div>
+            <div class="m-row ${save >= 0 ? 'good' : ''}"><span>Net Savings Over ${mo} Months (${pct}% off)</span><strong>$${save.toFixed(2)}</strong></div>
+            <div class="m-row"><span>Average Monthly Storage Bill (Archive vs Standard)</span><strong>$${(archTotal/mo).toFixed(2)} vs $${(stdTotal/mo).toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcSnaps);
+        </script>
+        """
     }
 ]
 
@@ -1636,7 +1753,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
         <span>AWS Cloud &amp; AI DevTools</span>
       </a>
       <nav class="nav">
-        <a href="{prefix}">All 26 Tools</a>
+        <a href="{prefix}">All 28 Tools</a>
         <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
         <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
         <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
@@ -1734,7 +1851,7 @@ def main():
             f'<a href="../{o["slug"]}/">{o["short"]}</a>' for o in TOOLS if o["slug"] != t["slug"]
         )
         content = f"""
-        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 26 Tools</a> / {t['short']}</div>
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.5rem;"><a href="../../">All 28 Tools</a> / {t['short']}</div>
         <section class="hero" style="padding-top:0.8rem;">
           <span class="badge">{t['badge']}</span>
           <h1>{t['h1']}</h1>

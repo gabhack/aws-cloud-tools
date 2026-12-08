@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 26 Live Interactive Tools
+## 28 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -29,6 +29,8 @@
 24. **[AWS WAF vs Shield Advanced Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-waf-vs-shield-advanced-cost-calculator/)** — Calculate monthly AWS WAF bills ($5/WebACL + $1/rule + $0.60/M requests) and find the exact traffic breakeven point vs AWS Shield Advanced ($3,000/mo flat including 50B WAF requests).
 25. **[AWS RDS Extended Support Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-rds-extended-support-cost-calculator/)** — Calculate your hidden AWS RDS & Aurora Extended Support surcharge ($0.10/vCPU-hr Years 1-2, $0.20/vCPU-hr Year 3 — doubled for Multi-AZ + Read Replicas) before automatic enrollment hits your bill.
 26. **[AWS Kinesis Data Streams vs MSK Serverless Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-kinesis-vs-msk-serverless-cost-calculator/)** — Compare Amazon Kinesis Data Streams (Provisioned $0.015/shard-hr vs On-Demand $0.04/stream-hr + $0.08/GB) against Amazon MSK Serverless ($0.75/cluster-hr = ~$547.50/mo floor).
+27. **[AWS Redshift Serverless vs Amazon Athena Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-redshift-serverless-vs-athena-calculator/)** — Compare Amazon Redshift Serverless ($0.375/RPU-hr active compute + $0.024/GB RMS) vs Amazon Athena ($5.00/TB scanned, $0 idle) and see Parquet 90% scan reduction impact.
+28. **[AWS EBS Snapshots Standard vs Archive Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-ebs-snapshots-standard-vs-archive-calculator/)** — Calculate 75% monthly backup savings moving long-term EBS snapshots from Standard ($0.05/GB-mo) to EBS Snapshots Archive / AWS Backup Cold Storage ($0.0125/GB-mo, 90-day min).
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)

@@ -108,4 +108,12 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-kinesis-vs-msk-serverless-cost-calculator/</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-redshift-serverless-vs-athena-calculator/</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-ebs-snapshots-standard-vs-archive-calculator/</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
 </urlset>
