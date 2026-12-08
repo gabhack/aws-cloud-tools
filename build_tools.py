@@ -1733,6 +1733,111 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcDsql);
         </script>
         """
+    },
+    {
+        "slug": "aws-app-runner-vs-ecs-fargate-calculator",
+        "short": "App Runner vs ECS Fargate",
+        "title": "AWS App Runner vs ECS Fargate Cost Calculator — Active vs Warm Idle (2026)",
+        "desc": "Compare AWS App Runner ($0.064/active vCPU-hr + $0.007/GB-hr warm idle memory, $0 idle vCPU) against Amazon ECS Fargate ($0.04048/vCPU-hr always-on or Graviton ARM64 20% off).",
+        "badge": "AWS CONTAINERS FINOPS · 2026",
+        "h1": "AWS App Runner vs ECS Fargate Cost Calculator",
+        "lead": "App Runner drops vCPU charges to $0 when idle (billing only $0.007/GB-hr for warm RAM), but its active vCPU rate ($0.064/hr) is 58% higher than Fargate. Find your exact active-traffic breakeven.",
+        "cta_text": "Want a production Terraform ECS Fargate ARM64 Graviton + Bedrock AI starter?",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Clone AWS AI SaaS Starter (MIT Free) →",
+        "faqs": [
+            ("How does AWS App Runner billing work when my app is idle?", "When no requests are being processed, App Runner stops billing vCPU ($0.00/hr) and bills only provisioned memory ($0.007/GB-hour in us-east-1) to keep the container warm with zero cold starts."),
+            ("When is Amazon ECS Fargate cheaper than App Runner?", "When your service handles steady traffic (>45%–55% active time) or leverages ARM64 Graviton (~20% off), Compute Savings Plans (~20%–30% off), or Fargate Spot (~70% off), which App Runner does not support."),
+            ("Does App Runner include a Load Balancer and TLS?", "Yes. App Runner includes built-in HTTPS load balancing, auto-scaling, and GitHub/ECR deployments — saving ~$16–$22/month vs provisioning a dedicated ALB in front of ECS Fargate for small apps.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="arVcpu">vCPUs per Container Instance</label>
+            <input id="arVcpu" type="number" class="input" value="1" min="0.25" step="0.25" oninput="calcAR()">
+            <label class="lbl" for="arGb">Memory per Container Instance (GB)</label>
+            <input id="arGb" type="number" class="input" value="2" min="0.5" step="0.5" oninput="calcAR()">
+            <label class="lbl" for="arActivePct">Percentage of Month Actively Serving Requests (%)</label>
+            <input id="arActivePct" type="number" class="input" value="35" min="0" max="100" oninput="calcAR()">
+            <label class="lbl" for="arCount">Number of Instances / Tasks</label>
+            <input id="arCount" type="number" class="input" value="2" min="1" oninput="calcAR()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Container Compute Cost (us-east-1 · 730 hrs)</div>
+            <div id="arOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcAR(){
+          const vcpu = Math.max(0.25, Number(document.getElementById('arVcpu').value)||1);
+          const gb = Math.max(0.5, Number(document.getElementById('arGb').value)||2);
+          const actPct = Math.min(100, Math.max(0, Number(document.getElementById('arActivePct').value)||0)) / 100;
+          const cnt = Math.max(1, Number(document.getElementById('arCount').value)||1);
+          const arTotal = cnt * (vcpu * 730 * actPct * 0.064 + gb * 730 * 0.007);
+          const fgX86 = cnt * 730 * (vcpu * 0.04048 + gb * 0.004445);
+          const fgArm = cnt * 730 * (vcpu * 0.03238 + gb * 0.00356);
+          const minCost = Math.min(arTotal, fgX86, fgArm);
+          const winner = arTotal === minCost ? 'AWS App Runner' : 'ECS Fargate ARM64 Graviton';
+          document.getElementById('arOut').innerHTML = `
+            <div class="m-row ${arTotal === minCost ? 'good' : ''}"><span>AWS App Runner (${Math.round(actPct*100)}% active vCPU + 100% warm RAM)</span><strong>$${arTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>ECS Fargate Linux x86_64 (100% provisioned compute)</span><strong>$${fgX86.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${fgArm === minCost ? 'good' : ''}"><span>ECS Fargate ARM64 Graviton (~20% cheaper compute)</span><strong>$${fgArm.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Compute Winner (before ALB)</span><strong>${winner}</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcAR);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-cognito-pricing-calculator",
+        "short": "Cognito Lite/Essentials/Plus",
+        "title": "Amazon Cognito Pricing Calculator — Lite vs Essentials vs Plus Tiers (2026)",
+        "desc": "Calculate monthly Amazon Cognito User Pool costs across Lite (10k free MAUs + $0.0055/MAU), Essentials (10k free + $0.015/MAU), Plus ($0.020/MAU, 0 free), and SAML/OIDC federation.",
+        "badge": "AWS AUTH & SAAS FINOPS · 2026",
+        "h1": "Amazon Cognito Pricing Calculator (Lite · Essentials · Plus)",
+        "lead": "Estimate your SaaS authentication bill under AWS Cognito's 3 feature tiers — including the permanent 10,000 MAU free tier on Lite & Essentials vs $0 free allowance on Plus.",
+        "cta_text": "Building a production AWS SaaS with Bedrock AI & Terraform?",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Clone AWS AI SaaS Starter (MIT Free) →",
+        "faqs": [
+            ("How many free MAUs does Amazon Cognito include in 2026?", "Cognito includes a permanent free tier of 10,000 Monthly Active Users (MAUs) per AWS account/organization on the Lite and Essentials tiers for direct/social sign-ins. The Plus tier has 0 free MAUs."),
+            ("What is the price difference between Cognito Lite, Essentials, and Plus?", "Above 10,000 MAUs, Lite starts at $0.0055/MAU, Essentials is a flat $0.015/MAU (adds passkeys, passwordless, email OTP), and Plus is $0.020/MAU from user #1 (adds adaptive threat protection)."),
+            ("How are SAML / OIDC enterprise federated users billed in Cognito?", "Enterprise SAML/OIDC federated MAUs have only 50 free MAUs per account, after which they are billed at $0.015/MAU regardless of your user pool tier.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="cgMau">Direct / Social Monthly Active Users (MAUs)</label>
+            <input id="cgMau" type="number" class="input" value="25000" min="0" oninput="calcCognito()">
+            <label class="lbl" for="cgFed">Enterprise SAML / OIDC Federated MAUs</label>
+            <input id="cgFed" type="number" class="input" value="500" min="0" oninput="calcCognito()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Amazon Cognito Cost by Tier</div>
+            <div id="cgOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcCognito(){
+          const mau = Math.max(0, Number(document.getElementById('cgMau').value)||0);
+          const fed = Math.max(0, Number(document.getElementById('cgFed').value)||0);
+          const fedCost = Math.max(0, fed - 50) * 0.015;
+          const billMau = Math.max(0, mau - 10000);
+          const lite = billMau * 0.0055 + fedCost;
+          const ess = billMau * 0.015 + fedCost;
+          const plus = mau * 0.020 + fedCost;
+          const save = plus - lite;
+          document.getElementById('cgOut').innerHTML = `
+            <div class="m-row good"><span>Cognito Lite (10k free + $0.0055/MAU + SAML $${fedCost.toFixed(2)})</span><strong>$${lite.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Cognito Essentials (Default · 10k free + $0.015/MAU · Passkeys)</span><strong>$${ess.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Cognito Plus (0 free · $0.020/MAU · Threat Protection)</span><strong>$${plus.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Savings Choosing Lite vs Plus ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcCognito);
+        </script>
+        """
     }
 ]
 

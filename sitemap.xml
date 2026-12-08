@@ -120,4 +120,12 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-aurora-dsql-vs-serverless-vs-dynamodb-calculator/</loc>
     <lastmod>2026-12-08</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-app-runner-vs-ecs-fargate-calculator/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-cognito-pricing-calculator/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
 </urlset>
