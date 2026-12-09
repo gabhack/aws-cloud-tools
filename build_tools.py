@@ -2159,6 +2159,171 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcEFS);
         </script>
         """
+    },
+    {
+        "slug": "mcp-server-ai-agent-roi-cost-calculator",
+        "short": "MCP Server & AI Agent ROI",
+        "title": "AI Agent & MCP Server Cost & ROI Calculator — Tool Schema Token Overhead & Prompt Caching (2026)",
+        "desc": "Calculate monthly LLM token costs, MCP tool-definition schema overhead, 50-80% prompt caching savings, hosting spend, net monthly value, and payback period for production AI Agents.",
+        "badge": "AI AGENT & MCP FINOPS",
+        "h1": "AI Agent & MCP Server Cost & ROI Calculator",
+        "lead": "Every MCP tool call injects tool JSON schemas into the LLM context window. Model your true AI Agent TCO, prompt caching savings (up to 80% off cached input tokens), hosting, and ROI payback days.",
+        "cta_text": "Want the production blueprint for MCP Servers & AI Agents on AWS?",
+        "cta_link": "https://www.amazon.com/dp/B0HTKF39YF",
+        "cta_btn": "Get MCP & AI Agents Handbook ($2.99 / KU $0) →",
+        "faqs": [
+            ("Why do MCP servers increase LLM token costs?", "Every agent turn sends the JSON definitions of all connected MCP tools plus tool call outputs in the input context. Using Prompt Caching cuts repeated tool-schema input token costs by 50% to 90%."),
+            ("How much does it cost to host a production MCP server?", "Serverless or container-hosted MCP servers on AWS Lambda, ECS Fargate, or Apify typically cost $5 to $150/month depending on concurrency, while the LLM API tokens drive the variable cost."),
+            ("What is a typical payback period for a B2B AI Agent?", "Support triage, WhatsApp booking, and internal DevOps agents that deflect 80–250 human hours per month typically achieve full payback in 15 to 60 days.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="mcpRuns">Monthly Agent Runs (Conversations / Workflows)</label>
+            <input id="mcpRuns" type="number" class="input" value="10000" min="100" oninput="calcMCP()">
+            <label class="lbl" for="mcpTurns">Avg Tool-Call Turns per Run</label>
+            <input id="mcpTurns" type="number" class="input" value="4" min="1" max="30" oninput="calcMCP()">
+            <label class="lbl" for="mcpSchema">MCP Tool Schema + System Prompt Size (Input Tokens)</label>
+            <input id="mcpSchema" type="number" class="input" value="3500" min="200" oninput="calcMCP()">
+            <label class="lbl" for="mcpOutTok">Avg Output Tokens per Turn</label>
+            <input id="mcpOutTok" type="number" class="input" value="450" min="50" oninput="calcMCP()">
+            <label class="lbl" for="mcpModel">LLM Pricing Tier (Input / Output per 1M tokens)</label>
+            <select id="mcpModel" class="input" onchange="calcMCP()">
+              <option value="3.0,15.0">Claude Sonnet 4 / Bedrock ($3.00 in / $15.00 out)</option>
+              <option value="0.8,4.0">Claude Haiku 4 / Bedrock ($0.80 in / $4.00 out)</option>
+              <option value="0.8,3.2">Amazon Nova Pro ($0.80 in / $3.20 out)</option>
+              <option value="0.3,2.5">Gemini 2.5 Flash ($0.30 in / $2.50 out)</option>
+            </select>
+            <label class="lbl" for="mcpCache">Prompt Caching Hit Rate on MCP Schemas (%)</label>
+            <input id="mcpCache" type="number" class="input" value="75" min="0" max="95" oninput="calcMCP()">
+            <label class="lbl" for="mcpHours">Human Hours Saved per Month × Hourly Rate ($/hr)</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
+              <input id="mcpHours" type="number" class="input" value="120" min="1" oninput="calcMCP()" aria-label="Hours saved">
+              <input id="mcpRate" type="number" class="input" value="35" min="5" oninput="calcMCP()" aria-label="Hourly rate USD">
+            </div>
+            <label class="lbl" for="mcpBuild">One-Time Build / Integration Cost ($) &amp; Monthly Hosting ($)</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
+              <input id="mcpBuild" type="number" class="input" value="3500" min="0" oninput="calcMCP()" aria-label="Build cost USD">
+              <input id="mcpHost" type="number" class="input" value="45" min="0" oninput="calcMCP()" aria-label="Monthly hosting USD">
+            </div>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly AI Agent &amp; MCP Server Economics</div>
+            <div id="mcpOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcMCP(){
+          const runs = Math.max(1, Number(document.getElementById('mcpRuns').value)||1);
+          const turns = Math.max(1, Number(document.getElementById('mcpTurns').value)||1);
+          const schema = Math.max(100, Number(document.getElementById('mcpSchema').value)||100);
+          const outTok = Math.max(10, Number(document.getElementById('mcpOutTok').value)||10);
+          const [inP, outP] = document.getElementById('mcpModel').value.split(',').map(Number);
+          const cacheHit = Math.min(95, Math.max(0, Number(document.getElementById('mcpCache').value)||0)) / 100;
+          const hours = Math.max(0, Number(document.getElementById('mcpHours').value)||0);
+          const rate = Math.max(0, Number(document.getElementById('mcpRate').value)||0);
+          const build = Math.max(0, Number(document.getElementById('mcpBuild').value)||0);
+          const host = Math.max(0, Number(document.getElementById('mcpHost').value)||0);
+
+          const totalTurns = runs * turns;
+          const uncachedInM = (totalTurns * (schema + 600)) / 1e6;
+          const outM = (totalTurns * outTok) / 1e6;
+          const noCacheLlm = uncachedInM * inP + outM * outP;
+          const cachedSchemaM = (totalTurns * schema * cacheHit) / 1e6;
+          const freshInM = uncachedInM - cachedSchemaM;
+          const withCacheLlm = (freshInM * inP) + (cachedSchemaM * inP * 0.10) + (outM * outP);
+          const cacheSave = noCacheLlm - withCacheLlm;
+          const totalRun = withCacheLlm + host;
+          const grossValue = hours * rate;
+          const netMonthly = grossValue - totalRun;
+          const paybackDays = netMonthly > 0 ? Math.ceil((build / netMonthly) * 30) : 0;
+
+          document.getElementById('mcpOut').innerHTML = `
+            <div class="m-row"><span>LLM Tokens Without Prompt Caching</span><strong>$${noCacheLlm.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>LLM Tokens With ${Math.round(cacheHit*100)}% MCP Schema Caching</span><strong>$${withCacheLlm.toFixed(2)} /mo (saves $${cacheSave.toFixed(2)})</strong></div>
+            <div class="m-row"><span>Total Monthly Run Cost (LLM + $${host} Hosting)</span><strong>$${totalRun.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Gross Human Labor Value Saved (${hours}h × $${rate})</span><strong>$${grossValue.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${netMonthly > 0 ? 'good' : ''}"><span>Net Monthly ROI Value</span><strong>$${netMonthly.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${paybackDays > 0 && paybackDays <= 90 ? 'good' : ''}"><span>Estimated Payback Period (Build $${build.toLocaleString()})</span><strong>${netMonthly > 0 ? paybackDays + ' days' : 'Adjust volume/model'}</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcMCP);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-serverless-vs-ec2-tco-calculator",
+        "short": "Serverless vs EC2 TCO",
+        "title": "AWS Serverless (Lambda + Fargate) vs EC2 TCO Cost Calculator (Free 2026 Migration Estimator)",
+        "desc": "Compare total cost of ownership (TCO) between AWS Lambda ARM64 serverless, ECS Fargate, and 24/7 EC2 instances including idle capacity waste, Compute Savings Plans, and patching ops overhead.",
+        "badge": "AWS MIGRATION & TCO",
+        "h1": "AWS Serverless vs EC2 TCO Cost Calculator",
+        "lead": "EC2 looks cheap at 100% utilization, but most production clusters run at 15–30% average CPU plus OS patching overhead. Find your exact Serverless vs EC2 breakeven point.",
+        "cta_text": "Need production Terraform templates for Serverless + AI SaaS on AWS?",
+        "cta_link": "https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&utm_medium=serverless-ec2-tco",
+        "cta_btn": "Get AWS AI SaaS Terraform Kit ($19.99+) →",
+        "faqs": [
+            ("When is AWS Lambda cheaper than EC2?", "Lambda is almost always cheaper for spiky, event-driven, or low-to-medium traffic APIs (typically under 10–30 million requests/month with <500ms duration) because you pay $0 for idle night/weekend hours."),
+            ("When does EC2 or ECS Fargate beat Lambda on cost?", "For sustained high-RPS workloads (50M+ requests/month) or long-running compute tasks, Graviton EC2 with 1-Year Compute Savings Plans or ECS Fargate Spot can cost 40%–70% less than Lambda."),
+            ("Why include engineering ops hours in EC2 TCO?", "Self-managed EC2 instances require AMI patching, Auto Scaling tuning, security agent maintenance, and OS upgrades—typically 4 to 12 engineering hours/month that serverless eliminates.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="tcoReqs">Monthly API / Worker Requests (Millions)</label>
+            <input id="tcoReqs" type="number" class="input" value="12" min="0.1" step="0.5" oninput="calcTCO()">
+            <label class="lbl" for="tcoMs">Avg Execution Duration per Request (ms)</label>
+            <input id="tcoMs" type="number" class="input" value="180" min="10" oninput="calcTCO()">
+            <label class="lbl" for="tcoMem">Lambda Memory Size (MB)</label>
+            <select id="tcoMem" class="input" onchange="calcTCO()">
+              <option value="512">512 MB (ARM64 Graviton2)</option>
+              <option value="1024" selected>1,024 MB (ARM64 Graviton2)</option>
+              <option value="2048">2,048 MB (ARM64 Graviton2)</option>
+            </select>
+            <label class="lbl" for="tcoEc2Count">Equivalent Multi-AZ EC2 Instances (c7g.large 2 vCPU / 4 GB @ $0.0725/hr)</label>
+            <input id="tcoEc2Count" type="number" class="input" value="3" min="1" oninput="calcTCO()">
+            <label class="lbl" for="tcoOpsHrs">Monthly EC2 Patching / Ops Hours (at $65/hr loaded)</label>
+            <input id="tcoOpsHrs" type="number" class="input" value="6" min="0" oninput="calcTCO()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Total Cost of Ownership (us-east-1)</div>
+            <div id="tcoOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcTCO(){
+          const reqM = Math.max(0.1, Number(document.getElementById('tcoReqs').value)||0.1);
+          const ms = Math.max(10, Number(document.getElementById('tcoMs').value)||10);
+          const memGb = Number(document.getElementById('tcoMem').value) / 1024;
+          const ec2N = Math.max(1, Number(document.getElementById('tcoEc2Count').value)||1);
+          const opsHrs = Math.max(0, Number(document.getElementById('tcoOpsHrs').value)||0);
+
+          const reqs = reqM * 1e6;
+          const gbSec = reqs * (ms / 1000) * memGb;
+          const lambdaReq = reqM * 0.20;
+          const lambdaComp = gbSec * 0.0000133334; // ARM64 price
+          const lambdaTotal = lambdaReq + lambdaComp;
+
+          const ec2OnDemand = ec2N * 0.0725 * 730 + 22; // + ALB base
+          const ec2SavingsPlan = ec2N * 0.0725 * 730 * 0.68 + 22;
+          const opsCost = opsHrs * 65;
+          const ec2Tco = ec2OnDemand + opsCost;
+          const ec2SpTco = ec2SavingsPlan + opsCost;
+
+          const winner = lambdaTotal <= ec2SpTco ? 'AWS Lambda ARM64 Serverless' : 'EC2 Graviton + 1-Yr Savings Plan';
+          const diff = Math.abs(ec2SpTco - lambdaTotal);
+
+          document.getElementById('tcoOut').innerHTML = `
+            <div class="m-row ${lambdaTotal <= ec2SpTco ? 'good' : ''}"><span>AWS Lambda ARM64 (${reqM}M reqs @ ${ms}ms)</span><strong>$${lambdaTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>EC2 On-Demand (${ec2N}× c7g.large + ALB, infra only)</span><strong>$${ec2OnDemand.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>EC2 1-Yr Savings Plan + ${opsHrs}h Ops/Patching TCO</span><strong>$${ec2SpTco.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>EC2 On-Demand + ${opsHrs}h Ops/Patching Full TCO</span><strong>$${ec2Tco.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Lowest TCO Winner</span><strong>${winner} (saves $${diff.toFixed(2)}/mo)</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcTCO);
+        </script>
+        """
     }
 ]
 
@@ -2276,7 +2441,7 @@ def classify_tool(t):
     s = (t["slug"] + " " + t["badge"]).lower()
     if any(k in s for k in ("iam", "terraform", "secrets", "cognito", "cloudtrail", "guardduty")):
         return "security"
-    if any(k in s for k in ("bedrock", "llm", "rag", "step-functions", "eventbridge", "sqs", "cloudwatch")):
+    if any(k in s for k in ("bedrock", "llm", "rag", "mcp", "agent", "step-functions", "eventbridge", "sqs", "cloudwatch")):
         return "ai"
     if any(k in s for k in ("vpc", "nat-gateway", "transit-gateway", "cloudfront", "api-gateway", "waf", "route53")):
         return "network"
