@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 34 Live Interactive Tools
+## 37 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -37,6 +37,9 @@
 32. **[AWS Glue vs Amazon EMR Serverless Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-glue-vs-emr-serverless-calculator/)** — Compare AWS Glue Standard ($0.44/DPU-hr), Glue Flex ($0.29/DPU-hr), and Glue Graviton ($0.277/DPU-hr) against Amazon EMR Serverless ($0.052624/vCPU-hr + $0.0057785/GB-hr).
 33. **[AWS CloudTrail & GuardDuty Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-cloudtrail-and-guardduty-cost-calculator/)** — Estimate monthly AWS CloudTrail (free 1st management copy, $2/100k extra, $0.10/100k data events) and Amazon GuardDuty ($4/M CloudTrail events + tiered VPC Flow/DNS logs per GB).
 34. **[Amazon S3 Express One Zone vs S3 Standard Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-s3-express-one-zone-vs-standard-calculator/)** — Compare Amazon S3 Standard ($0.023/GB + $0.005/1k PUT, $0.0004/1k GET) vs S3 Express One Zone ($0.11/GB + 80% cheaper PUT/GET requests) for high-frequency ML & analytics.
+35. **[Amazon Route 53 Pricing Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-route53-pricing-calculator/)** — Calculate monthly Amazon Route 53 DNS costs: Hosted Zones ($0.50 first 25, $0.10 after), Standard ($0.40/M) vs Latency ($0.60/M) vs Free AWS Alias queries, and Health Checks.
+36. **[Amazon SES vs SendGrid vs Resend Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-ses-vs-sendgrid-vs-resend-calculator/)** — Compare transactional email costs per 1,000 emails across Amazon SES ($0.10/1k À la carte, $0.16/1k Essentials), Resend ($20/50k + $0.90/1k), and SendGrid ($19.95–$89.95+).
+37. **[Amazon EFS Standard vs IA & Elastic Throughput Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-efs-standard-vs-ia-elastic-calculator/)** — Calculate up to 92% Amazon EFS storage savings using Lifecycle Management to move cold files from Standard ($0.30/GB) to Infrequent Access ($0.016/GB + $0.01/GB read) with Elastic Throughput.
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)

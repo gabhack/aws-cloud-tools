@@ -8,7 +8,7 @@ import json, pathlib
 ROOT = pathlib.Path("/Users/jairo.nino/Downloads/ultra-money-factory/motor4-aws-cloud-tools")
 BASE_URL = "https://gabhack.github.io/aws-cloud-tools"
 INDEXNOW_KEY = "9f4b2c7e1a8d4053b6e91c2f7a4d8e10"
-TODAY = "2026-12-08"
+TODAY = "2026-12-09"
 
 TOOLS = [
     {
@@ -1998,6 +1998,167 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcS3X);
         </script>
         """
+    },
+    {
+        "slug": "aws-route53-pricing-calculator",
+        "short": "Route 53 DNS & Health Checks",
+        "title": "Amazon Route 53 Pricing Calculator — Hosted Zones, Queries & Health Checks (2026)",
+        "desc": "Calculate monthly Amazon Route 53 DNS costs: Hosted Zones ($0.50 first 25, $0.10 after), Standard ($0.40/M) vs Latency ($0.60/M) vs Free AWS Alias queries, and Health Checks.",
+        "badge": "AWS NETWORKING & DNS FINOPS",
+        "h1": "Amazon Route 53 Pricing Calculator",
+        "lead": "Estimate Route 53 hosted zone fees, DNS query charges (remember: Alias queries to CloudFront, ALB & S3 are $0.00!), and optional HTTPS/fast health check add-ons.",
+        "cta_text": "Studying AWS Networking & DNS for SAA-C03 or DVA-C03?",
+        "cta_link": "https://gabhack.github.io/cloudcert-lab/",
+        "cta_btn": "Practice Free on CloudCert Lab →",
+        "faqs": [
+            ("Are Amazon Route 53 Alias queries really free?", "Yes. Route 53 charges $0.00 for Alias queries mapped directly to AWS resources including CloudFront distributions, Elastic Load Balancers (ALB/NLB), S3 website endpoints, and API Gateway."),
+            ("How much do Route 53 Hosted Zones cost per month?", "The first 25 hosted zones cost $0.50/month each, and hosted zones 26+ drop to $0.10/month each. Private hosted zone queries are free."),
+            ("Why do Route 53 Health Checks sometimes cost more than expected?", "Basic AWS endpoint checks are $0.50/mo ($0.75 external), but optional features like HTTPS (+$1), 10-second fast interval (+$1), string matching (+$2), and latency measurement (+$1) stack per health check.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="r53Zones">Number of Public Hosted Zones</label>
+            <input id="r53Zones" type="number" class="input" value="10" min="1" oninput="calcR53()">
+            <label class="lbl" for="r53StdM">Monthly Non-Alias Standard DNS Queries (Millions)</label>
+            <input id="r53StdM" type="number" class="input" value="25" min="0" oninput="calcR53()">
+            <label class="lbl" for="r53LatM">Monthly Latency / Geo-Routing Queries (Millions)</label>
+            <input id="r53LatM" type="number" class="input" value="10" min="0" oninput="calcR53()">
+            <label class="lbl" for="r53Hc">AWS Endpoint Health Checks ($0.50/mo each)</label>
+            <input id="r53Hc" type="number" class="input" value="4" min="0" oninput="calcR53()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Amazon Route 53 Bill Breakdown</div>
+            <div id="r53Out" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcR53(){
+          const z = Math.max(1, Number(document.getElementById('r53Zones').value)||1);
+          const stdM = Math.max(0, Number(document.getElementById('r53StdM').value)||0);
+          const latM = Math.max(0, Number(document.getElementById('r53LatM').value)||0);
+          const hc = Math.max(0, Number(document.getElementById('r53Hc').value)||0);
+          const zoneCost = Math.min(z, 25) * 0.50 + Math.max(0, z - 25) * 0.10;
+          const qCost = stdM * 0.40 + latM * 0.60;
+          const hcCost = hc * 0.50;
+          const total = zoneCost + qCost + hcCost;
+          document.getElementById('r53Out').innerHTML = `
+            <div class="m-row"><span>Hosted Zones (${z} zones · $0.50 first 25 / $0.10 26+)</span><strong>$${zoneCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>DNS Queries (${stdM}M Std + ${latM}M Latency · Alias = $0)</span><strong>$${qCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Health Checks (${hc} basic AWS checks)</span><strong>$${hcCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Total Estimated Route 53 Monthly Bill</span><strong>$${total.toFixed(2)} /mo ($${(total*12).toFixed(0)}/yr)</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcR53);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-ses-vs-sendgrid-vs-resend-calculator",
+        "short": "Amazon SES vs SendGrid vs Resend",
+        "title": "Amazon SES vs SendGrid vs Resend Transactional Email Cost Calculator (2026)",
+        "desc": "Compare transactional email costs per 1,000 emails across Amazon SES ($0.10/1k À la carte, $0.16/1k Essentials), Resend ($20/50k + $0.90/1k), and SendGrid ($19.95–$89.95+).",
+        "badge": "AWS SAAS EMAIL FINOPS · 2026",
+        "h1": "Amazon SES vs SendGrid vs Resend Cost Calculator",
+        "lead": "Transactional email SaaS markups add up fast at scale. Compare Amazon SES ($0.10/1k emails À la carte) against Resend and SendGrid — with or without Dedicated IPs.",
+        "cta_text": "Building a production AWS SaaS with Bedrock AI & Terraform?",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Clone AWS AI SaaS Starter (MIT Free) →",
+        "faqs": [
+            ("How much does Amazon SES cost per 1,000 emails in 2026?", "Amazon SES costs $0.10 per 1,000 emails on À la carte pricing (or $0.16/1k on the newer Essentials plan) with $0 monthly base fee. Standard dedicated IPs add $24.95/month each."),
+            ("How much cheaper is Amazon SES than Resend or SendGrid?", "At 500,000 emails/month without dedicated IPs, Amazon SES À la carte costs ~$50/month vs ~$200–$425/month on Resend or SendGrid — saving 75%–85% on raw email delivery."),
+            ("When should I choose Resend or SendGrid over Amazon SES?", "Choose Resend or SendGrid when your team prioritizes React Email templates, built-in open/click analytics UI, and managed IP warm-up over raw per-email savings.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="emK">Monthly Transactional Emails Sent (Thousands)</label>
+            <input id="emK" type="number" class="input" value="250" min="1" oninput="calcEmail()">
+            <label class="lbl" for="emIp">Dedicated IP Required?</label>
+            <select id="emIp" class="input" onchange="calcEmail()">
+              <option value="no" selected>No — Shared IP Pool</option>
+              <option value="yes">Yes — 1 Dedicated IP</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Transactional Email Cost Comparison</div>
+            <div id="emOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcEmail(){
+          const k = Math.max(1, Number(document.getElementById('emK').value)||1);
+          const ip = document.getElementById('emIp').value === 'yes';
+          const ses = k * 0.10 + (ip ? 24.95 : 0);
+          const resendBase = k <= 50 ? 20 : (20 + (k - 50) * 0.90);
+          const resend = resendBase + (ip ? 30 : 0);
+          const sg = ip ? (89.95 + Math.max(0, k - 100) * 0.85) : (k <= 50 ? 19.95 : (19.95 + (k - 50) * 1.10));
+          const save = Math.min(resend, sg) - ses;
+          document.getElementById('emOut').innerHTML = `
+            <div class="m-row good"><span>Amazon SES À la carte ($0.10/1k${ip ? ' + $24.95 IP' : ''})</span><strong>$${ses.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Resend ($20/50k + $0.90/1k overage${ip ? ' + $30 IP' : ''})</span><strong>$${resend.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>SendGrid (${ip ? 'Pro $89.95 incl. IP' : 'Essentials $19.95/50k'})</span><strong>$${sg.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings with Amazon SES ($${(Math.max(0,save)*12).toFixed(0)}/yr)</span><strong>$${Math.max(0, save).toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcEmail);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-efs-standard-vs-ia-elastic-calculator",
+        "short": "EFS Standard vs IA & Elastic",
+        "title": "Amazon EFS Standard vs Infrequent Access & Elastic Throughput Calculator (2026)",
+        "desc": "Calculate up to 92% Amazon EFS storage savings using Lifecycle Management to move cold files from Standard ($0.30/GB) to Infrequent Access ($0.016/GB + $0.01/GB read) with Elastic Throughput.",
+        "badge": "AWS SHARED STORAGE FINOPS",
+        "h1": "Amazon EFS Standard vs IA & Elastic Throughput Calculator",
+        "lead": "EFS Standard costs $0.30/GB-month (13x more than S3), but enabling EFS Lifecycle Management shifts cold files to Infrequent Access at $0.016/GB-month (~95% off).",
+        "cta_text": "Want automated AWS storage & FinOps detection in your repos?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How much cheaper is Amazon EFS Infrequent Access (IA) than Standard?", "In us-east-1, EFS Standard Regional costs $0.30/GB-month while EFS IA Regional costs $0.016/GB-month (~95% cheaper) plus a $0.01/GB fee when reading cold files."),
+            ("How is Amazon EFS Elastic Throughput billed?", "Elastic Throughput scales automatically with zero capacity planning and charges $0.03 per GB read and $0.07 per GB written, compared to Provisioned Throughput at ~$6.60 per MB/s-month."),
+            ("When should I use S3 instead of EFS?", "Use EFS only when multiple EC2, ECS Fargate, or Lambda containers require a shared POSIX NFS filesystem. For static assets, backups, or unstructured objects, Amazon S3 ($0.023/GB) is 13x cheaper than EFS Standard.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="efsGb">Total EFS Filesystem Size (GB)</label>
+            <input id="efsGb" type="number" class="input" value="2000" min="1" oninput="calcEFS()">
+            <label class="lbl" for="efsIaPct">Cold Files Eligible for EFS Lifecycle IA (%)</label>
+            <input id="efsIaPct" type="number" class="input" value="80" min="0" max="100" oninput="calcEFS()">
+            <label class="lbl" for="efsReadGb">Monthly Data Read via Elastic Throughput (GB)</label>
+            <input id="efsReadGb" type="number" class="input" value="500" min="0" oninput="calcEFS()">
+            <label class="lbl" for="efsWriteGb">Monthly Data Written via Elastic Throughput (GB)</label>
+            <input id="efsWriteGb" type="number" class="input" value="200" min="0" oninput="calcEFS()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Amazon EFS Cost Breakdown (us-east-1)</div>
+            <div id="efsOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcEFS(){
+          const gb = Math.max(1, Number(document.getElementById('efsGb').value)||1);
+          const iaPct = Math.min(100, Math.max(0, Number(document.getElementById('efsIaPct').value)||0)) / 100;
+          const rGb = Math.max(0, Number(document.getElementById('efsReadGb').value)||0);
+          const wGb = Math.max(0, Number(document.getElementById('efsWriteGb').value)||0);
+          const elastic = rGb * 0.03 + wGb * 0.07;
+          const allStd = gb * 0.30 + elastic;
+          const withIa = gb * (1 - iaPct) * 0.30 + gb * iaPct * 0.016 + (rGb * iaPct * 0.01) + elastic;
+          const save = allStd - withIa;
+          const pct = allStd ? Math.round((save / allStd) * 100) : 0;
+          document.getElementById('efsOut').innerHTML = `
+            <div class="m-row"><span>100% EFS Standard ($0.30/GB + $${elastic.toFixed(0)} Elastic)</span><strong>$${allStd.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>With Lifecycle IA (${Math.round(iaPct*100)}% @ $0.016/GB + IA reads)</span><strong>$${withIa.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Enabling EFS Lifecycle (${pct}% off)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Annualized EFS Storage Savings</span><strong>$${(save*12).toFixed(2)} /yr</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcEFS);
+        </script>
+        """
     }
 ]
 
@@ -2117,7 +2278,7 @@ def classify_tool(t):
         return "security"
     if any(k in s for k in ("bedrock", "llm", "rag", "step-functions", "eventbridge", "sqs", "cloudwatch")):
         return "ai"
-    if any(k in s for k in ("vpc", "nat-gateway", "transit-gateway", "cloudfront", "api-gateway", "waf")):
+    if any(k in s for k in ("vpc", "nat-gateway", "transit-gateway", "cloudfront", "api-gateway", "waf", "route53")):
         return "network"
     if any(k in s for k in ("eks", "fargate", "app-runner", "ec2", "lambda")):
         return "compute"
