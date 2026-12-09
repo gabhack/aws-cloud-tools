@@ -128,4 +128,16 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-cognito-pricing-calculator/</loc>
     <lastmod>2026-12-08</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-glue-vs-emr-serverless-calculator/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-cloudtrail-and-guardduty-cost-calculator/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-s3-express-one-zone-vs-standard-calculator/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
 </urlset>

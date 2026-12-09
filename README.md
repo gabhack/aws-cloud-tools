@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 31 Live Interactive Tools
+## 34 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -34,6 +34,9 @@
 29. **[Amazon Aurora DSQL vs Aurora Serverless v2 vs DynamoDB Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-aurora-dsql-vs-serverless-vs-dynamodb-calculator/)** — Compare monthly Amazon Aurora DSQL ($8/M DPUs + $0.33/GB-mo + free tier) vs Aurora Serverless v2 ($0.12/ACU-hr) and DynamoDB On-Demand in us-east-1.
 30. **[AWS App Runner vs ECS Fargate Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-app-runner-vs-ecs-fargate-calculator/)** — Compare AWS App Runner ($0.064/active vCPU-hr + $0.007/GB-hr warm idle memory, $0 idle vCPU) against Amazon ECS Fargate ($0.04048/vCPU-hr always-on or Graviton ARM64 20% off).
 31. **[Amazon Cognito Pricing Calculator (Lite · Essentials · Plus)](https://gabhack.github.io/aws-cloud-tools/tools/aws-cognito-pricing-calculator/)** — Calculate monthly Amazon Cognito User Pool costs across Lite (10k free MAUs + $0.0055/MAU), Essentials (10k free + $0.015/MAU), Plus ($0.020/MAU, 0 free), and SAML/OIDC federation.
+32. **[AWS Glue vs Amazon EMR Serverless Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-glue-vs-emr-serverless-calculator/)** — Compare AWS Glue Standard ($0.44/DPU-hr), Glue Flex ($0.29/DPU-hr), and Glue Graviton ($0.277/DPU-hr) against Amazon EMR Serverless ($0.052624/vCPU-hr + $0.0057785/GB-hr).
+33. **[AWS CloudTrail & GuardDuty Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-cloudtrail-and-guardduty-cost-calculator/)** — Estimate monthly AWS CloudTrail (free 1st management copy, $2/100k extra, $0.10/100k data events) and Amazon GuardDuty ($4/M CloudTrail events + tiered VPC Flow/DNS logs per GB).
+34. **[Amazon S3 Express One Zone vs S3 Standard Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-s3-express-one-zone-vs-standard-calculator/)** — Compare Amazon S3 Standard ($0.023/GB + $0.005/1k PUT, $0.0004/1k GET) vs S3 Express One Zone ($0.11/GB + 80% cheaper PUT/GET requests) for high-frequency ML & analytics.
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)

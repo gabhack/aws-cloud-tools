@@ -1838,6 +1838,166 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcCognito);
         </script>
         """
+    },
+    {
+        "slug": "aws-glue-vs-emr-serverless-calculator",
+        "short": "AWS Glue vs EMR Serverless",
+        "title": "AWS Glue (DPU) vs Amazon EMR Serverless (vCPU/RAM) Cost Calculator (2026)",
+        "desc": "Compare AWS Glue Standard ($0.44/DPU-hr), Glue Flex ($0.29/DPU-hr), and Glue Graviton ($0.277/DPU-hr) against Amazon EMR Serverless ($0.052624/vCPU-hr + $0.0057785/GB-hr).",
+        "badge": "AWS DATA & ETL FINOPS · 2026",
+        "h1": "AWS Glue vs Amazon EMR Serverless Cost Calculator",
+        "lead": "1 AWS Glue DPU equals 4 vCPUs and 16 GB RAM ($0.44/hr Standard), whereas the exact same 4 vCPU + 16 GB block on EMR Serverless costs ~$0.303/hr. Compare Spark ETL costs for your workload.",
+        "cta_text": "Preparing for AWS Data Engineer Associate (DEA-C01)?",
+        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-dea-c01/",
+        "cta_btn": "Practice DEA-C01 Free on CloudCert Lab →",
+        "faqs": [
+            ("How much cheaper is Amazon EMR Serverless than AWS Glue Standard?", "In us-east-1, 1 standard AWS Glue DPU (4 vCPU + 16 GB RAM) costs $0.44/hour, while the exact equivalent compute block on EMR Serverless costs ~$0.303/hour (~31% cheaper raw compute)."),
+            ("What is AWS Glue Flex Execution?", "AWS Glue Flex runs non-urgent batch ETL jobs on spare capacity at ~$0.29/DPU-hour (34% off Standard), while Glue Graviton workers run at ~$0.277/DPU-hour."),
+            ("When should I choose EMR Serverless over AWS Glue?", "Choose EMR Serverless for heavy Apache Spark/Hive pipelines where custom vCPU-to-RAM ratios save significant money, or when migrating open-source Spark code without Glue-specific abstractions.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="glDpus">Workers / Equivalent DPUs (1 DPU = 4 vCPU + 16 GB RAM)</label>
+            <input id="glDpus" type="number" class="input" value="10" min="1" oninput="calcETL()">
+            <label class="lbl" for="glHrs">Monthly Active Spark Job Hours</label>
+            <input id="glHrs" type="number" class="input" value="150" min="1" oninput="calcETL()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Serverless Spark ETL Cost (us-east-1)</div>
+            <div id="etlOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcETL(){
+          const dpus = Math.max(1, Number(document.getElementById('glDpus').value)||1);
+          const hrs = Math.max(1, Number(document.getElementById('glHrs').value)||1);
+          const dpuHrs = dpus * hrs;
+          const glueStd = dpuHrs * 0.44;
+          const glueFlex = dpuHrs * 0.29;
+          const glueGrav = dpuHrs * 0.277;
+          const emrBlockHr = 4 * 0.052624 + 16 * 0.0057785;
+          const emrTotal = dpuHrs * emrBlockHr;
+          const saveEmr = glueStd - emrTotal;
+          document.getElementById('etlOut').innerHTML = `
+            <div class="m-row"><span>AWS Glue Standard ($0.44/DPU-hr · ${dpuHrs} DPU-hrs)</span><strong>$${glueStd.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Amazon EMR Serverless (~$0.303/hr eq · custom vCPU/RAM)</span><strong>$${emrTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>AWS Glue Flex ($0.29/DPU-hr) / Graviton ($0.277/DPU-hr)</span><strong>$${glueFlex.toFixed(2)} / $${glueGrav.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>EMR Serverless Savings vs Glue Standard ($${(saveEmr*12).toFixed(0)}/yr)</span><strong>$${saveEmr.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcETL);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-cloudtrail-and-guardduty-cost-calculator",
+        "short": "CloudTrail & GuardDuty",
+        "title": "AWS CloudTrail & Amazon GuardDuty Security Cost Calculator (2026)",
+        "desc": "Estimate monthly AWS CloudTrail (free 1st management copy, $2/100k extra, $0.10/100k data events) and Amazon GuardDuty ($4/M CloudTrail events + tiered VPC Flow/DNS logs per GB).",
+        "badge": "AWS SECURITY FINOPS · 2026",
+        "h1": "AWS CloudTrail & GuardDuty Cost Calculator",
+        "lead": "Catch duplicate CloudTrail management trails ($2.00/100k events) and estimate Amazon GuardDuty threat detection costs across CloudTrail, VPC Flow Logs, and DNS logs.",
+        "cta_text": "Want automated AWS security & FinOps auditing in CI/CD & VS Code?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("Why is my AWS CloudTrail bill unexpectedly high?", "Your first trail delivering Management Events to S3 is free, but every additional duplicate trail in the same region costs $2.00 per 100,000 management events. Enabling S3/Lambda Data Events ($0.10/100k) on noisy buckets also drives sudden spikes."),
+            ("How is Amazon GuardDuty priced for VPC Flow Logs and DNS logs?", "GuardDuty bills $4.00 per million CloudTrail management events plus tiered rates for VPC Flow & DNS logs: $1.00/GB (first 500 GB), $0.50/GB (next 2,000 GB), and $0.25/GB over 2,500 GB."),
+            ("Does CloudTrail Lake replace S3 trails?", "CloudTrail Lake bills per GB ingested (~$2.50/GB starting tier) + SQL query scan fees, while S3 trails + Athena are often cheaper for high-volume long-term compliance archives.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="ctMgmtM">Monthly CloudTrail Management Events (Millions)</label>
+            <input id="ctMgmtM" type="number" class="input" value="10" min="0" oninput="calcSec()">
+            <label class="lbl" for="ctDup">Extra Duplicate Management Trails (0 = optimal)</label>
+            <input id="ctDup" type="number" class="input" value="1" min="0" oninput="calcSec()">
+            <label class="lbl" for="ctDataM">Monthly S3 / Lambda Data Events Logged (Millions)</label>
+            <input id="ctDataM" type="number" class="input" value="50" min="0" oninput="calcSec()">
+            <label class="lbl" for="gdGb">Monthly VPC Flow + DNS Logs Analyzed by GuardDuty (GB)</label>
+            <input id="gdGb" type="number" class="input" value="800" min="0" oninput="calcSec()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Security Logging &amp; Threat Detection Cost</div>
+            <div id="secOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcSec(){
+          const mgmtM = Math.max(0, Number(document.getElementById('ctMgmtM').value)||0);
+          const dup = Math.max(0, Number(document.getElementById('ctDup').value)||0);
+          const dataM = Math.max(0, Number(document.getElementById('ctDataM').value)||0);
+          const gdGb = Math.max(0, Number(document.getElementById('gdGb').value)||0);
+          const ctDupWaste = dup * mgmtM * 10 * 2.00;
+          const ctDataCost = dataM * 10 * 0.10;
+          const gdCt = mgmtM * 4.00;
+          const t1 = Math.min(gdGb, 500) * 1.00;
+          const t2 = Math.min(Math.max(0, gdGb - 500), 2000) * 0.50;
+          const t3 = Math.max(0, gdGb - 2500) * 0.25;
+          const gdTotal = gdCt + t1 + t2 + t3;
+          const total = ctDupWaste + ctDataCost + gdTotal;
+          document.getElementById('secOut').innerHTML = `
+            <div class="m-row ${ctDupWaste > 0 ? '' : 'good'}"><span>Duplicate CloudTrail Mgmt Trails Waste (${dup} extra)</span><strong>$${ctDupWaste.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>CloudTrail Data Events (${dataM}M events @ $0.10/100k)</span><strong>$${ctDataCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Amazon GuardDuty ($${gdCt.toFixed(0)} CT + $${(t1+t2+t3).toFixed(0)} Flow/DNS)</span><strong>$${gdTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Total Monthly Spend (Remove duplicate trails to save $${(ctDupWaste*12).toFixed(0)}/yr)</span><strong>$${total.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcSec);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-s3-express-one-zone-vs-standard-calculator",
+        "short": "S3 Express One Zone vs Standard",
+        "title": "Amazon S3 Express One Zone vs S3 Standard Cost Calculator (2026)",
+        "desc": "Compare Amazon S3 Standard ($0.023/GB + $0.005/1k PUT, $0.0004/1k GET) vs S3 Express One Zone ($0.11/GB + 80% cheaper PUT/GET requests) for high-frequency ML & analytics.",
+        "badge": "AWS HIGH-PERF STORAGE FINOPS",
+        "h1": "Amazon S3 Express One Zone vs S3 Standard Calculator",
+        "lead": "S3 Express One Zone costs ~4.8x more per GB stored ($0.11 vs $0.023) but slashes PUT/GET request fees by up to 80% with single-digit millisecond latency. Find your request-volume breakeven.",
+        "cta_text": "Want automated AWS storage & FinOps optimization in your repos?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("When is Amazon S3 Express One Zone actually cheaper than S3 Standard?", "For request-heavy workloads (hundreds of millions of small PUT/GET calls per month on a relatively small hot dataset), where S3 Express One Zone's 80% lower request rates outweigh its higher $0.11/GB storage price."),
+            ("What are the exact request prices for S3 Express One Zone vs S3 Standard?", "In us-east-1, PUT requests drop from $0.005 to $0.00113 per 1,000, and GET requests drop from $0.0004 to $0.00003 per 1,000 — making it ideal for AI/ML training checkpoints and low-latency analytics."),
+            ("Does S3 Express One Zone replicate across multiple Availability Zones?", "No. Directory buckets store data in a single Availability Zone for single-digit millisecond latency; keep durable master copies in S3 Standard if multi-AZ resilience is required.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="s3xGb">Hot Dataset Size Stored (GB)</label>
+            <input id="s3xGb" type="number" class="input" value="500" min="1" oninput="calcS3X()">
+            <label class="lbl" for="s3xPutM">Monthly PUT / Write Requests (Millions)</label>
+            <input id="s3xPutM" type="number" class="input" value="50" min="0" oninput="calcS3X()">
+            <label class="lbl" for="s3xGetM">Monthly GET / Read Requests (Millions)</label>
+            <input id="s3xGetM" type="number" class="input" value="500" min="0" oninput="calcS3X()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly S3 Storage + Request Cost (us-east-1)</div>
+            <div id="s3xOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcS3X(){
+          const gb = Math.max(1, Number(document.getElementById('s3xGb').value)||1);
+          const putM = Math.max(0, Number(document.getElementById('s3xPutM').value)||0);
+          const getM = Math.max(0, Number(document.getElementById('s3xGetM').value)||0);
+          const std = gb * 0.023 + putM * 1000 * 0.005 + getM * 1000 * 0.0004;
+          const exp = gb * 0.11 + putM * 1000 * 0.00113 + getM * 1000 * 0.00003;
+          const diff = Math.abs(std - exp);
+          const winner = exp < std ? 'S3 Express One Zone (saves $' + diff.toFixed(0) + '/mo)' : 'S3 Standard (saves $' + diff.toFixed(0) + '/mo)';
+          document.getElementById('s3xOut').innerHTML = `
+            <div class="m-row ${std <= exp ? 'good' : ''}"><span>Amazon S3 Standard (3+ AZs · $0.023/GB + requests)</span><strong>$${std.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${exp < std ? 'good' : ''}"><span>S3 Express One Zone (1 AZ · $0.11/GB · -80% request fees)</span><strong>$${exp.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Cost Winner</span><strong>${winner}</strong></div>
+            <div class="m-row"><span>Annualized Difference</span><strong>$${(diff*12).toFixed(2)} /yr</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcS3X);
+        </script>
+        """
     }
 ]
 
@@ -1953,7 +2113,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
 
 def classify_tool(t):
     s = (t["slug"] + " " + t["badge"]).lower()
-    if any(k in s for k in ("iam", "terraform", "secrets", "cognito")):
+    if any(k in s for k in ("iam", "terraform", "secrets", "cognito", "cloudtrail", "guardduty")):
         return "security"
     if any(k in s for k in ("bedrock", "llm", "rag", "step-functions", "eventbridge", "sqs", "cloudwatch")):
         return "ai"
