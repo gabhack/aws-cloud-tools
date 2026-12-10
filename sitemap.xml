@@ -160,4 +160,12 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-serverless-vs-ec2-tco-calculator/</loc>
     <lastmod>2026-12-09</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-ebs-adaptive-volumes-vs-gp3-calculator/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-gateway-routing-budget-calculator/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
 </urlset>

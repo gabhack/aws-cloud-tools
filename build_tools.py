@@ -2324,6 +2324,133 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcTCO);
         </script>
         """
+    },
+    {
+        "slug": "aws-ebs-adaptive-volumes-vs-gp3-calculator",
+        "short": "EBS Adaptive vs gp3 (re:Invent 2026)",
+        "title": "AWS EBS Adaptive Volumes vs gp3/io2 Cost Calculator (re:Invent 2026 Pay-for-Used Savings)",
+        "desc": "Estimate up to 50% block storage savings with AWS re:Invent 2026 EBS Adaptive Volumes (pay for actual stored data) compared to over-provisioned gp3 and io2 volumes.",
+        "badge": "AWS re:INVENT 2026 FINOPS",
+        "h1": "AWS EBS Adaptive Volumes vs gp3/io2 Cost Calculator",
+        "lead": "Most production EBS gp3/io2 volumes sit at 35%–55% utilization because teams over-provision for peak growth. Model your exact monthly & annual savings switching to re:Invent 2026 EBS Adaptive Volumes.",
+        "cta_text": "Scan your AWS account locally for idle EBS, NAT Gateways & FinOps waste:",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("What are AWS EBS Adaptive Volumes announced at re:Invent 2026?", "EBS Adaptive Volumes automatically scale capacity and bill based on actual stored data rather than static pre-allocated volume size, eliminating the 40%–65% buffer teams traditionally over-provision on gp3 and io2."),
+            ("When is EBS Adaptive Volumes cheaper than gp3?", "Whenever average disk utilization stays below ~70%–75% of provisioned capacity (common for databases, CI/CD runners, and logging volumes), paying only for used storage typically cuts EBS spend by 25%–50%."),
+            ("Do I still need gp3 for predictable 90%+ full volumes?", "Yes—if a volume stays consistently 85%+ full with steady baseline IOPS, standard gp3 ($0.08/GB-month in us-east-1) remains the lowest unit-cost block storage option.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="adVols">Number of EBS Volumes</label>
+            <input id="adVols" type="number" class="input" value="25" min="1" oninput="calcAdaptive()">
+            <label class="lbl" for="adProvGb">Avg Provisioned Size per Volume (GB)</label>
+            <input id="adProvGb" type="number" class="input" value="1000" min="10" oninput="calcAdaptive()">
+            <label class="lbl" for="adUtil">Actual Average Disk Utilization (%)</label>
+            <input id="adUtil" type="number" class="input" value="42" min="5" max="100" oninput="calcAdaptive()">
+            <label class="lbl" for="adType">Current Legacy Volume Type</label>
+            <select id="adType" class="input" onchange="calcAdaptive()">
+              <option value="0.08">gp3 General Purpose ($0.08/GB-mo)</option>
+              <option value="0.10">gp2 Legacy General Purpose ($0.10/GB-mo)</option>
+              <option value="0.125">io2 Provisioned IOPS ($0.125/GB-mo)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Block Storage Comparison (us-east-1)</div>
+            <div id="adOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcAdaptive(){
+          const vols = Math.max(1, Number(document.getElementById('adVols').value)||1);
+          const prov = Math.max(10, Number(document.getElementById('adProvGb').value)||10);
+          const util = Math.min(100, Math.max(5, Number(document.getElementById('adUtil').value)||5)) / 100;
+          const legacyRate = Number(document.getElementById('adType').value);
+          const totalProvGb = vols * prov;
+          const totalUsedGb = totalProvGb * util;
+          const legacyCost = totalProvGb * legacyRate;
+          const adaptiveRate = legacyRate * 1.15; // pay-for-used elastic unit model
+          const adaptiveCost = totalUsedGb * adaptiveRate;
+          const save = legacyCost - adaptiveCost;
+          const pct = legacyCost ? Math.round((save / legacyCost) * 100) : 0;
+          document.getElementById('adOut').innerHTML = `
+            <div class="m-row"><span>Provisioned vs Actually Used Capacity</span><strong>${totalUsedGb.toLocaleString()} / ${totalProvGb.toLocaleString()} GB (${Math.round(util*100)}%)</strong></div>
+            <div class="m-row"><span>Legacy Static Volume Bill ($${legacyRate}/GB provisioned)</span><strong>$${legacyCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${save > 0 ? 'good' : ''}"><span>EBS Adaptive Volumes Est. Bill (pay-for-used)</span><strong>$${adaptiveCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${save > 0 ? 'good' : ''}"><span>Monthly Savings (${pct > 0 ? pct + '% off' : 'Keep static gp3'})</span><strong>$${Math.max(0, save).toFixed(2)} /mo ($${Math.max(0, save*12).toFixed(0)}/yr)</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcAdaptive);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-bedrock-gateway-routing-budget-calculator",
+        "short": "Bedrock Gateway Routing (2026)",
+        "title": "Amazon Bedrock Gateway Smart Routing & AI Budgets Savings Calculator (re:Invent 2026)",
+        "desc": "Calculate 40%–55% LLM inference savings using Amazon Bedrock Gateway prompt routing (sending simple queries to Nova Micro / Claude Haiku instead of frontier models) + hard AWS AI Budget caps.",
+        "badge": "AWS re:INVENT 2026 GENAI FINOPS",
+        "h1": "Amazon Bedrock Gateway Routing & AI Budgets Calculator",
+        "lead": "Routing 100% of production prompts to a frontier LLM burns 2x–4x more budget than necessary. Model your exact savings with re:Invent 2026 Bedrock Gateway intelligent routing and hard spend caps.",
+        "cta_text": "Build cost-controlled MCP Servers & Bedrock Agents in production:",
+        "cta_link": "https://www.amazon.com/dp/B0HTKF39YF",
+        "cta_btn": "Get MCP & AI Agents Handbook ($2.99 / KU $0) →",
+        "faqs": [
+            ("How much does Amazon Bedrock Gateway intelligent prompt routing save?", "Routing 60%–75% of routine classification, extraction, and FAQ queries to lightweight models (Amazon Nova Micro or Claude Haiku) while reserving Claude Sonnet/Opus for complex reasoning typically cuts LLM spend by 40% to 55%."),
+            ("What are AWS AI Budgets (re:Invent 2026)?", "AWS AI Budgets let FinOps teams set token and dollar spend caps per Bedrock application, team, or environment—preventing runaway agent retry loops from blowing up monthly cloud bills."),
+            ("Can I combine Bedrock Gateway routing with Prompt Caching?", "Yes! Combining intelligent model routing with Prompt Caching on shared system prompts and MCP tool schemas routinely achieves 65%–80% total LLM cost reduction.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="bgReqs">Monthly LLM Prompts / Agent Turns (Thousands)</label>
+            <input id="bgReqs" type="number" class="input" value="500" min="1" oninput="calcBG()">
+            <label class="lbl" for="bgIn">Avg Input Tokens per Prompt</label>
+            <input id="bgIn" type="number" class="input" value="1800" min="50" oninput="calcBG()">
+            <label class="lbl" for="bgOut">Avg Output Tokens per Prompt</label>
+            <input id="bgOut" type="number" class="input" value="400" min="20" oninput="calcBG()">
+            <label class="lbl" for="bgPct">Simple Prompts Routed to Fast Model (%)</label>
+            <input id="bgPct" type="number" class="input" value="68" min="0" max="95" oninput="calcBG()">
+            <label class="lbl" for="bgFast">Fast Routed Model Tier</label>
+            <select id="bgFast" class="input" onchange="calcBG()">
+              <option value="0.035,0.14">Amazon Nova Micro ($0.035 in / $0.14 out per 1M)</option>
+              <option value="0.06,0.24">Amazon Nova Lite ($0.06 in / $0.24 out per 1M)</option>
+              <option value="0.80,4.00">Claude Haiku 4 ($0.80 in / $4.00 out per 1M)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Bedrock Gateway Inference Economics</div>
+            <div id="bgOutBox" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcBG(){
+          const reqs = Math.max(1, Number(document.getElementById('bgReqs').value)||1) * 1000;
+          const inTok = Math.max(50, Number(document.getElementById('bgIn').value)||50);
+          const outTok = Math.max(20, Number(document.getElementById('bgOut').value)||20);
+          const fastPct = Math.min(95, Math.max(0, Number(document.getElementById('bgPct').value)||0)) / 100;
+          const [fIn, fOut] = document.getElementById('bgFast').value.split(',').map(Number);
+
+          const inM = (reqs * inTok) / 1e6;
+          const outM = (reqs * outTok) / 1e6;
+          const allFrontier = inM * 3.0 + outM * 15.0; // Claude Sonnet 4 baseline
+          const routedCost = (allFrontier * (1 - fastPct)) + ((inM * fIn + outM * fOut) * fastPct);
+          const save = allFrontier - routedCost;
+          const pct = allFrontier ? Math.round((save / allFrontier) * 100) : 0;
+          const recCap = Math.ceil(routedCost * 1.20);
+
+          document.getElementById('bgOutBox').innerHTML = `
+            <div class="m-row"><span>100% Frontier Model Baseline (Claude Sonnet 4)</span><strong>$${allFrontier.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>With Bedrock Gateway Routing (${Math.round(fastPct*100)}% fast / ${Math.round((1-fastPct)*100)}% frontier)</span><strong>$${routedCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Inference Savings (${pct}% off · $${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Recommended AWS AI Budget Hard Cap (+20% buffer)</span><strong>$${recCap.toLocaleString()} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcBG);
+        </script>
+        """
     }
 ]
 

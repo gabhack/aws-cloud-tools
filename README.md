@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 39 Live Interactive Tools
+## 41 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -42,6 +42,8 @@
 37. **[Amazon EFS Standard vs IA & Elastic Throughput Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-efs-standard-vs-ia-elastic-calculator/)** — Calculate up to 92% Amazon EFS storage savings using Lifecycle Management to move cold files from Standard ($0.30/GB) to Infrequent Access ($0.016/GB + $0.01/GB read) with Elastic Throughput.
 38. **[AI Agent & MCP Server Cost & ROI Calculator](https://gabhack.github.io/aws-cloud-tools/tools/mcp-server-ai-agent-roi-cost-calculator/)** — Calculate monthly LLM token costs, MCP tool-definition schema overhead, 50-80% prompt caching savings, hosting spend, net monthly value, and payback period for production AI Agents.
 39. **[AWS Serverless vs EC2 TCO Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-serverless-vs-ec2-tco-calculator/)** — Compare total cost of ownership (TCO) between AWS Lambda ARM64 serverless, ECS Fargate, and 24/7 EC2 instances including idle capacity waste, Compute Savings Plans, and patching ops overhead.
+40. **[AWS EBS Adaptive Volumes vs gp3/io2 Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-ebs-adaptive-volumes-vs-gp3-calculator/)** — Estimate up to 50% block storage savings with AWS re:Invent 2026 EBS Adaptive Volumes (pay for actual stored data) compared to over-provisioned gp3 and io2 volumes.
+41. **[Amazon Bedrock Gateway Routing & AI Budgets Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-gateway-routing-budget-calculator/)** — Calculate 40%–55% LLM inference savings using Amazon Bedrock Gateway prompt routing (sending simple queries to Nova Micro / Claude Haiku instead of frontier models) + hard AWS AI Budget caps.
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)
