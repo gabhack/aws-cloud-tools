@@ -168,4 +168,8 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-gateway-routing-budget-calculator/</loc>
     <lastmod>2026-12-09</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-gpu-llm-inference-vs-bedrock-api-calculator/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
 </urlset>

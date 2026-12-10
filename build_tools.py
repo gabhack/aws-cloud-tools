@@ -2451,6 +2451,81 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcBG);
         </script>
         """
+    },
+    {
+        "slug": "aws-gpu-llm-inference-vs-bedrock-api-calculator",
+        "short": "Self-Hosted GPU vs LLM API",
+        "title": "Self-Hosted GPU (vLLM on EKS/EC2) vs Managed Bedrock/Claude API Break-Even Calculator (2026–2027)",
+        "desc": "Calculate the exact monthly token break-even point between managed LLM APIs (Amazon Bedrock, Claude, Nova) and self-hosted open-weight models (Llama/DeepSeek on AWS g6e/p5 GPU nodes with vLLM).",
+        "badge": "AI GPU & LLM FINOPS",
+        "h1": "Self-Hosted GPU (vLLM) vs Managed LLM API Break-Even Calculator",
+        "lead": "Should you pay per token on Amazon Bedrock / Claude API or rent AWS GPU instances (g6e L40S, p4d A100, p5 H100) running vLLM on EKS? Find your exact monthly token break-even threshold.",
+        "cta_text": "Want the production Terraform & FinOps starter kit for AWS AI SaaS?",
+        "cta_link": "https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&utm_medium=gpu-vs-api",
+        "cta_btn": "Get AWS AI SaaS & FinOps Pro Kits ($19.99+) →",
+        "faqs": [
+            ("When is self-hosting an LLM on AWS GPUs cheaper than Bedrock or Claude API?", "Self-hosting on AWS g6e (L40S) or p4d/p5 GPU instances typically only beats managed token APIs once sustained volume exceeds 150M–500M+ tokens/month with >45% average GPU utilization."),
+            ("What hidden costs do teams miss when self-hosting vLLM on EKS?", "Beyond hourly GPU rental, production teams must factor in multi-AZ redundancy (minimum 2 nodes for HA), EKS control plane ($73/mo), NAT/egress, and ML infrastructure engineering hours."),
+            ("How can I cut managed Bedrock API costs before migrating to GPUs?", "Enable Prompt Caching (50%–90% off repeated system prompts/MCP schemas), route simple queries to Haiku/Nova Lite, and use Bedrock Batch Inference (50% off async workloads).")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="gpuInM">Monthly Input Tokens (Millions)</label>
+            <input id="gpuInM" type="number" class="input" value="120" min="1" oninput="calcGPU()">
+            <label class="lbl" for="gpuOutM">Monthly Output Tokens (Millions)</label>
+            <input id="gpuOutM" type="number" class="input" value="35" min="1" oninput="calcGPU()">
+            <label class="lbl" for="gpuApi">Managed API Tier (Input / Output per 1M tokens)</label>
+            <select id="gpuApi" class="input" onchange="calcGPU()">
+              <option value="3.0,15.0">Claude Sonnet 4 / Bedrock ($3.00 in / $15.00 out)</option>
+              <option value="0.8,4.0" selected>Claude Haiku 4 / Bedrock ($0.80 in / $4.00 out)</option>
+              <option value="0.8,3.2">Amazon Nova Pro ($0.80 in / $3.20 out)</option>
+              <option value="0.15,0.60">Llama 3.3 70B / DeepSeek API ($0.15 in / $0.60 out)</option>
+            </select>
+            <label class="lbl" for="gpuNode">Self-Hosted AWS GPU Node (On-Demand Hourly)</label>
+            <select id="gpuNode" class="input" onchange="calcGPU()">
+              <option value="1.86">g6e.2xlarge (1× NVIDIA L40S 48GB @ $1.86/hr)</option>
+              <option value="4.65" selected>g6e.12xlarge (4× NVIDIA L40S 192GB @ $4.65/hr)</option>
+              <option value="32.77">p4d.24xlarge (8× NVIDIA A100 320GB @ $32.77/hr)</option>
+              <option value="98.32">p5.48xlarge (8× NVIDIA H100 640GB @ $98.32/hr)</option>
+            </select>
+            <label class="lbl" for="gpuCount">GPU Nodes for High Availability (e.g. 2 Multi-AZ)</label>
+            <input id="gpuCount" type="number" class="input" value="2" min="1" oninput="calcGPU()">
+            <label class="lbl" for="gpuHours">Active Hours per Day (24 = Always-On, 12 = Scheduled)</label>
+            <input id="gpuHours" type="number" class="input" value="24" min="1" max="24" oninput="calcGPU()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Self-Hosted GPU vs Managed API Verdict</div>
+            <div id="gpuOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcGPU(){
+          const inM = Math.max(0.1, Number(document.getElementById('gpuInM').value)||1);
+          const outM = Math.max(0.1, Number(document.getElementById('gpuOutM').value)||1);
+          const [inP, outP] = document.getElementById('gpuApi').value.split(',').map(Number);
+          const hrPrice = Number(document.getElementById('gpuNode').value);
+          const nodes = Math.max(1, Number(document.getElementById('gpuCount').value)||1);
+          const hrsDay = Math.min(24, Math.max(1, Number(document.getElementById('gpuHours').value)||24));
+
+          const apiCost = inM * inP + outM * outP;
+          const apiCached = (inM * inP * 0.45) + (outM * outP);
+          const gpuInfra = nodes * hrPrice * hrsDay * 30.4 + 73;
+          const gpuSavingsPlan = nodes * hrPrice * 0.65 * hrsDay * 30.4 + 73;
+          const winner = apiCached <= gpuSavingsPlan ? 'Managed LLM API (+ Prompt Caching)' : 'Self-Hosted GPU (vLLM + 1-Yr Savings Plan)';
+          const save = Math.abs(gpuSavingsPlan - apiCached);
+
+          document.getElementById('gpuOut').innerHTML = `
+            <div class="m-row"><span>Managed API (No Caching: ${inM}M in / ${outM}M out)</span><strong>$${apiCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${apiCached <= gpuSavingsPlan ? 'good' : ''}"><span>Managed API with Prompt Caching (~55% input savings)</span><strong>$${apiCached.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Self-Hosted GPU On-Demand (${nodes} nodes × ${hrsDay}h/day + EKS)</span><strong>$${gpuInfra.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${gpuSavingsPlan < apiCached ? 'good' : ''}"><span>Self-Hosted GPU with 1-Yr Savings Plan (~35% off)</span><strong>$${gpuSavingsPlan.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Lowest Cost Winner</span><strong>${winner} (saves $${save.toFixed(2)}/mo)</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcGPU);
+        </script>
+        """
     }
 ]
 
@@ -2568,7 +2643,7 @@ def classify_tool(t):
     s = (t["slug"] + " " + t["badge"]).lower()
     if any(k in s for k in ("iam", "terraform", "secrets", "cognito", "cloudtrail", "guardduty")):
         return "security"
-    if any(k in s for k in ("bedrock", "llm", "rag", "mcp", "agent", "step-functions", "eventbridge", "sqs", "cloudwatch")):
+    if any(k in s for k in ("bedrock", "llm", "rag", "mcp", "agent", "gpu", "step-functions", "eventbridge", "sqs", "cloudwatch")):
         return "ai"
     if any(k in s for k in ("vpc", "nat-gateway", "transit-gateway", "cloudfront", "api-gateway", "waf", "route53")):
         return "network"
