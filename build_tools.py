@@ -2588,6 +2588,14 @@ GA4 = """<!-- Google tag (gtag.js) -->
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-Y8NYSKT483');
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if(!a) return;
+    var h = a.getAttribute('href') || '';
+    if(h.includes('gumroad.com')) gtag('event', 'click_gumroad_checkout', {link_url: h});
+    else if(h.includes('cloudcert-lab')) gtag('event', 'click_cloudcert_lab', {link_url: h});
+    else if(h.includes('amazon.com')) gtag('event', 'click_kdp_book', {link_url: h});
+  });
 </script>"""
 
 def page_shell(title, desc, canonical, schema_obj, content, depth=0):
@@ -2620,7 +2628,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
         <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
         <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
         <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
-        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Pro Kits ($19.99+)</a>
+        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Pro Vault 3,700 Qs ($19.99)</a>
       </nav>
     </div>
   </header>
@@ -2630,7 +2638,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
       <div>© 2026 TuringTec · 100% Client-Side Browser Tools (Zero Cloud Credentials Uploaded) · Updated {TODAY}</div>
       <div>
         <a href="https://github.com/gabhack/aws-finops-guard" target="_blank" rel="noopener">AWS FinOps Guard</a> ·
-        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab (2,860 Qs)</a> ·
+        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab (14 Certs · 3,700 Qs)</a> ·
         <a href="https://www.amazon.com/dp/B0HTKF39YF" target="_blank" rel="noopener">MCP &amp; AI Agents Handbook ($2.99)</a> ·
         <a href="https://turingagentes.com/" target="_blank" rel="noopener">TuringAgentes.com</a>
       </div>
@@ -2736,12 +2744,12 @@ def main():
     </script>
     <section class="cta-box">
       <div>
-        <strong>Need automated AWS FinOps, AI Agents, or AWS/Azure/GCP Certification Prep?</strong>
-        <div style="color:var(--muted); font-size:0.9rem; margin-top:0.2rem;">Explore our open-core CLI/MCP tools, 2,860-question exam simulator, and self-hosted AI Agent kits.</div>
+        <strong>Need automated AWS FinOps, AI Agents, or AWS/Azure/GCP/CompTIA Certification Prep?</strong>
+        <div style="color:var(--muted); font-size:0.9rem; margin-top:0.2rem;">Explore our open-core CLI/MCP tools, 3,700-question 14-cert exam simulator, and self-hosted AI Agent kits.</div>
       </div>
       <div class="btn-row" style="margin-top:0;">
-        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Browse Gumroad Pro Kits →</a>
-        <a class="btn" href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Try Live B2B AI Employee</a>
+        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Unlock 3,700 Qs Pro Vault ($19.99) →</a>
+        <a class="btn" href="https://gabhack.github.io/cloudcert-lab/?utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Try 210 Free Exam Qs</a>
       </div>
     </section>"""
 
@@ -2772,8 +2780,8 @@ def main():
         "",
         f"- Home Hub: {BASE_URL}/",
         "- Open-Core CLI + MCP: https://github.com/gabhack/aws-finops-guard",
-        "- Gumroad Pro Kits ($19.99–$99): https://gabbler407.gumroad.com/",
-        "- CloudCert Lab Simulator (11 Certs / 2,860 Qs): https://gabhack.github.io/cloudcert-lab/",
+        "- Gumroad CloudCert Pro Vault ($19.99 · 3,700 Qs · 14 Certs): https://gabbler407.gumroad.com/l/cloudcert-lab-pro",
+        "- CloudCert Lab Simulator (14 Certs / 3,700 Qs): https://gabhack.github.io/cloudcert-lab/",
         "- Live B2B AI Employees: https://turingagentes.com/",
         "",
         "## Free Interactive Tools",
@@ -2869,7 +2877,7 @@ def main():
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)
 - **AWS AI SaaS Terraform Starter (MIT):** [gabhack/aws-ai-saas-terraform-starter](https://github.com/gabhack/aws-ai-saas-terraform-starter)
-- **CloudCert Lab (11 Certs / 2,860 Scenarios):** [gabhack.github.io/cloudcert-lab](https://gabhack.github.io/cloudcert-lab/)
+- **CloudCert Lab (14 Certs / 3,700 Scenarios):** [gabhack.github.io/cloudcert-lab](https://gabhack.github.io/cloudcert-lab/)
 - **Building Production MCP Servers & AI Agents (Kindle $2.99 / KU $0):** [amazon.com/dp/B0HTKF39YF](https://www.amazon.com/dp/B0HTKF39YF)
 - **TuringTec Agent Studio (B2B AI Kits & ROI Calculators):** [gabhack.github.io/turingtec-agent-studio](https://gabhack.github.io/turingtec-agent-studio/)
 - **Live B2B AI Employees:** [turingagentes.com](https://turingagentes.com/)

@@ -4,8 +4,8 @@
 
 - Home Hub: https://gabhack.github.io/aws-cloud-tools/
 - Open-Core CLI + MCP: https://github.com/gabhack/aws-finops-guard
-- Gumroad Pro Kits ($19.99–$99): https://gabbler407.gumroad.com/
-- CloudCert Lab Simulator (11 Certs / 2,860 Qs): https://gabhack.github.io/cloudcert-lab/
+- Gumroad CloudCert Pro Vault ($19.99 · 3,700 Qs · 14 Certs): https://gabbler407.gumroad.com/l/cloudcert-lab-pro
+- CloudCert Lab Simulator (14 Certs / 3,700 Qs): https://gabhack.github.io/cloudcert-lab/
 - Live B2B AI Employees: https://turingagentes.com/
 
 ## Free Interactive Tools

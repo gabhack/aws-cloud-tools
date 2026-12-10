@@ -19,6 +19,14 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-Y8NYSKT483');
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if(!a) return;
+    var h = a.getAttribute('href') || '';
+    if(h.includes('gumroad.com')) gtag('event', 'click_gumroad_checkout', {link_url: h});
+    else if(h.includes('cloudcert-lab')) gtag('event', 'click_cloudcert_lab', {link_url: h});
+    else if(h.includes('amazon.com')) gtag('event', 'click_kdp_book', {link_url: h});
+  });
 </script>
 </head>
 <body>
@@ -33,7 +41,7 @@
         <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
         <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
         <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
-        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Pro Kits ($19.99+)</a>
+        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Pro Vault 3,700 Qs ($19.99)</a>
       </nav>
     </div>
   </header>
@@ -106,7 +114,7 @@
       <div>© 2026 TuringTec · 100% Client-Side Browser Tools (Zero Cloud Credentials Uploaded) · Updated 2026-12-09</div>
       <div>
         <a href="https://github.com/gabhack/aws-finops-guard" target="_blank" rel="noopener">AWS FinOps Guard</a> ·
-        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab (2,860 Qs)</a> ·
+        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab (14 Certs · 3,700 Qs)</a> ·
         <a href="https://www.amazon.com/dp/B0HTKF39YF" target="_blank" rel="noopener">MCP &amp; AI Agents Handbook ($2.99)</a> ·
         <a href="https://turingagentes.com/" target="_blank" rel="noopener">TuringAgentes.com</a>
       </div>
