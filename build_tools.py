@@ -8,7 +8,7 @@ import json, pathlib
 ROOT = pathlib.Path("/Users/jairo.nino/Downloads/ultra-money-factory/motor4-aws-cloud-tools")
 BASE_URL = "https://gabhack.github.io/aws-cloud-tools"
 INDEXNOW_KEY = "9f4b2c7e1a8d4053b6e91c2f7a4d8e10"
-TODAY = "2026-12-09"
+TODAY = "2026-12-11"
 
 TOOLS = [
     {
@@ -2526,6 +2526,80 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcGPU);
         </script>
         """
+    },
+    {
+        "slug": "aws-security-hub-inspector-macie-cost-calculator",
+        "short": "Security Hub + Inspector + Macie",
+        "title": "AWS Security Hub, Inspector v2 & Amazon Macie Monthly Cost Calculator (2026–2027)",
+        "desc": "Estimate monthly AWS Cloud Security Posture Management (CSPM) & vulnerability scanning spend across Security Hub (checks + findings), Amazon Inspector (EC2/ECR/Lambda), and Amazon Macie (S3 PII discovery).",
+        "badge": "AWS SECURITY FINOPS · CSPM",
+        "h1": "AWS Security Hub, Inspector v2 & Macie Cost Calculator",
+        "lead": "Prevent surprise AWS security telemetry bills by sizing Security Hub compliance checks, Inspector v2 EC2/ECR/Lambda vulnerability scans, and Amazon Macie S3 sensitive-data discovery before enabling org-wide.",
+        "cta_text": "Preparing for AWS SAA-C03, CompTIA Security+ SY0-801, SecAI+ or CySA+ CS0-004?",
+        "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=security-hub-calc",
+        "cta_btn": "Unlock 3,700 Exam Scenarios ($19.99) →",
+        "faqs": [
+            ("How is AWS Security Hub priced per month?", "Security Hub charges per security check evaluation ($0.0010/check for first 100k checks/account/region, $0.0008 up to 500k, $0.0005 above) plus $0.00003 per finding ingestion event after the first 10,000 free monthly events per account."),
+            ("How can teams cut Amazon Inspector & Macie spend without losing coverage?", "Use ECR scan-on-push instead of continuous re-scanning for dormant images, restrict Macie automated discovery to production/PII S3 buckets (rather than raw log/archive buckets), and disable duplicate AWS Config rules across overlapping Security Hub standards."),
+            ("Which certifications test Security Hub, Inspector, and Macie architecture?", "All three services appear heavily on AWS Solutions Architect Associate (SAA-C03), CompTIA Security+ (SY0-801), CompTIA SecAI+ (CY0-001), and CompTIA CySA+ (CS0-004) cloud vulnerability management scenarios.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="secChecks">Security Hub Checks per Month (thousands, e.g. 250 = 250k)</label>
+            <input id="secChecks" type="number" class="input" value="250" min="0" oninput="calcSec()">
+            <label class="lbl" for="secFindings">Security Hub Ingested Findings / Month (thousands)</label>
+            <input id="secFindings" type="number" class="input" value="40" min="0" oninput="calcSec()">
+            <label class="lbl" for="inspEc2">Amazon Inspector EC2 Instances Monitored</label>
+            <input id="inspEc2" type="number" class="input" value="35" min="0" oninput="calcSec()">
+            <label class="lbl" for="inspEcr">Amazon Inspector ECR Container Images Scanned / Mo</label>
+            <input id="inspEcr" type="number" class="input" value="400" min="0" oninput="calcSec()">
+            <label class="lbl" for="inspLambda">Amazon Inspector Standard Lambda Functions</label>
+            <input id="inspLambda" type="number" class="input" value="60" min="0" oninput="calcSec()">
+            <label class="lbl" for="macieGb">Amazon Macie S3 Sensitive Data Evaluated (GB / Mo)</label>
+            <input id="macieGb" type="number" class="input" value="500" min="0" oninput="calcSec()">
+          </div>
+          <div class="card">
+            <div class="lbl">Estimated Monthly AWS Security Stack Spend (us-east-1)</div>
+            <div id="secOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcSec(){
+          const checksK = Math.max(0, Number(document.getElementById('secChecks').value)||0);
+          const checks = checksK * 1000;
+          let hubChecks = 0;
+          if(checks <= 100000) hubChecks = checks * 0.001;
+          else if(checks <= 500000) hubChecks = 100 + (checks - 100000) * 0.0008;
+          else hubChecks = 420 + (checks - 500000) * 0.0005;
+
+          const findings = Math.max(0, Number(document.getElementById('secFindings').value)||0) * 1000;
+          const hubFindings = Math.max(0, findings - 10000) * 0.00003;
+          const hubTotal = hubChecks + hubFindings;
+
+          const ec2 = Math.max(0, Number(document.getElementById('inspEc2').value)||0);
+          const ecr = Math.max(0, Number(document.getElementById('inspEcr').value)||0);
+          const lam = Math.max(0, Number(document.getElementById('inspLambda').value)||0);
+          const inspTotal = ec2 * 1.258 + ecr * 0.09 + lam * 0.30;
+
+          const macieGb = Math.max(0, Number(document.getElementById('macieGb').value)||0);
+          const macieCost = macieGb <= 50000 ? macieGb * 0.10 : 5000 + (macieGb - 50000) * 0.05;
+
+          const total = hubTotal + inspTotal + macieCost;
+          const scopedMacie = macieCost * 0.30;
+          const optimized = hubTotal * 0.70 + inspTotal * 0.80 + scopedMacie;
+
+          document.getElementById('secOut').innerHTML = `
+            <div class="m-row"><span>AWS Security Hub (Checks + Findings)</span><strong>$${hubTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Amazon Inspector v2 (EC2 + ECR + Lambda)</span><strong>$${inspTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Amazon Macie (${macieGb} GB S3 Discovery)</span><strong>$${macieCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Total Unoptimized Security Stack</span><strong>$${total.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>With Scoped S3 + Pruned Standards</span><strong>$${optimized.toFixed(2)} /mo (saves $${(total - optimized).toFixed(2)})</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcSec);
+        </script>
+        """
     }
 ]
 
@@ -2649,7 +2723,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
 
 def classify_tool(t):
     s = (t["slug"] + " " + t["badge"]).lower()
-    if any(k in s for k in ("iam", "terraform", "secrets", "cognito", "cloudtrail", "guardduty")):
+    if any(k in s for k in ("iam", "terraform", "secrets", "cognito", "cloudtrail", "guardduty", "security-hub", "inspector", "macie")):
         return "security"
     if any(k in s for k in ("bedrock", "llm", "rag", "mcp", "agent", "gpu", "step-functions", "eventbridge", "sqs", "cloudwatch")):
         return "ai"
