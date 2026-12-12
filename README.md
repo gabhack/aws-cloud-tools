@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 43 Live Interactive Tools
+## 44 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -46,6 +46,7 @@
 41. **[Amazon Bedrock Gateway Routing & AI Budgets Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-gateway-routing-budget-calculator/)** — Calculate 40%–55% LLM inference savings using Amazon Bedrock Gateway prompt routing (sending simple queries to Nova Micro / Claude Haiku instead of frontier models) + hard AWS AI Budget caps.
 42. **[Self-Hosted GPU (vLLM) vs Managed LLM API Break-Even Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-gpu-llm-inference-vs-bedrock-api-calculator/)** — Calculate the exact monthly token break-even point between managed LLM APIs (Amazon Bedrock, Claude, Nova) and self-hosted open-weight models (Llama/DeepSeek on AWS g6e/p5 GPU nodes with vLLM).
 43. **[AWS Security Hub, Inspector v2 & Macie Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-security-hub-inspector-macie-cost-calculator/)** — Estimate monthly AWS Cloud Security Posture Management (CSPM) & vulnerability scanning spend across Security Hub (checks + findings), Amazon Inspector (EC2/ECR/Lambda), and Amazon Macie (S3 PII discovery).
+44. **[AWS Data Transfer & Cross-AZ Egress Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-data-transfer-cross-az-egress-calculator/)** — Calculate hidden AWS Data Transfer charges across Internet Egress ($0.09/GB after 100 GB free), Cross-AZ traffic ($0.02/GB round-trip), Cross-Region replication ($0.02/GB), and CloudFront 1 TB Free savings.
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)

@@ -2600,6 +2600,76 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcSec);
         </script>
         """
+    },
+    {
+        "slug": "aws-data-transfer-cross-az-egress-calculator",
+        "short": "Data Transfer & Cross-AZ",
+        "title": "AWS Data Transfer, Cross-AZ & Internet Egress Cost Calculator (2026–2027)",
+        "desc": "Calculate hidden AWS Data Transfer charges across Internet Egress ($0.09/GB after 100 GB free), Cross-AZ traffic ($0.02/GB round-trip), Cross-Region replication ($0.02/GB), and CloudFront 1 TB Free savings.",
+        "badge": "AWS NETWORK FINOPS · HIDDEN FEES",
+        "h1": "AWS Data Transfer & Cross-AZ Egress Cost Calculator",
+        "lead": "Uncover the #1 surprise line item on AWS bills: model EC2/ALB/S3 Internet Egress, Cross-AZ microservice chatter ($0.01 out + $0.01 in = $0.02/GB), Cross-Region transfer, and CloudFront 1 TB Always-Free savings.",
+        "cta_text": "Mastering Data Transfer traps for AWS SAA-C03, SAP-C03, DVA-C03 or CLF-C02?",
+        "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=data-transfer-calc",
+        "cta_btn": "Unlock 3,700 Exam Scenarios ($19.99) →",
+        "faqs": [
+            ("Why does Cross-AZ traffic cost $0.02/GB in AWS?", "AWS bills $0.01/GB for data leaving an Availability Zone and $0.01/GB for data entering a different Availability Zone within the same region — totaling $0.02/GB per cross-AZ transfer (compared to $0.00/GB within the same AZ using private IPs)."),
+            ("How does Amazon CloudFront cut AWS Internet Egress costs?", "AWS CloudFront includes 1 TB (1,000 GB) of free outbound data transfer every month, charges $0.00 for origin fetches from Amazon S3 or EC2/ALB in AWS regions, and starts at $0.085/GB after 1 TB instead of S3/EC2's $0.09/GB."),
+            ("Which AWS certifications test Data Transfer & Egress pricing rules?", "AWS Solutions Architect Associate (SAA-C03), Solutions Architect Pro (SAP-C03), Developer Associate (DVA-C03), Data Engineer (DEA-C01), and Cloud Practitioner (CLF-C02) heavily test Cross-AZ, VPC Gateway Endpoints ($0), and CloudFront egress savings.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="dtInternet">Direct Internet Egress from EC2 / ALB / S3 (GB / Mo)</label>
+            <input id="dtInternet" type="number" class="input" value="2500" min="0" oninput="calcDt()">
+            <label class="lbl" for="dtCrossAz">Cross-AZ Traffic Volume (GB / Mo between AZs)</label>
+            <input id="dtCrossAz" type="number" class="input" value="8000" min="0" oninput="calcDt()">
+            <label class="lbl" for="dtCrossReg">Cross-Region Replication / Transfer (GB / Mo)</label>
+            <input id="dtCrossReg" type="number" class="input" value="1000" min="0" oninput="calcDt()">
+            <label class="lbl" for="dtSameAz">Same-AZ Private IP Traffic (GB / Mo — always $0.00)</label>
+            <input id="dtSameAz" type="number" class="input" value="5000" min="0" oninput="calcDt()">
+          </div>
+          <div class="card">
+            <div class="lbl">Estimated Monthly AWS Data Transfer Spend (us-east-1)</div>
+            <div id="dtOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcDt(){
+          const inetGb = Math.max(0, Number(document.getElementById('dtInternet').value)||0);
+          const billableInet = Math.max(0, inetGb - 100);
+          let inetCost = 0;
+          if(billableInet <= 10000) inetCost = billableInet * 0.09;
+          else if(billableInet <= 50000) inetCost = 900 + (billableInet - 10000) * 0.085;
+          else inetCost = 4300 + (billableInet - 50000) * 0.07;
+
+          const crossAzGb = Math.max(0, Number(document.getElementById('dtCrossAz').value)||0);
+          const crossAzCost = crossAzGb * 0.02;
+
+          const crossRegGb = Math.max(0, Number(document.getElementById('dtCrossReg').value)||0);
+          const crossRegCost = crossRegGb * 0.02;
+
+          const cfBillable = Math.max(0, inetGb - 1000);
+          let cfCost = 0;
+          if(cfBillable <= 9000) cfCost = cfBillable * 0.085;
+          else if(cfBillable <= 49000) cfCost = 765 + (cfBillable - 9000) * 0.080;
+          else cfCost = 3965 + (cfBillable - 49000) * 0.060;
+
+          const totalDirect = inetCost + crossAzCost + crossRegCost;
+          const totalOptimized = cfCost + (crossAzCost * 0.30) + crossRegCost;
+          const savings = Math.max(0, totalDirect - totalOptimized);
+
+          document.getElementById('dtOut').innerHTML = `
+            <div class="m-row"><span>Direct Internet Egress (100 GB free)</span><strong>$${inetCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Cross-AZ Transfer ($0.02/GB round-trip)</span><strong>$${crossAzCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Cross-Region Transfer ($0.02/GB)</span><strong>$${crossRegCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Total Direct Architecture Cost</span><strong>$${totalDirect.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>With CloudFront (1 TB free) + AZ Locality (70% cut)</span><strong>$${totalOptimized.toFixed(2)} /mo (saves $${savings.toFixed(2)})</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcDt);
+        </script>
+        """
     }
 ]
 
