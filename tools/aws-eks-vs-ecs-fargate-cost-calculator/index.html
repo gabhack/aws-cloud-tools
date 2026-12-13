@@ -23,9 +23,15 @@
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if(!a) return;
     var h = a.getAttribute('href') || '';
-    if(h.includes('gumroad.com')) gtag('event', 'click_gumroad_checkout', {link_url: h});
+    if(h.includes('gumroad.com/subscribe') || h.includes('gumroad.com/follow')) gtag('event', 'click_email_subscribe', {link_url: h});
+    else if(h.includes('gumroad.com')) gtag('event', 'click_gumroad_checkout', {link_url: h});
+    else if(h.includes('turingagentes.com') || h.includes('mailto:gabriel@turingagentes.com')) gtag('event', 'click_b2b_team', {link_url: h});
     else if(h.includes('cloudcert-lab')) gtag('event', 'click_cloudcert_lab', {link_url: h});
     else if(h.includes('amazon.com')) gtag('event', 'click_kdp_book', {link_url: h});
+  });
+  document.addEventListener('submit', function(e){
+    var f = e.target;
+    if(f && f.dataset && f.dataset.gaSubscribe) gtag('event', 'click_email_subscribe', {link_url: f.action || 'gumroad_subscribe_form'});
   });
 </script>
 </head>
@@ -116,8 +122,36 @@
         </section>
         <div style="margin-top:1.2rem; font-size:0.86rem; color:var(--muted);">More free AWS &amp; AI tools: <a href="../aws-iam-policy-auditor/">IAM Policy Auditor</a> · <a href="../aws-bedrock-llm-cost-calculator/">Bedrock & LLM Cost Calc</a> · <a href="../aws-eventbridge-cron-builder/">EventBridge Cron Builder</a> · <a href="../aws-fargate-ecs-cost-calculator/">ECS Fargate Cost Calc</a> · <a href="../aws-dynamodb-cost-calculator/">DynamoDB Cost Calc</a> · <a href="../terraform-aws-finops-linter/">Terraform FinOps Linter</a> · <a href="../aws-lambda-cost-calculator/">Lambda Cost Calc</a> · <a href="../aws-s3-storage-cost-calculator/">S3 Storage Calc</a> · <a href="../aws-api-gateway-vs-alb-calculator/">API GW vs ALB Calc</a> · <a href="../aws-cloudwatch-logs-cost-calculator/">CloudWatch Logs Calc</a> · <a href="../aws-aurora-serverless-vs-rds-calculator/">Aurora v2 vs RDS Calc</a> · <a href="../aws-vpc-cidr-subnet-calculator/">VPC CIDR Subnet Calc</a> · <a href="../aws-nat-gateway-vs-vpc-endpoint-calculator/">NAT GW vs Endpoint Calc</a> · <a href="../aws-sqs-sns-eventbridge-cost-calculator/">SQS vs SNS vs EB Calc</a> · <a href="../aws-ec2-savings-plan-spot-calculator/">EC2 Savings & Spot Calc</a> · <a href="../aws-ebs-gp2-vs-gp3-vs-io2-calculator/">EBS gp2 vs gp3 vs io2</a> · <a href="../aws-cloudfront-vs-s3-egress-calculator/">CloudFront vs S3 Egress</a> · <a href="../aws-step-functions-standard-vs-express-calculator/">Step Functions Standard vs Express</a> · <a href="../aws-secrets-manager-vs-ssm-parameter-store-calculator/">Secrets Manager vs SSM</a> · <a href="../aws-bedrock-rag-vector-store-cost-calculator/">Bedrock RAG Vector Store</a> · <a href="../aws-elasticache-valkey-vs-redis-calculator/">ElastiCache Valkey vs Redis</a> · <a href="../aws-transit-gateway-vs-vpc-peering-calculator/">Transit Gateway vs VPC Peering</a> · <a href="../aws-waf-vs-shield-advanced-cost-calculator/">AWS WAF vs Shield Advanced</a> · <a href="../aws-rds-extended-support-cost-calculator/">RDS Extended Support</a> · <a href="../aws-kinesis-vs-msk-serverless-cost-calculator/">Kinesis vs MSK Serverless</a> · <a href="../aws-redshift-serverless-vs-athena-calculator/">Redshift Serverless vs Athena</a> · <a href="../aws-ebs-snapshots-standard-vs-archive-calculator/">EBS Snapshots vs Archive</a> · <a href="../aws-aurora-dsql-vs-serverless-vs-dynamodb-calculator/">Aurora DSQL vs Serverless</a> · <a href="../aws-app-runner-vs-ecs-fargate-calculator/">App Runner vs ECS Fargate</a> · <a href="../aws-cognito-pricing-calculator/">Cognito Lite/Essentials/Plus</a> · <a href="../aws-glue-vs-emr-serverless-calculator/">AWS Glue vs EMR Serverless</a> · <a href="../aws-cloudtrail-and-guardduty-cost-calculator/">CloudTrail & GuardDuty</a> · <a href="../aws-s3-express-one-zone-vs-standard-calculator/">S3 Express One Zone vs Standard</a> · <a href="../aws-route53-pricing-calculator/">Route 53 DNS & Health Checks</a> · <a href="../aws-ses-vs-sendgrid-vs-resend-calculator/">Amazon SES vs SendGrid vs Resend</a> · <a href="../aws-efs-standard-vs-ia-elastic-calculator/">EFS Standard vs IA & Elastic</a> · <a href="../mcp-server-ai-agent-roi-cost-calculator/">MCP Server & AI Agent ROI</a> · <a href="../aws-serverless-vs-ec2-tco-calculator/">Serverless vs EC2 TCO</a> · <a href="../aws-ebs-adaptive-volumes-vs-gp3-calculator/">EBS Adaptive vs gp3 (re:Invent 2026)</a> · <a href="../aws-bedrock-gateway-routing-budget-calculator/">Bedrock Gateway Routing (2026)</a> · <a href="../aws-gpu-llm-inference-vs-bedrock-api-calculator/">Self-Hosted GPU vs LLM API</a> · <a href="../aws-security-hub-inspector-macie-cost-calculator/">Security Hub + Inspector + Macie</a> · <a href="../aws-data-transfer-cross-az-egress-calculator/">Data Transfer & Cross-AZ</a> · <a href="../aws-s3-glacier-retrieval-early-deletion-calculator/">S3 Glacier Hidden Fees</a> · <a href="../aws-bedrock-agentcore-vs-lambda-mcp-calculator/">Bedrock AgentCore vs Lambda MCP</a> · <a href="../aws-vpc-lattice-vs-transit-gateway-privatelink-calculator/">VPC Lattice vs TGW vs PrivateLink</a> · <a href="../aws-dynamodb-global-tables-vs-aurora-global-calculator/">DynamoDB Global vs Aurora Global</a> · <a href="../aws-eks-auto-mode-vs-karpenter-fargate-calculator/">EKS Auto Mode vs Karpenter vs Fargate</a></div>
         
+    <section class="growth-strip" aria-label="Free AWS FinOps Checklist and B2B Team Options">
+      <div class="lead-card">
+        <div>
+          <span class="badge">FREE FINOPS CHECKLIST · NEW TOOLS ALERTS</span>
+          <h2>Get Free AWS FinOps 40% Savings Checklist &amp; New Tools Alerts</h2>
+          <p>Receive our 2026–2027 AWS cost-reduction playbook (EBS gp3, Graviton, NAT Gateway, Bedrock Prompt Caching) plus instant alerts when we release new free browser tools. $0 forever, unsubscribe anytime.</p>
+        </div>
+        <form class="lead-form" action="https://gabbler407.gumroad.com/subscribe" method="get" target="_blank" rel="noopener" data-ga-subscribe="1">
+          <input type="hidden" name="utm_source" value="aws-cloud-tools" />
+          <input type="hidden" name="utm_medium" value="lead-magnet" />
+          <input type="hidden" name="utm_campaign" value="finops-40-checklist" />
+          <input class="input" type="email" name="email" placeholder="architect@company.com" aria-label="Your work or personal email" />
+          <button class="btn btn-emerald" type="submit">Get Free Checklist →</button>
+        </form>
+      </div>
+      <div class="b2b-card">
+        <div>
+          <span class="badge">B2B TEAM &amp; FINOPS AUDIT</span>
+          <h2>AWS FinOps Audit, AI Agents &amp; Team Kits (5–10+ Seats)</h2>
+          <p>Cut 30–40% AWS waste, deploy self-hosted B2B AI agents for your company, or license our FinOps &amp; CloudCert Vault Kits for your engineering team.</p>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <a class="btn btn-primary" href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=b2b-card&amp;utm_campaign=finops-audit" target="_blank" rel="noopener">TuringAgentes.com →</a>
+          <a class="btn" href="https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&amp;utm_medium=b2b-card&amp;utm_campaign=gumroad-kits" target="_blank" rel="noopener">Gumroad Kits</a>
+          <a class="btn" href="mailto:gabriel@turingagentes.com?subject=AWS%20FinOps%20Audit%20%2F%20Team%20License">Email B2B</a>
+        </div>
+      </div>
+    </section>
     <footer>
-      <div>© 2026 TuringTec · 100% Client-Side Browser Tools (Zero Cloud Credentials Uploaded) · Updated 2026-12-11</div>
+      <div>© 2026 TuringTec · 100% Client-Side Browser Tools (Zero Cloud Credentials Uploaded) · Updated 2026-12-13</div>
       <div>
         <a href="https://github.com/gabhack/aws-finops-guard" target="_blank" rel="noopener">AWS FinOps Guard</a> ·
         <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab (16 Certs · 4,220 Qs)</a> ·

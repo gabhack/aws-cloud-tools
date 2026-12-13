@@ -8,7 +8,7 @@ import json, pathlib
 ROOT = pathlib.Path("/Users/jairo.nino/Downloads/ultra-money-factory/motor4-aws-cloud-tools")
 BASE_URL = "https://gabhack.github.io/aws-cloud-tools"
 INDEXNOW_KEY = "9f4b2c7e1a8d4053b6e91c2f7a4d8e10"
-TODAY = "2026-12-11"
+TODAY = "2026-12-13"
 
 TOOLS = [
     {
@@ -3081,6 +3081,17 @@ h1 { margin: 0 0 0.55rem; font-size: clamp(1.65rem, 3vw, 2.3rem); line-height: 1
 .m-row.good { background: rgba(16,185,129,.13); color: #6ee7b7; }
 .m-note { font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem; }
 .cta-box { background: linear-gradient(135deg, rgba(2,132,199,.18), rgba(109,40,217,.18)); border: 1px solid rgba(56,189,248,.35); border-radius: 12px; padding: 1.25rem; margin: 1.5rem 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.growth-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin: 1.6rem 0 0.4rem; }
+.lead-card { background: linear-gradient(135deg, rgba(16,185,129,.14), rgba(2,132,199,.16)); border: 1px solid rgba(16,185,129,.48); border-radius: 12px; padding: 1.15rem 1.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.7rem; }
+.lead-card .badge { background: rgba(16,185,129,.22); color: #6ee7b7; margin-bottom: 0.3rem; }
+.lead-card h2, .b2b-card h2 { margin: 0 0 0.3rem; font-size: 1.05rem; line-height: 1.3; }
+.lead-card p, .b2b-card p { margin: 0; color: #cbd5e1; font-size: 0.86rem; line-height: 1.48; }
+.lead-form { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.25rem; }
+.lead-form .input { flex: 1; min-width: 190px; font-family: inherit; padding: 0.55rem 0.75rem; font-size: 0.86rem; }
+.btn-emerald { background: linear-gradient(135deg, #059669, #0284c7); border: none; color: #fff; font-weight: 700; }
+.btn-emerald:hover { filter: brightness(1.08); }
+.b2b-card { background: rgba(17,24,39,.92); border: 1px solid #334155; border-radius: 12px; padding: 1.15rem 1.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.7rem; }
+.b2b-card .badge { background: rgba(139,92,246,.18); color: #c4b5fd; margin-bottom: 0.3rem; }
 .faq { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.5rem; }
 .faq-item { margin-bottom: 1rem; }
 .faq-item h3 { margin: 0 0 0.25rem; font-size: 0.98rem; }
@@ -3099,9 +3110,15 @@ GA4 = """<!-- Google tag (gtag.js) -->
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if(!a) return;
     var h = a.getAttribute('href') || '';
-    if(h.includes('gumroad.com')) gtag('event', 'click_gumroad_checkout', {link_url: h});
+    if(h.includes('gumroad.com/subscribe') || h.includes('gumroad.com/follow')) gtag('event', 'click_email_subscribe', {link_url: h});
+    else if(h.includes('gumroad.com')) gtag('event', 'click_gumroad_checkout', {link_url: h});
+    else if(h.includes('turingagentes.com') || h.includes('mailto:gabriel@turingagentes.com')) gtag('event', 'click_b2b_team', {link_url: h});
     else if(h.includes('cloudcert-lab')) gtag('event', 'click_cloudcert_lab', {link_url: h});
     else if(h.includes('amazon.com')) gtag('event', 'click_kdp_book', {link_url: h});
+  });
+  document.addEventListener('submit', function(e){
+    var f = e.target;
+    if(f && f.dataset && f.dataset.gaSubscribe) gtag('event', 'click_email_subscribe', {link_url: f.action || 'gumroad_subscribe_form'});
   });
 </script>"""
 
@@ -3141,6 +3158,34 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
   </header>
   <main class="container">
     {content}
+    <section class="growth-strip" aria-label="Free AWS FinOps Checklist and B2B Team Options">
+      <div class="lead-card">
+        <div>
+          <span class="badge">FREE FINOPS CHECKLIST · NEW TOOLS ALERTS</span>
+          <h2>Get Free AWS FinOps 40% Savings Checklist &amp; New Tools Alerts</h2>
+          <p>Receive our 2026–2027 AWS cost-reduction playbook (EBS gp3, Graviton, NAT Gateway, Bedrock Prompt Caching) plus instant alerts when we release new free browser tools. $0 forever, unsubscribe anytime.</p>
+        </div>
+        <form class="lead-form" action="https://gabbler407.gumroad.com/subscribe" method="get" target="_blank" rel="noopener" data-ga-subscribe="1">
+          <input type="hidden" name="utm_source" value="aws-cloud-tools" />
+          <input type="hidden" name="utm_medium" value="lead-magnet" />
+          <input type="hidden" name="utm_campaign" value="finops-40-checklist" />
+          <input class="input" type="email" name="email" placeholder="architect@company.com" aria-label="Your work or personal email" />
+          <button class="btn btn-emerald" type="submit">Get Free Checklist →</button>
+        </form>
+      </div>
+      <div class="b2b-card">
+        <div>
+          <span class="badge">B2B TEAM &amp; FINOPS AUDIT</span>
+          <h2>AWS FinOps Audit, AI Agents &amp; Team Kits (5–10+ Seats)</h2>
+          <p>Cut 30–40% AWS waste, deploy self-hosted B2B AI agents for your company, or license our FinOps &amp; CloudCert Vault Kits for your engineering team.</p>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <a class="btn btn-primary" href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=b2b-card&amp;utm_campaign=finops-audit" target="_blank" rel="noopener">TuringAgentes.com →</a>
+          <a class="btn" href="https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&amp;utm_medium=b2b-card&amp;utm_campaign=gumroad-kits" target="_blank" rel="noopener">Gumroad Kits</a>
+          <a class="btn" href="mailto:gabriel@turingagentes.com?subject=AWS%20FinOps%20Audit%20%2F%20Team%20License">Email B2B</a>
+        </div>
+      </div>
+    </section>
     <footer>
       <div>© 2026 TuringTec · 100% Client-Side Browser Tools (Zero Cloud Credentials Uploaded) · Updated {TODAY}</div>
       <div>
