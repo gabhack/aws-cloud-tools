@@ -2537,7 +2537,7 @@ resource "aws_nat_gateway" "nat" {
         "lead": "Prevent surprise AWS security telemetry bills by sizing Security Hub compliance checks, Inspector v2 EC2/ECR/Lambda vulnerability scans, and Amazon Macie S3 sensitive-data discovery before enabling org-wide.",
         "cta_text": "Preparing for AWS SAA-C03, CompTIA Security+ SY0-801, SecAI+ or CySA+ CS0-004?",
         "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=security-hub-calc",
-        "cta_btn": "Unlock 3,700 Exam Scenarios ($19.99) →",
+        "cta_btn": "Unlock 4,220 Exam Scenarios ($19.99) →",
         "faqs": [
             ("How is AWS Security Hub priced per month?", "Security Hub charges per security check evaluation ($0.0010/check for first 100k checks/account/region, $0.0008 up to 500k, $0.0005 above) plus $0.00003 per finding ingestion event after the first 10,000 free monthly events per account."),
             ("How can teams cut Amazon Inspector & Macie spend without losing coverage?", "Use ECR scan-on-push instead of continuous re-scanning for dormant images, restrict Macie automated discovery to production/PII S3 buckets (rather than raw log/archive buckets), and disable duplicate AWS Config rules across overlapping Security Hub standards."),
@@ -2611,7 +2611,7 @@ resource "aws_nat_gateway" "nat" {
         "lead": "Uncover the #1 surprise line item on AWS bills: model EC2/ALB/S3 Internet Egress, Cross-AZ microservice chatter ($0.01 out + $0.01 in = $0.02/GB), Cross-Region transfer, and CloudFront 1 TB Always-Free savings.",
         "cta_text": "Mastering Data Transfer traps for AWS SAA-C03, SAP-C03, DVA-C03 or CLF-C02?",
         "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=data-transfer-calc",
-        "cta_btn": "Unlock 3,700 Exam Scenarios ($19.99) →",
+        "cta_btn": "Unlock 4,220 Exam Scenarios ($19.99) →",
         "faqs": [
             ("Why does Cross-AZ traffic cost $0.02/GB in AWS?", "AWS bills $0.01/GB for data leaving an Availability Zone and $0.01/GB for data entering a different Availability Zone within the same region — totaling $0.02/GB per cross-AZ transfer (compared to $0.00/GB within the same AZ using private IPs)."),
             ("How does Amazon CloudFront cut AWS Internet Egress costs?", "AWS CloudFront includes 1 TB (1,000 GB) of free outbound data transfer every month, charges $0.00 for origin fetches from Amazon S3 or EC2/ALB in AWS regions, and starts at $0.085/GB after 1 TB instead of S3/EC2's $0.09/GB."),
@@ -2818,6 +2818,83 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcAgentCore);
         </script>
         """
+    },
+    {
+        "slug": "aws-vpc-lattice-vs-transit-gateway-privatelink-calculator",
+        "short": "VPC Lattice vs TGW vs PrivateLink",
+        "title": "AWS VPC Lattice vs Transit Gateway vs PrivateLink Cost Calculator (2026–2027)",
+        "desc": "Compare monthly AWS multi-VPC service networking costs across Amazon VPC Lattice ($0.025/service-hr + $0.025/GB + requests), AWS Transit Gateway ($0.05/attachment-hr + $0.02/GB), and AWS PrivateLink ($0.01/AZ-hr + $0.01/GB).",
+        "badge": "AWS NETWORKING · SAP-C03",
+        "h1": "AWS VPC Lattice vs Transit Gateway vs PrivateLink Cost Calculator",
+        "lead": "With AWS ANS-C01 retiring Dec 31, 2026 and VPC Lattice featured heavily on SAP-C03, size the real monthly bill of multi-account service-to-service connectivity before choosing Transit Gateway, PrivateLink, or VPC Lattice.",
+        "cta_text": "Mastering AWS SAP-C03, SAA-C03 or ANS-C01 transition networking blueprints?",
+        "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=vpc-lattice-calc",
+        "cta_btn": "Unlock 4,220 Exam Scenarios ($19.99) →",
+        "faqs": [
+            ("When is Amazon VPC Lattice cheaper and simpler than AWS Transit Gateway?", "VPC Lattice eliminates Layer-3 routing tables and handles overlapping VPC CIDRs natively with IAM AuthPolicy. It is often cheaper for microservice HTTP/gRPC traffic across many VPCs when data volume is moderate and you avoid NLB/ALB chains."),
+            ("How is AWS PrivateLink priced vs Transit Gateway?", "AWS PrivateLink interface endpoints cost ~$0.01/AZ/hr (~$7.30/AZ-mo) plus $0.01/GB processed (plus NLB ~$0.0225/hr). Transit Gateway costs $0.05/VPC attachment/hr (~$36.50/mo per VPC) plus $0.02/GB processed."),
+            ("Which AWS certifications test VPC Lattice, PrivateLink, and Transit Gateway?", "AWS Solutions Architect – Professional (SAP-C03, launched Nov 17, 2026), Solutions Architect Associate (SAA-C03), and the AWS ANS-C01 retirement transition path heavily test overlapping CIDR connectivity and PrivateLink vs VPC Lattice trade-offs.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="vlVpcs">Connected VPCs / Accounts (Spokes)</label>
+            <input id="vlVpcs" type="number" class="input" value="10" min="2" oninput="calcLattice()">
+            <label class="lbl" for="vlServices">Exposed Services / Endpoints</label>
+            <input id="vlServices" type="number" class="input" value="4" min="1" oninput="calcLattice()">
+            <label class="lbl" for="vlAzs">Availability Zones per Endpoint</label>
+            <input id="vlAzs" type="number" class="input" value="2" min="1" max="6" oninput="calcLattice()">
+            <label class="lbl" for="vlGb">Monthly Cross-VPC Data Processed (GB)</label>
+            <input id="vlGb" type="number" class="input" value="2000" min="0" oninput="calcLattice()">
+            <label class="lbl" for="vlReqsM">Monthly HTTP/gRPC Requests (Millions, for VPC Lattice)</label>
+            <input id="vlReqsM" type="number" class="input" value="50" min="0" oninput="calcLattice()">
+          </div>
+          <div class="card">
+            <div class="lbl">Estimated Monthly Multi-VPC Networking Cost (us-east-1)</div>
+            <div id="vlOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcLattice(){
+          const vpcs = Math.max(2, Number(document.getElementById('vlVpcs').value)||2);
+          const svcs = Math.max(1, Number(document.getElementById('vlServices').value)||1);
+          const azs = Math.max(1, Number(document.getElementById('vlAzs').value)||1);
+          const gb = Math.max(0, Number(document.getElementById('vlGb').value)||0);
+          const reqsM = Math.max(0, Number(document.getElementById('vlReqsM').value)||0);
+
+          // 1) VPC Lattice: $0.025/hr per service (~$18.25/mo) + $0.025/GB + $0.10 per 1M requests (first 300k free)
+          const latticeSvc = svcs * 0.025 * 730;
+          const latticeData = gb * 0.025;
+          const latticeReq = Math.max(0, reqsM - 0.3) * 0.10;
+          const latticeTotal = latticeSvc + latticeData + latticeReq;
+
+          // 2) Transit Gateway: $0.05/hr per VPC attachment (~$36.50/mo) + $0.02/GB
+          const tgwAttach = vpcs * 0.05 * 730;
+          const tgwData = gb * 0.02;
+          const tgwTotal = tgwAttach + tgwData;
+
+          // 3) PrivateLink (Consumer Interface Endpoints in each VPC + Provider NLB)
+          const plEndpoints = vpcs * svcs * azs * 0.01 * 730;
+          const plNlb = svcs * 0.0225 * 730;
+          const plData = gb * 0.01;
+          const plTotal = plEndpoints + plNlb + plData;
+
+          const opts = [
+            { name: 'Amazon VPC Lattice', total: latticeTotal },
+            { name: 'AWS Transit Gateway', total: tgwTotal },
+            { name: 'AWS PrivateLink (+ NLB)', total: plTotal }
+          ].sort((a,b) => a.total - b.total);
+
+          document.getElementById('vlOut').innerHTML = `
+            <div class="m-row"><span>Amazon VPC Lattice (${svcs} services + ${gb} GB + ${reqsM}M reqs)</span><strong>$${latticeTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>AWS Transit Gateway (${vpcs} attachments + ${gb} GB)</span><strong>$${tgwTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>AWS PrivateLink (${vpcs}×${svcs}×${azs} AZ endpoints + NLB)</span><strong>$${plTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Lowest Cost Architecture</span><strong>${opts[0].name} (saves $${(opts[1].total - opts[0].total).toFixed(2)}/mo vs #2)</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcLattice);
+        </script>
+        """
     }
 ]
 
@@ -2920,7 +2997,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
         <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
         <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
         <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
-        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Pro Vault 3,700 Qs ($19.99)</a>
+        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Pro Vault 4,220 Qs ($19.99)</a>
       </nav>
     </div>
   </header>
@@ -2930,7 +3007,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
       <div>© 2026 TuringTec · 100% Client-Side Browser Tools (Zero Cloud Credentials Uploaded) · Updated {TODAY}</div>
       <div>
         <a href="https://github.com/gabhack/aws-finops-guard" target="_blank" rel="noopener">AWS FinOps Guard</a> ·
-        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab (14 Certs · 3,700 Qs)</a> ·
+        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab (16 Certs · 4,220 Qs)</a> ·
         <a href="https://www.amazon.com/dp/B0HTKF39YF" target="_blank" rel="noopener">MCP &amp; AI Agents Handbook ($2.99)</a> ·
         <a href="https://turingagentes.com/" target="_blank" rel="noopener">TuringAgentes.com</a>
       </div>
@@ -3037,11 +3114,11 @@ def main():
     <section class="cta-box">
       <div>
         <strong>Need automated AWS FinOps, AI Agents, or AWS/Azure/GCP/CompTIA Certification Prep?</strong>
-        <div style="color:var(--muted); font-size:0.9rem; margin-top:0.2rem;">Explore our open-core CLI/MCP tools, 3,700-question 14-cert exam simulator, and self-hosted AI Agent kits.</div>
+        <div style="color:var(--muted); font-size:0.9rem; margin-top:0.2rem;">Explore our open-core CLI/MCP tools, 4,220-question 16-cert exam simulator, and self-hosted AI Agent kits.</div>
       </div>
       <div class="btn-row" style="margin-top:0;">
-        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Unlock 3,700 Qs Pro Vault ($19.99) →</a>
-        <a class="btn" href="https://gabhack.github.io/cloudcert-lab/?utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Try 210 Free Exam Qs</a>
+        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Unlock 4,220 Qs Pro Vault ($19.99) →</a>
+        <a class="btn" href="https://gabhack.github.io/cloudcert-lab/?utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Try 240 Free Exam Qs</a>
       </div>
     </section>"""
 
@@ -3072,8 +3149,8 @@ def main():
         "",
         f"- Home Hub: {BASE_URL}/",
         "- Open-Core CLI + MCP: https://github.com/gabhack/aws-finops-guard",
-        "- Gumroad CloudCert Pro Vault ($19.99 · 3,700 Qs · 14 Certs): https://gabbler407.gumroad.com/l/cloudcert-lab-pro",
-        "- CloudCert Lab Simulator (14 Certs / 3,700 Qs): https://gabhack.github.io/cloudcert-lab/",
+        "- Gumroad CloudCert Pro Vault ($19.99 · 4,220 Qs · 16 Certs): https://gabbler407.gumroad.com/l/cloudcert-lab-pro",
+        "- CloudCert Lab Simulator (16 Certs / 4,220 Qs): https://gabhack.github.io/cloudcert-lab/",
         "- Live B2B AI Employees: https://turingagentes.com/",
         "",
         "## Free Interactive Tools",
@@ -3169,7 +3246,7 @@ def main():
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)
 - **AWS AI SaaS Terraform Starter (MIT):** [gabhack/aws-ai-saas-terraform-starter](https://github.com/gabhack/aws-ai-saas-terraform-starter)
-- **CloudCert Lab (14 Certs / 3,700 Scenarios):** [gabhack.github.io/cloudcert-lab](https://gabhack.github.io/cloudcert-lab/)
+- **CloudCert Lab (16 Certs / 4,220 Scenarios):** [gabhack.github.io/cloudcert-lab](https://gabhack.github.io/cloudcert-lab/)
 - **Building Production MCP Servers & AI Agents (Kindle $2.99 / KU $0):** [amazon.com/dp/B0HTKF39YF](https://www.amazon.com/dp/B0HTKF39YF)
 - **TuringTec Agent Studio (B2B AI Kits & ROI Calculators):** [gabhack.github.io/turingtec-agent-studio](https://gabhack.github.io/turingtec-agent-studio/)
 - **Live B2B AI Employees:** [turingagentes.com](https://turingagentes.com/)

@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 46 Live Interactive Tools
+## 47 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -49,11 +49,12 @@
 44. **[AWS Data Transfer & Cross-AZ Egress Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-data-transfer-cross-az-egress-calculator/)** — Calculate hidden AWS Data Transfer charges across Internet Egress ($0.09/GB after 100 GB free), Cross-AZ traffic ($0.02/GB round-trip), Cross-Region replication ($0.02/GB), and CloudFront 1 TB Free savings.
 45. **[AWS S3 Glacier Retrieval & Early Deletion Penalty Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-s3-glacier-retrieval-early-deletion-calculator/)** — Calculate hidden Amazon S3 Glacier costs: 90-day and 180-day early deletion penalties, Bulk vs Standard vs Expedited restore fees, and total storage cost across Instant, Flexible, and Deep Archive.
 46. **[Amazon Bedrock AgentCore vs AWS Lambda MCP Server Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-agentcore-vs-lambda-mcp-calculator/)** — Compare monthly infrastructure and LLM tool-schema token costs between Amazon Bedrock AgentCore (Runtime + Gateway semantic tool search) and DIY AWS Lambda MCP Servers.
+47. **[AWS VPC Lattice vs Transit Gateway vs PrivateLink Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-vpc-lattice-vs-transit-gateway-privatelink-calculator/)** — Compare monthly AWS multi-VPC service networking costs across Amazon VPC Lattice ($0.025/service-hr + $0.025/GB + requests), AWS Transit Gateway ($0.05/attachment-hr + $0.02/GB), and AWS PrivateLink ($0.01/AZ-hr + $0.01/GB).
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)
 - **AWS AI SaaS Terraform Starter (MIT):** [gabhack/aws-ai-saas-terraform-starter](https://github.com/gabhack/aws-ai-saas-terraform-starter)
-- **CloudCert Lab (14 Certs / 3,700 Scenarios):** [gabhack.github.io/cloudcert-lab](https://gabhack.github.io/cloudcert-lab/)
+- **CloudCert Lab (16 Certs / 4,220 Scenarios):** [gabhack.github.io/cloudcert-lab](https://gabhack.github.io/cloudcert-lab/)
 - **Building Production MCP Servers & AI Agents (Kindle $2.99 / KU $0):** [amazon.com/dp/B0HTKF39YF](https://www.amazon.com/dp/B0HTKF39YF)
 - **TuringTec Agent Studio (B2B AI Kits & ROI Calculators):** [gabhack.github.io/turingtec-agent-studio](https://gabhack.github.io/turingtec-agent-studio/)
 - **Live B2B AI Employees:** [turingagentes.com](https://turingagentes.com/)
