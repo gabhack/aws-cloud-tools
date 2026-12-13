@@ -192,4 +192,8 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-vpc-lattice-vs-transit-gateway-privatelink-calculator/</loc>
     <lastmod>2026-12-11</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-dynamodb-global-tables-vs-aurora-global-calculator/</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
 </urlset>

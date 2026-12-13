@@ -2895,6 +2895,78 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcLattice);
         </script>
         """
+    },
+    {
+        "slug": "aws-dynamodb-global-tables-vs-aurora-global-calculator",
+        "short": "DynamoDB Global vs Aurora Global",
+        "title": "AWS DynamoDB Global Tables vs Aurora Global Database Cost Calculator (Multi-Region FinOps 2026)",
+        "desc": "Compare monthly multi-region database costs between Amazon DynamoDB Global Tables (active-active replicated writes + storage × regions) and Amazon Aurora Global Database (Serverless v2 ACUs + cross-region replication transfer).",
+        "badge": "MULTI-REGION DATABASE FINOPS",
+        "h1": "AWS DynamoDB Global Tables vs Aurora Global Database Cost Calculator",
+        "lead": "Multi-region replication multiplies cloud bills fast: DynamoDB Global Tables charge replicated writes in every target region, while Aurora Global Database bills continuous compute per region plus cross-region redo-log transfer.",
+        "cta_text": "Want automated AWS FinOps & multi-region waste detection locally?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How does DynamoDB Global Tables replication pricing work?", "In On-Demand mode, you pay for the local write in the originating region plus replicated write request units (rWRUs) in every other participating region, plus full storage ($0.25/GB-month) in each region."),
+            ("When is Aurora Global Database cheaper than DynamoDB Global Tables?", "For write-heavy relational workloads with complex joins or secondary indexes, Aurora Global Database avoids DynamoDB's active-active multi-master write amplification by routing writes to a single primary region and replicating storage blocks at ~$0.02/GB."),
+            ("When does DynamoDB Global Tables beat Aurora Global Database?", "For spiky or low-to-medium global traffic requiring active-active writes in every region with zero idle compute charges, DynamoDB On-Demand beats Aurora's continuous multi-region ACU/instance baseline.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="mrRegions">Number of AWS Regions (e.g. 2 = US + EU, 3 = Global)</label>
+            <input id="mrRegions" type="number" class="input" value="3" min="2" max="6" oninput="calcMR()">
+            <label class="lbl" for="mrWritesM">Monthly Writes (Millions of 1KB Write Units)</label>
+            <input id="mrWritesM" type="number" class="input" value="40" min="1" oninput="calcMR()">
+            <label class="lbl" for="mrReadsM">Monthly Reads (Millions of 4KB Read Units)</label>
+            <input id="mrReadsM" type="number" class="input" value="150" min="1" oninput="calcMR()">
+            <label class="lbl" for="mrGb">Dataset Size per Region (GB)</label>
+            <input id="mrGb" type="number" class="input" value="500" min="1" oninput="calcMR()">
+            <label class="lbl" for="mrAcu">Aurora Serverless v2 Avg ACUs per Region ($0.12/ACU-hr)</label>
+            <input id="mrAcu" type="number" class="input" value="4" min="0.5" step="0.5" oninput="calcMR()">
+            <label class="lbl" for="mrCrdt">Aurora Cross-Region Replication Volume (GB/mo @ $0.02/GB)</label>
+            <input id="mrCrdt" type="number" class="input" value="400" min="0" oninput="calcMR()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Multi-Region Database Cost Comparison</div>
+            <div id="mrOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcMR(){
+          const regs = Math.max(2, Number(document.getElementById('mrRegions').value)||2);
+          const wM = Math.max(0.1, Number(document.getElementById('mrWritesM').value)||1);
+          const rM = Math.max(0.1, Number(document.getElementById('mrReadsM').value)||1);
+          const gb = Math.max(1, Number(document.getElementById('mrGb').value)||1);
+          const acu = Math.max(0.5, Number(document.getElementById('mrAcu').value)||0.5);
+          const crdtGb = Math.max(0, Number(document.getElementById('mrCrdt').value)||0);
+
+          // DynamoDB Global Tables On-Demand: local writes ($0.625/M) + (regs-1)*rWRU ($0.9375/M) + reads ($0.125/M) + storage ($0.25/GB*regs)
+          const ddbLocalW = wM * 0.625;
+          const ddbRepW = wM * (regs - 1) * 0.9375;
+          const ddbR = rM * 0.125;
+          const ddbStore = gb * 0.25 * regs;
+          const ddbTotal = ddbLocalW + ddbRepW + ddbR + ddbStore;
+
+          // Aurora Global Database: ACU*0.12*730*regs + storage ($0.10/GB*regs) + cross-region transfer ($0.02/GB*(regs-1))
+          const aurCompute = acu * 0.12 * 730 * regs;
+          const aurStore = gb * 0.10 * regs;
+          const aurRep = crdtGb * 0.02 * (regs - 1);
+          const aurTotal = aurCompute + aurStore + aurRep;
+
+          const winner = ddbTotal <= aurTotal ? 'DynamoDB Global Tables (On-Demand)' : 'Aurora Global Database (Serverless v2)';
+          const save = Math.abs(ddbTotal - aurTotal);
+
+          document.getElementById('mrOut').innerHTML = `
+            <div class="m-row ${ddbTotal <= aurTotal ? 'good' : ''}"><span>DynamoDB Global Tables (${regs} regions · writes + rWRUs + storage)</span><strong>$${ddbTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${aurTotal < ddbTotal ? 'good' : ''}"><span>Aurora Global Database (${regs}× ${acu} ACUs + storage + CRDT)</span><strong>$${aurTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Lowest Multi-Region Cost</span><strong>${winner} (saves $${save.toFixed(2)}/mo)</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcMR);
+        </script>
+        """
     }
 ]
 
