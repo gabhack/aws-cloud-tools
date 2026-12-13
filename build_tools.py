@@ -2967,6 +2967,72 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcMR);
         </script>
         """
+    },
+    {
+        "slug": "aws-eks-auto-mode-vs-karpenter-fargate-calculator",
+        "short": "EKS Auto Mode vs Karpenter vs Fargate",
+        "title": "AWS EKS Auto Mode (12% Fee) vs Self-Managed Karpenter EC2 vs EKS Fargate Cost Calculator (2026–2027)",
+        "desc": "Compare monthly Amazon EKS compute costs across EKS Auto Mode (~12% On-Demand surcharge even on Spot/SP), Self-Managed Karpenter EC2, and AWS Fargate serverless pods.",
+        "badge": "AWS KUBERNETES FINOPS",
+        "h1": "AWS EKS Auto Mode vs Karpenter vs Fargate Cost Calculator",
+        "lead": "EKS Auto Mode eliminates node patching and AMI management, but charges ~12% on top of the baseline On-Demand EC2 rate (even when running Spot or Savings Plans). Compare exact monthly TCO.",
+        "cta_text": "Want automated EKS, EC2, EBS & NAT Gateway waste detection in your repos?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How is the ~12% AWS EKS Auto Mode management fee billed?", "AWS charges a per-second Auto Mode fee (~12% of the underlying EC2 instance's On-Demand hourly rate) in addition to the $0.10/hr EKS control plane and EC2 compute—and that 12% fee stays tied to On-Demand pricing even on Spot or Savings Plans."),
+            ("Why is EKS Fargate usually 30%–50% more expensive than Karpenter EC2?", "EKS Fargate bills per pod vCPU ($0.04048/hr) and RAM ($0.004445/GB-hr) without bin-packing across shared nodes, and unlike ECS Fargate, EKS Fargate does not support Spot pricing."),
+            ("When does EKS Auto Mode beat Self-Managed Karpenter on TCO?", "For small platform teams spending 10+ engineering hours/month on EKS AMI patching, Karpenter upgrades, and add-on maintenance, paying the 12% Auto Mode fee is often cheaper than the engineering labor.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="eksVcpu">Sustained Cluster Compute Demand (Total vCPUs)</label>
+            <input id="eksVcpu" type="number" class="input" value="32" min="2" oninput="calcEKSAuto()">
+            <label class="lbl" for="eksRam">Sustained Cluster Memory Demand (Total GB RAM)</label>
+            <input id="eksRam" type="number" class="input" value="128" min="4" oninput="calcEKSAuto()">
+            <label class="lbl" for="eksDisc">EC2 Discount Strategy (On-Demand / 1-Yr SP / Spot Mix)</label>
+            <select id="eksDisc" class="input" onchange="calcEKSAuto()">
+              <option value="1.0">On-Demand (0% discount)</option>
+              <option value="0.68" selected>1-Year Compute Savings Plan (~32% off)</option>
+              <option value="0.45">Spot + On-Demand Mix (~55% off)</option>
+            </select>
+            <label class="lbl" for="eksOps">Monthly Platform Ops Hours for Self-Managed Karpenter ($75/hr)</label>
+            <input id="eksOps" type="number" class="input" value="8" min="0" oninput="calcEKSAuto()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Amazon EKS Total Cost Breakdown (us-east-1)</div>
+            <div id="eksAutoOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcEKSAuto(){
+          const vcpu = Math.max(2, Number(document.getElementById('eksVcpu').value)||2);
+          const ram = Math.max(4, Number(document.getElementById('eksRam').value)||4);
+          const mult = Number(document.getElementById('eksDisc').value);
+          const opsHrs = Math.max(0, Number(document.getElementById('eksOps').value)||0);
+          const cp = 73; // $0.10/hr control plane
+          const ec2OnDemand = (vcpu * 0.036 + ram * 0.004) * 730;
+          const ec2Actual = ec2OnDemand * mult;
+          const autoFee = ec2OnDemand * 0.12; // 12% tied to On-Demand!
+          const autoModeTotal = cp + ec2Actual + autoFee;
+          const karpInfra = cp + ec2Actual;
+          const karpTco = karpInfra + (opsHrs * 75);
+          const fargateTotal = cp + (vcpu * 0.04048 + ram * 0.004445) * 730 * (mult < 1 ? 0.80 : 1.0);
+          const best = Math.min(autoModeTotal, karpTco, fargateTotal);
+          const winner = best === autoModeTotal ? 'EKS Auto Mode (Lowest TCO)' : (best === karpTco ? 'Self-Managed Karpenter (Lowest TCO)' : 'EKS Fargate');
+
+          document.getElementById('eksAutoOut').innerHTML = `
+            <div class="m-row"><span>Self-Managed Karpenter (Infra only: CP + EC2)</span><strong>$${karpInfra.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${best === karpTco ? 'good' : ''}"><span>Self-Managed Karpenter Full TCO (+ ${opsHrs}h Ops @ $75/hr)</span><strong>$${karpTco.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${best === autoModeTotal ? 'good' : ''}"><span>EKS Auto Mode (CP + EC2 + $${autoFee.toFixed(0)} 12% Auto Fee)</span><strong>$${autoModeTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${best === fargateTotal ? 'good' : ''}"><span>AWS EKS Fargate Serverless Pods (No Spot support)</span><strong>$${fargateTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Recommended Winner</span><strong>${winner}</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcEKSAuto);
+        </script>
+        """
     }
 ]
 
