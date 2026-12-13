@@ -2670,6 +2670,154 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcDt);
         </script>
         """
+    },
+    {
+        "slug": "aws-s3-glacier-retrieval-early-deletion-calculator",
+        "short": "S3 Glacier Hidden Fees",
+        "title": "AWS S3 Glacier Retrieval & Early Deletion Penalty Calculator (Instant vs Flexible vs Deep Archive 2026)",
+        "desc": "Calculate hidden Amazon S3 Glacier costs: 90-day and 180-day early deletion penalties, Bulk vs Standard vs Expedited restore fees, and total storage cost across Instant, Flexible, and Deep Archive.",
+        "badge": "AWS STORAGE FINOPS",
+        "h1": "AWS S3 Glacier Retrieval & Early Deletion Penalty Calculator",
+        "lead": "S3 Glacier storage looks cheap on paper ($0.00099/GB), but deleting or overwriting archives before 90 or 180 days—or running Standard restores—triggers painful hidden fees. Model the real bill before migrating.",
+        "cta_text": "Want automated AWS storage & FinOps waste detection in your repos?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How does AWS S3 Glacier early deletion billing work?", "Glacier Instant Retrieval and Flexible Retrieval enforce a 90-day minimum storage duration; Glacier Deep Archive enforces 180 days. Deleting or overwriting objects early charges pro-rated storage for the remaining minimum days."),
+            ("Which S3 Glacier restore speed is cheapest for large restores?", "Bulk retrieval ($0.0025/GB in Flexible 5–12h and Deep Archive 48h) is 4x to 8x cheaper than Standard retrieval ($0.01/GB Flexible, $0.02/GB Deep Archive) and 12x cheaper than Instant/Expedited ($0.03/GB)."),
+            ("What is the 128 KB minimum billable object size rule?", "Objects smaller than 128 KB stored in S3 Glacier Instant Retrieval are billed as if they were 128 KB. Always bundle tiny logs/files into Parquet or tar archives before transitioning to Glacier.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="glTier">S3 Glacier Storage Class (us-east-1)</label>
+            <select id="glTier" class="input" onchange="calcGlacier()">
+              <option value="instant">Glacier Instant Retrieval ($0.004/GB · 90-day min · ms access)</option>
+              <option value="flexible" selected>Glacier Flexible Retrieval ($0.0036/GB · 90-day min · 1m–12h)</option>
+              <option value="deep">Glacier Deep Archive ($0.00099/GB · 180-day min · 12–48h)</option>
+            </select>
+            <label class="lbl" for="glGb">Total Archive Volume (GB)</label>
+            <input id="glGb" type="number" class="input" value="5000" min="1" oninput="calcGlacier()">
+            <label class="lbl" for="glDays">Days Stored Before Deletion / Overwrite</label>
+            <input id="glDays" type="number" class="input" value="45" min="1" oninput="calcGlacier()">
+            <label class="lbl" for="glRetGb">Data Restored / Retrieved (GB)</label>
+            <input id="glRetGb" type="number" class="input" value="500" min="0" oninput="calcGlacier()">
+            <label class="lbl" for="glSpeed">Retrieval Tier (Flexible / Deep Archive)</label>
+            <select id="glSpeed" class="input" onchange="calcGlacier()">
+              <option value="bulk" selected>Bulk ($0.0025/GB · 5–48h — Cheapest)</option>
+              <option value="standard">Standard ($0.01/GB Flexible · $0.02/GB Deep)</option>
+              <option value="expedited">Expedited / Instant ($0.03/GB)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">True S3 Glacier Cost Breakdown (Including Hidden Fees)</div>
+            <div id="glOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcGlacier(){
+          const tier = document.getElementById('glTier').value;
+          const gb = Math.max(1, Number(document.getElementById('glGb').value)||1);
+          const days = Math.max(1, Number(document.getElementById('glDays').value)||1);
+          const retGb = Math.max(0, Number(document.getElementById('glRetGb').value)||0);
+          const speed = document.getElementById('glSpeed').value;
+
+          const cfg = {
+            instant: { rate: 0.004, minDays: 90, ret: { bulk: 0.03, standard: 0.03, expedited: 0.03 } },
+            flexible: { rate: 0.0036, minDays: 90, ret: { bulk: 0.0025, standard: 0.01, expedited: 0.03 } },
+            deep: { rate: 0.00099, minDays: 180, ret: { bulk: 0.0025, standard: 0.02, expedited: 0.02 } }
+          }[tier];
+
+          const storage = gb * cfg.rate * (days / 30);
+          const remDays = Math.max(0, cfg.minDays - days);
+          const penalty = gb * cfg.rate * (remDays / 30);
+          const retrieval = retGb * cfg.ret[speed];
+          const total = storage + penalty + retrieval;
+          const s3Std = gb * 0.023 * (days / 30);
+
+          document.getElementById('glOut').innerHTML = `
+            <div class="m-row"><span>Actual Storage (${days} days @ $${cfg.rate}/GB-mo)</span><strong>$${storage.toFixed(2)}</strong></div>
+            <div class="m-row ${penalty > 0 ? '' : 'good'}"><span>Early Deletion Penalty (${remDays} remaining days of ${cfg.minDays}d min)</span><strong>$${penalty.toFixed(2)}</strong></div>
+            <div class="m-row"><span>Data Retrieval Fee (${retGb} GB @ $${cfg.ret[speed]}/GB)</span><strong>$${retrieval.toFixed(2)}</strong></div>
+            <div class="m-row good"><span>Total Real Glacier Cost</span><strong>$${total.toFixed(2)}</strong></div>
+            <div class="m-row"><span>Comparison: S3 Standard for ${days} days (no lock-in)</span><strong>$${s3Std.toFixed(2)}</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcGlacier);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-bedrock-agentcore-vs-lambda-mcp-calculator",
+        "short": "Bedrock AgentCore vs Lambda MCP",
+        "title": "Amazon Bedrock AgentCore vs AWS Lambda MCP Server Cost Calculator (2026–2027 Serverless Agents)",
+        "desc": "Compare monthly infrastructure and LLM tool-schema token costs between Amazon Bedrock AgentCore (Runtime + Gateway semantic tool search) and DIY AWS Lambda MCP Servers.",
+        "badge": "AI AGENT & MCP FINOPS",
+        "h1": "Amazon Bedrock AgentCore vs AWS Lambda MCP Server Cost Calculator",
+        "lead": "When you connect 5 tools, a DIY AWS Lambda MCP server costs pennies. When you connect 50+ tools, dumping every JSON schema into every prompt explodes LLM token spend—where AgentCore Gateway semantic tool search pays for itself.",
+        "cta_text": "Learn how to build production MCP Servers & AI Agents on AWS:",
+        "cta_link": "https://www.amazon.com/dp/B0HTKF39YF",
+        "cta_btn": "Get Production MCP & AI Agents Book ($4.99 / KU $0) →",
+        "faqs": [
+            ("When is a DIY AWS Lambda MCP Server cheaper than Bedrock AgentCore?", "For startups or focused agents with fewer than 10–15 tools and sporadic traffic, AWS Lambda ARM64 + Function URL has $0 idle cost and minimal infrastructure overhead."),
+            ("How does Bedrock AgentCore Gateway reduce LLM token bills?", "When an enterprise agent has 30 to 200+ MCP tools, injecting all tool schemas into every turn bloats input tokens. AgentCore Gateway uses semantic tool search to inject only the top 3–5 relevant tools per turn."),
+            ("Can I combine Bedrock AgentCore Gateway with AWS Lambda?", "Yes—one of the most cost-effective AWS patterns is using AgentCore Gateway for IAM identity propagation and semantic MCP discovery while routing actual tool execution to lightweight AWS Lambda functions.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="acCalls">Monthly Agent Tool-Call Turns</label>
+            <input id="acCalls" type="number" class="input" value="100000" min="1000" oninput="calcAgentCore()">
+            <label class="lbl" for="acTools">Total Connected MCP Tools in Catalog</label>
+            <input id="acTools" type="number" class="input" value="40" min="1" max="500" oninput="calcAgentCore()">
+            <label class="lbl" for="acTokPerTool">Avg JSON Schema Tokens per MCP Tool</label>
+            <input id="acTokPerTool" type="number" class="input" value="220" min="50" oninput="calcAgentCore()">
+            <label class="lbl" for="acInPrice">LLM Input Token Rate ($ per 1M tokens)</label>
+            <select id="acInPrice" class="input" onchange="calcAgentCore()">
+              <option value="3.0" selected>Claude Sonnet 4 / Bedrock ($3.00 / 1M input)</option>
+              <option value="0.8">Claude Haiku 4 / Nova Pro ($0.80 / 1M input)</option>
+              <option value="0.3">Gemini 2.5 Flash ($0.30 / 1M input)</option>
+            </select>
+            <label class="lbl" for="acTopK">Tools Injected per Turn via AgentCore Semantic Search</label>
+            <input id="acTopK" type="number" class="input" value="5" min="1" max="30" oninput="calcAgentCore()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Serverless MCP Total Cost (Infra + Schema Tokens)</div>
+            <div id="acOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcAgentCore(){
+          const calls = Math.max(1000, Number(document.getElementById('acCalls').value)||1000);
+          const tools = Math.max(1, Number(document.getElementById('acTools').value)||1);
+          const tokTool = Math.max(50, Number(document.getElementById('acTokPerTool').value)||50);
+          const inPrice = Number(document.getElementById('acInPrice').value);
+          const topK = Math.min(tools, Math.max(1, Number(document.getElementById('acTopK').value)||5));
+
+          // DIY Lambda MCP: tiny compute + full schema bloat (assuming 50% cache hit)
+          const lambdaInfra = (calls / 1e6) * 0.20 + (calls * 0.25 * 0.5 * 0.0000133334);
+          const diySchemaTokM = (calls * tools * tokTool) / 1e6;
+          const diyTokenCost = diySchemaTokM * inPrice * 0.55;
+          const diyTotal = lambdaInfra + diyTokenCost;
+
+          // AgentCore Gateway + Lambda target: gateway/search fee + compact top-K schemas
+          const acInfra = lambdaInfra + (calls / 1000) * 0.05 + 15;
+          const acSchemaTokM = (calls * topK * tokTool) / 1e6;
+          const acTokenCost = acSchemaTokM * inPrice * 0.55;
+          const acTotal = acInfra + acTokenCost;
+
+          const winner = acTotal < diyTotal ? 'Bedrock AgentCore Gateway + Lambda' : 'DIY AWS Lambda MCP Server';
+          const save = Math.abs(diyTotal - acTotal);
+
+          document.getElementById('acOut').innerHTML = `
+            <div class="m-row"><span>DIY Lambda MCP (Infra $${lambdaInfra.toFixed(2)} + ${tools} Tool Schemas $${diyTokenCost.toFixed(2)})</span><strong>$${diyTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>AgentCore Gateway + Lambda (Gateway ~$${acInfra.toFixed(2)} + Top-${topK} Schemas $${acTokenCost.toFixed(2)})</span><strong>$${acTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Lowest Total Cost Winner</span><strong>${winner} (saves $${save.toFixed(2)}/mo)</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcAgentCore);
+        </script>
+        """
     }
 ]
 

@@ -180,4 +180,12 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-data-transfer-cross-az-egress-calculator/</loc>
     <lastmod>2026-12-11</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-s3-glacier-retrieval-early-deletion-calculator/</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-agentcore-vs-lambda-mcp-calculator/</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
 </urlset>
