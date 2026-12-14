@@ -3226,6 +3226,69 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcIceberg);
         </script>
         """
+    },
+    {
+        "slug": "aws-eventbridge-pipes-vs-lambda-sqs-cost-calculator",
+        "short": "EventBridge Pipes vs Lambda SQS",
+        "title": "AWS EventBridge Pipes vs Lambda SQS Event Source Mapping Cost Calculator (2026)",
+        "desc": "Compare monthly event-driven costs between Amazon EventBridge Pipes ($0.40/M post-filter, zero Lambda glue code) and AWS Lambda SQS Event Source Mapping (invocations, compute & 64KB chunks).",
+        "badge": "AWS SERVERLESS FINOPS",
+        "h1": "AWS EventBridge Pipes vs Lambda SQS Poller Cost Calculator",
+        "lead": "Using AWS Lambda purely as glue code to filter and forward SQS messages burns compute duration. EventBridge Pipes filters events BEFORE billing ($0.40/M matched) with zero Lambda code.",
+        "cta_text": "Want automated AWS serverless & FinOps detection in your repos?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How does EventBridge Pipes filtering save money?", "EventBridge Pipes charges $0.40 per million requests ONLY for events that match your filter criteria. Filtered-out noise events incur $0 Pipes processing charges."),
+            ("Why can Lambda + SQS Event Source Mapping cost more for glue-code routing?", "Lambda bills per invocation ($0.20–$0.60/M) plus per-millisecond GB-second compute duration, and its continuous SQS poller generates background SQS receive requests even when queues are idle."),
+            ("How does the 64 KB payload chunk rule affect SQS and EventBridge Pipes?", "Both SQS and EventBridge Pipes meter payloads in 64 KB increments—a 256 KB JSON event counts as 4 billable requests.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="epEventsM">Monthly Incoming SQS Events (Millions)</label>
+            <input id="epEventsM" type="number" class="input" value="25" min="1" oninput="calcEP()">
+            <label class="lbl" for="epMatchPct">Events Matching Filter / Forwarded (%)</label>
+            <input id="epMatchPct" type="number" class="input" value="30" min="1" max="100" oninput="calcEP()">
+            <label class="lbl" for="epKb">Average Payload Size (KB — 64 KB billing chunks)</label>
+            <input id="epKb" type="number" class="input" value="16" min="1" max="256" oninput="calcEP()">
+            <label class="lbl" for="epMs">Lambda Glue-Code Duration per Batch of 10 (ms @ 512 MB)</label>
+            <input id="epMs" type="number" class="input" value="150" min="10" oninput="calcEP()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Serverless Routing Cost Breakdown (us-east-1)</div>
+            <div id="epOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcEP(){
+          const evM = Math.max(1, Number(document.getElementById('epEventsM').value)||1);
+          const match = Math.min(100, Math.max(1, Number(document.getElementById('epMatchPct').value)||30)) / 100;
+          const kb = Math.max(1, Number(document.getElementById('epKb').value)||16);
+          const ms = Math.max(10, Number(document.getElementById('epMs').value)||150);
+          const chunks = Math.ceil(kb / 64);
+
+          const sqsBase = evM * chunks * 2 * 0.40; // receive + delete
+          const pipesFee = (evM * match) * chunks * 0.40;
+          const pipesTotal = sqsBase + pipesFee;
+
+          const batchesM = (evM * match) / 10;
+          const lambdaReq = batchesM * 0.20;
+          const lambdaComp = (batchesM * 1e6) * (ms / 1000) * 0.5 * 0.0000133334;
+          const lambdaTotal = sqsBase + lambdaReq + lambdaComp + 1.80; // incl. idle polling
+
+          const winner = pipesTotal <= lambdaTotal ? 'EventBridge Pipes (Zero Glue Code)' : 'Lambda SQS ESM (Batch of 10)';
+          const save = Math.abs(lambdaTotal - pipesTotal);
+
+          document.getElementById('epOut').innerHTML = `
+            <div class="m-row ${pipesTotal <= lambdaTotal ? 'good' : ''}"><span>EventBridge Pipes (SQS + $${pipesFee.toFixed(2)} Pipes post-filter)</span><strong>$${pipesTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${lambdaTotal < pipesTotal ? 'good' : ''}"><span>Lambda + SQS ESM (SQS + Invocations + Compute)</span><strong>$${lambdaTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Lowest Cost Architecture</span><strong>${winner} (saves $${save.toFixed(2)}/mo)</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcEP);
+        </script>
+        """
     }
 ]
 

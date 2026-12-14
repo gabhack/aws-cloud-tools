@@ -212,4 +212,8 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-s3-tables-iceberg-vs-standard-athena-calculator/</loc>
     <lastmod>2026-12-13</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-pipes-vs-lambda-sqs-cost-calculator/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
 </urlset>
