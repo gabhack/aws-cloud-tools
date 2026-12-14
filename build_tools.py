@@ -3167,6 +3167,65 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcSubAPI);
         </script>
         """
+    },
+    {
+        "slug": "aws-s3-tables-iceberg-vs-standard-athena-calculator",
+        "short": "S3 Tables (Iceberg) vs Athena",
+        "title": "Amazon S3 Tables (Apache Iceberg) vs S3 Standard + Athena Compaction & Query Cost Calculator (2026–2027)",
+        "desc": "Compare monthly Apache Iceberg TCO between Amazon S3 Tables managed compaction/monitoring and DIY S3 Standard + Athena OPTIMIZE/Glue, including 50%–80% downstream Athena query savings.",
+        "badge": "AWS ICEBERG LAKEHOUSE FINOPS",
+        "h1": "Amazon S3 Tables (Iceberg) vs S3 Standard + Athena Calculator",
+        "lead": "Small streaming Parquet files inflate Amazon Athena scan bills ($5/TB). Compare S3 Tables automated compaction & object monitoring against DIY S3 Standard + Athena/Glue maintenance.",
+        "cta_text": "Want automated AWS storage & analytics FinOps guardrails in your repos?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How does Amazon S3 Tables pricing differ from S3 Standard?", "S3 Tables adds an object monitoring fee (~$0.025 per 1,000 objects/mo) plus managed compaction processing fees per GB rewritten, eliminating custom Airflow/Spark/EMR maintenance jobs."),
+            ("Why does Apache Iceberg compaction cut Amazon Athena bills by 50%–90%?", "Athena charges $5.00 per TB scanned. Compacting thousands of tiny streaming files into sorted 512MB Parquet files dramatically shrinks metadata overhead and bytes scanned per query."),
+            ("When should I choose S3 Tables over DIY S3 Standard + Spark compaction?", "Choose S3 Tables for multi-tenant analytics and moderate streaming tables where zero-ops managed maintenance saves engineering hours; choose DIY Spark/EMR Spot only for petabyte-scale high-velocity fact tables.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="iceTb">Total Iceberg Lakehouse Storage (TB)</label>
+            <input id="iceTb" type="number" class="input" value="10" min="1" oninput="calcIceberg()">
+            <label class="lbl" for="iceObjK">Active Table Objects Monitored (Thousands)</label>
+            <input id="iceObjK" type="number" class="input" value="250" min="1" oninput="calcIceberg()">
+            <label class="lbl" for="iceCompactGb">Monthly Data Rewritten by Compaction (GB)</label>
+            <input id="iceCompactGb" type="number" class="input" value="2000" min="10" oninput="calcIceberg()">
+            <label class="lbl" for="iceScanTb">Monthly Athena Query Volume Before Compaction (TB)</label>
+            <input id="iceScanTb" type="number" class="input" value="40" min="1" oninput="calcIceberg()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Iceberg Lakehouse TCO (us-east-1)</div>
+            <div id="iceOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcIceberg(){
+          const tb = Math.max(1, Number(document.getElementById('iceTb').value)||1);
+          const objK = Math.max(1, Number(document.getElementById('iceObjK').value)||1);
+          const compGb = Math.max(10, Number(document.getElementById('iceCompactGb').value)||10);
+          const scanTb = Math.max(1, Number(document.getElementById('iceScanTb').value)||1);
+
+          const uncompactedAthena = (tb * 1024 * 0.023) + (scanTb * 5.0);
+          const s3TablesStorage = tb * 1024 * 0.0265;
+          const s3TablesMon = objK * 0.025;
+          const s3TablesComp = compGb * 0.005; // post-90% binpack discount
+          const compactedAthena = (scanTb * 0.40) * 5.0; // ~60% scan reduction
+          const s3TablesTotal = s3TablesStorage + s3TablesMon + s3TablesComp + compactedAthena;
+          const save = uncompactedAthena - s3TablesTotal;
+
+          document.getElementById('iceOut').innerHTML = `
+            <div class="m-row"><span>Uncompacted S3 Standard + Raw Athena ($5/TB)</span><strong>$${uncompactedAthena.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>S3 Tables Managed Compaction + Compacted Athena (-60% scan)</span><strong>$${s3TablesTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>S3 Tables Overhead (Monitoring $${s3TablesMon.toFixed(2)} + Compaction $${s3TablesComp.toFixed(2)})</span><strong>$${(s3TablesMon+s3TablesComp).toFixed(2)} /mo</strong></div>
+            <div class="m-row ${save > 0 ? 'good' : ''}"><span>Net Monthly Lakehouse Savings ($${(Math.max(0,save)*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcIceberg);
+        </script>
+        """
     }
 ]
 
