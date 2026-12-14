@@ -3033,6 +3033,64 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcEKSAuto);
         </script>
         """
+    },
+    {
+        "slug": "aws-kms-s3-bucket-keys-vs-cloudhsm-calculator",
+        "short": "KMS vs S3 Bucket Keys vs CloudHSM",
+        "title": "AWS KMS vs S3 Bucket Keys (99% Savings) vs CloudHSM Cost Calculator (2026)",
+        "desc": "Calculate how S3 Bucket Keys slash AWS KMS SSE-KMS API request charges ($0.03/10k) by up to 99% at $0 feature cost, and compare against dedicated AWS CloudHSM clusters ($2,000+/mo HA).",
+        "badge": "AWS ENCRYPTION FINOPS",
+        "h1": "AWS KMS vs S3 Bucket Keys vs CloudHSM Cost Calculator",
+        "lead": "Standard S3 SSE-KMS calls KMS for every single object PUT/GET ($0.03 per 10,000 calls). Enabling S3 Bucket Keys cuts KMS API spend by up to 99% for free—and avoids unnecessary $2,000+/mo CloudHSM clusters.",
+        "cta_text": "Want automated AWS FinOps & Security auditing in your local CLI or MCP?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How much do S3 Bucket Keys reduce AWS KMS costs?", "S3 Bucket Keys cache a short-lived bucket-level key inside Amazon S3 instead of calling KMS for every object, reducing KMS GenerateDataKey/Decrypt API request charges by up to 99% at $0 extra feature cost."),
+            ("How much does an AWS CloudHSM cluster cost per month?", "Each dedicated CloudHSM instance costs roughly $1.45–$1.60/hr (~$1,060–$1,170/mo). Because production requires at least 2 HSMs across Multi-AZ for high availability, CloudHSM starts at ~$2,100+/month regardless of traffic."),
+            ("When should I choose CloudHSM over AWS KMS?", "Use AWS KMS ($1/key/mo + $0.03/10k requests) by default. Only choose CloudHSM when strict regulatory compliance explicitly mandates single-tenant dedicated FIPS 140-2 Level 3 hardware custody.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="kmsKeys">Number of AWS KMS Customer Managed Keys (CMKs @ $1/mo)</label>
+            <input id="kmsKeys" type="number" class="input" value="10" min="1" oninput="calcKMS()">
+            <label class="lbl" for="kmsReqsM">Monthly S3 SSE-KMS Object PUT/GET Operations (Millions)</label>
+            <input id="kmsReqsM" type="number" class="input" value="250" min="1" oninput="calcKMS()">
+            <label class="lbl" for="kmsReduction">Expected S3 Bucket Keys API Reduction (%)</label>
+            <input id="kmsReduction" type="number" class="input" value="98" min="50" max="99" oninput="calcKMS()">
+            <label class="lbl" for="hsmNodes">Equivalent AWS CloudHSM Cluster Size (Min 2 for HA @ $1.50/hr)</label>
+            <input id="hsmNodes" type="number" class="input" value="2" min="1" oninput="calcKMS()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly AWS Encryption Cost Comparison (us-east-1)</div>
+            <div id="kmsOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcKMS(){
+          const keys = Math.max(1, Number(document.getElementById('kmsKeys').value)||1);
+          const reqsM = Math.max(1, Number(document.getElementById('kmsReqsM').value)||1);
+          const redPct = Math.min(99, Math.max(50, Number(document.getElementById('kmsReduction').value)||98)) / 100;
+          const hsmN = Math.max(1, Number(document.getElementById('hsmNodes').value)||2);
+
+          const keyFee = keys * 1.0;
+          const rawApi = (reqsM * 1e6 / 10000) * 0.03;
+          const kmsRawTotal = keyFee + rawApi;
+          const kmsBucketTotal = keyFee + rawApi * (1 - redPct);
+          const bucketSave = kmsRawTotal - kmsBucketTotal;
+          const cloudHsmTotal = hsmN * 1.50 * 730;
+
+          document.getElementById('kmsOut').innerHTML = `
+            <div class="m-row"><span>Standard S3 SSE-KMS (No Bucket Keys · ${reqsM}M calls)</span><strong>$${kmsRawTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>AWS KMS + S3 Bucket Keys (${Math.round(redPct*100)}% fewer KMS calls)</span><strong>$${kmsBucketTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Instant Free Savings Enabling S3 Bucket Keys ($${(bucketSave*12).toFixed(0)}/yr)</span><strong>$${bucketSave.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>AWS CloudHSM Dedicated Cluster (${hsmN}× HSM @ $1.50/hr)</span><strong>$${cloudHsmTotal.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcKMS);
+        </script>
+        """
     }
 ]
 
