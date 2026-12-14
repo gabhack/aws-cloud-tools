@@ -3091,6 +3091,82 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcKMS);
         </script>
         """
+    },
+    {
+        "slug": "ai-subscription-vs-api-prompt-caching-roi-calculator",
+        "short": "AI Subscription vs API + Cache",
+        "title": "AI Coding Subscription ($20/$200) vs LLM API & Prompt Caching (90% Off) ROI Calculator (2026–2027)",
+        "desc": "Compare flat-rate AI subscriptions ($20 Pro, $100 Max, $200 Ultra/Pro) against pay-as-you-go LLM APIs (Amazon Bedrock, Claude, OpenAI, Gemini) with 90% prompt caching read discounts and 1.25x cache write fees.",
+        "badge": "AI AGENT & LLM FINOPS",
+        "h1": "AI Subscription vs LLM API & Prompt Caching ROI Calculator",
+        "lead": "Autonomous coding agents re-send large codebase contexts every turn. Model your true monthly API cost with 90% prompt cache read discounts (1.25x writes) vs flat-rate $20, $100, and $200 AI subscriptions.",
+        "cta_text": "Want the production AWS Bedrock Prompt Caching & Guardrails Terraform starter?",
+        "cta_link": "https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&utm_medium=sub-vs-api-cache",
+        "cta_btn": "Get AWS AI SaaS & FinOps Pro Kits ($19.99+) →",
+        "faqs": [
+            ("How does Amazon Bedrock / Claude Prompt Caching pricing work?", "Cache reads receive up to a 90% discount off standard input token rates, while initial cache writes carry a ~25% surcharge (1.25x). Keeping stable system prompts and MCP tool prefixes in 5-min or 1-hr TTL windows yields massive savings."),
+            ("When is a $200/mo AI Ultra/Max/Pro subscription cheaper than API?", "For heavy agentic coding (2,000+ calls/month with 50k–100k context windows), raw API spend often reaches $300–$1,500+/month even with caching—giving $200/mo power subscriptions a 2x–10x+ arbitrage multiplier."),
+            ("When should I choose pay-as-you-go API instead of a subscription?", "Choose API when you need automated CI/CD or production customer workloads, multi-model routing (Flash/Haiku for simple tasks, frontier for complex refactors), or zero weekly rate-limit walls.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="scCalls">Monthly Agent / Coding Calls</label>
+            <input id="scCalls" type="number" class="input" value="2000" min="10" oninput="calcSubAPI()">
+            <label class="lbl" for="scIn">Avg Input Context per Call (Tokens)</label>
+            <input id="scIn" type="number" class="input" value="60000" min="500" oninput="calcSubAPI()">
+            <label class="lbl" for="scOut">Avg Output Tokens per Call</label>
+            <input id="scOut" type="number" class="input" value="1500" min="50" oninput="calcSubAPI()">
+            <label class="lbl" for="scCache">Prompt Cache Read Hit Rate (%)</label>
+            <input id="scCache" type="number" class="input" value="85" min="0" max="95" oninput="calcSubAPI()">
+            <label class="lbl" for="scModel">API Model Pricing (Input / Output per 1M tokens)</label>
+            <select id="scModel" class="input" onchange="calcSubAPI()">
+              <option value="3.0,15.0" selected>Claude Sonnet 4 / Bedrock ($3.00 in / $15.00 out)</option>
+              <option value="15.0,75.0">Claude Opus / Frontier ($15.00 in / $75.00 out)</option>
+              <option value="0.8,4.0">Claude Haiku 4 / Nova Pro ($0.80 in / $4.00 out)</option>
+              <option value="0.3,2.5">Gemini 2.5 Flash ($0.30 in / $2.50 out)</option>
+            </select>
+            <label class="lbl" for="scSub">Comparison Flat Subscription ($/mo)</label>
+            <select id="scSub" class="input" onchange="calcSubAPI()">
+              <option value="20">$20 / mo (Standard Pro / Plus)</option>
+              <option value="100">$100 / mo (Power / Max Tier)</option>
+              <option value="200" selected>$200 / mo (Ultra / Pro Max Tier)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly API + Prompt Caching vs Subscription Verdict</div>
+            <div id="scOutBox" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcSubAPI(){
+          const calls = Math.max(1, Number(document.getElementById('scCalls').value)||1);
+          const inTok = Math.max(100, Number(document.getElementById('scIn').value)||100);
+          const outTok = Math.max(10, Number(document.getElementById('scOut').value)||10);
+          const hit = Math.min(95, Math.max(0, Number(document.getElementById('scCache').value)||0)) / 100;
+          const [inP, outP] = document.getElementById('scModel').value.split(',').map(Number);
+          const sub = Number(document.getElementById('scSub').value);
+
+          const totalInM = (calls * inTok) / 1e6;
+          const totalOutM = (calls * outTok) / 1e6;
+          const rawApi = totalInM * inP + totalOutM * outP;
+          const cacheReadsM = totalInM * hit;
+          const cacheWritesM = totalInM * (1 - hit);
+          const cachedApi = (cacheWritesM * inP * 1.25) + (cacheReadsM * inP * 0.10) + (totalOutM * outP);
+          const cacheSaved = rawApi - cachedApi;
+          const mult = sub > 0 ? (cachedApi / sub) : 0;
+          const winner = cachedApi <= sub ? 'Pay-As-You-Go API + Prompt Caching' : `$${sub}/mo Subscription (${mult.toFixed(1)}x API value)`;
+
+          document.getElementById('scOutBox').innerHTML = `
+            <div class="m-row"><span>Raw API Without Prompt Caching</span><strong>$${rawApi.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${cachedApi <= sub ? 'good' : ''}"><span>API With ${Math.round(hit*100)}% Cache Reads (90% off, 1.25x writes)</span><strong>$${cachedApi.toFixed(2)} /mo (saves $${cacheSaved.toFixed(0)})</strong></div>
+            <div class="m-row ${sub < cachedApi ? 'good' : ''}"><span>Flat Subscription Cost</span><strong>$${sub.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Best Economic Choice</span><strong>${winner}</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcSubAPI);
+        </script>
+        """
     }
 ]
 
