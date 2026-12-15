@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 54 Live Interactive Tools
+## 55 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -57,6 +57,7 @@
 52. **[Amazon S3 Tables (Iceberg) vs S3 Standard + Athena Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-s3-tables-iceberg-vs-standard-athena-calculator/)** — Compare monthly Apache Iceberg TCO between Amazon S3 Tables managed compaction/monitoring and DIY S3 Standard + Athena OPTIMIZE/Glue, including 50%–80% downstream Athena query savings.
 53. **[AWS EventBridge Pipes vs Lambda SQS Poller Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-pipes-vs-lambda-sqs-cost-calculator/)** — Compare monthly event-driven costs between Amazon EventBridge Pipes ($0.40/M post-filter, zero Lambda glue code) and AWS Lambda SQS Event Source Mapping (invocations, compute & 64KB chunks).
 54. **[AWS CloudFront Functions vs Lambda@Edge Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-cloudfront-functions-vs-lambda-edge-calculator/)** — Calculate up to 90%+ edge compute savings by moving lightweight header manipulation, redirects, and URL rewrites from AWS Lambda@Edge to CloudFront Functions.
+55. **[Bedrock Batch Inference (50% Off) vs Prompt Caching (90% Off) Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-batch-vs-prompt-caching-calculator/)** — Amazon Bedrock Batch Inference (50% off) and Prompt Caching (90% off cached input) are mutually exclusive. Find which option yields the lowest monthly LLM bill for your workload.
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)

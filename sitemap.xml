@@ -220,4 +220,8 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-cloudfront-functions-vs-lambda-edge-calculator/</loc>
     <lastmod>2026-12-13</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-batch-vs-prompt-caching-calculator/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
 </urlset>

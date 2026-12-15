@@ -3347,6 +3347,75 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcEdge);
         </script>
         """
+    },
+    {
+        "slug": "aws-bedrock-batch-vs-prompt-caching-calculator",
+        "short": "Bedrock Batch vs Prompt Caching",
+        "title": "AWS Bedrock Batch Inference (50% Off) vs On-Demand Prompt Caching (90% Off) Break-Even Calculator (2026)",
+        "desc": "Amazon Bedrock Batch Inference (50% off) and Prompt Caching (90% off cached input) are mutually exclusive. Find which option yields the lowest monthly LLM bill for your workload.",
+        "badge": "AWS BEDROCK LLM FINOPS",
+        "h1": "Bedrock Batch Inference (50% Off) vs Prompt Caching (90% Off) Calculator",
+        "lead": "You cannot stack Bedrock Batch Inference (50% off) with Prompt Caching (up to 90% off cached input). Model your exact static prefix ratio, cache hit rate, and output tokens to pick the cheaper API.",
+        "cta_text": "Want the production FastAPI + Bedrock Prompt Caching + Terraform Starter Kit?",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Get AWS AI SaaS Terraform Starter (MIT) →",
+        "faqs": [
+            ("Can I use Prompt Caching with Amazon Bedrock Batch Inference?", "No. Prompt Caching checkpoints are only supported on real-time On-Demand endpoints (Converse/InvokeModel) and are incompatible with Bedrock Batch Inference JSONL jobs."),
+            ("When does On-Demand Prompt Caching beat the 50% Batch Inference discount?", "When your prompts share a large static prefix (system prompt, RAG docs, or MCP tool schemas) with >60% prefix share and >40% cache hit rate, 90% off cached input reads often beats the flat 50% batch discount—while staying real-time."),
+            ("When is Bedrock Batch Inference (50% off) the clear winner?", "For asynchronous pipelines (nightly summarization, bulk extraction, evals) where every prompt is unique or output tokens dominate the cost, Batch Inference cuts both input AND output tokens by 50%.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="bpInM">Monthly Input Tokens (Millions)</label>
+            <input id="bpInM" type="number" class="input" value="200" min="1" oninput="calcBP()">
+            <label class="lbl" for="bpOutM">Monthly Output Tokens (Millions)</label>
+            <input id="bpOutM" type="number" class="input" value="20" min="1" oninput="calcBP()">
+            <label class="lbl" for="bpPrefixPct">Repeatable Static Prefix / Schema Share of Input (%)</label>
+            <input id="bpPrefixPct" type="number" class="input" value="75" min="0" max="95" oninput="calcBP()">
+            <label class="lbl" for="bpHitPct">Prompt Cache Read Hit Rate on Static Prefix (%)</label>
+            <input id="bpHitPct" type="number" class="input" value="85" min="0" max="98" oninput="calcBP()">
+            <label class="lbl" for="bpModel">Amazon Bedrock Model Tier (In / Out per 1M)</label>
+            <select id="bpModel" class="input" onchange="calcBP()">
+              <option value="3.0,15.0" selected>Claude Sonnet 4 ($3.00 in / $15.00 out)</option>
+              <option value="0.8,4.0">Claude Haiku 4 ($0.80 in / $4.00 out)</option>
+              <option value="0.8,3.2">Amazon Nova Pro ($0.80 in / $3.20 out)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Amazon Bedrock Cost Comparison</div>
+            <div id="bpOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcBP(){
+          const inM = Math.max(1, Number(document.getElementById('bpInM').value)||1);
+          const outM = Math.max(1, Number(document.getElementById('bpOutM').value)||1);
+          const pref = Math.min(95, Math.max(0, Number(document.getElementById('bpPrefixPct').value)||0)) / 100;
+          const hit = Math.min(98, Math.max(0, Number(document.getElementById('bpHitPct').value)||0)) / 100;
+          const [inP, outP] = document.getElementById('bpModel').value.split(',').map(Number);
+
+          const stdCost = inM * inP + outM * outP;
+          const batchCost = stdCost * 0.50;
+          const prefixM = inM * pref;
+          const dynamicM = inM - prefixM;
+          const cacheReadM = prefixM * hit;
+          const cacheWriteM = prefixM * (1 - hit);
+          const cacheCost = (dynamicM * inP) + (cacheReadM * inP * 0.10) + (cacheWriteM * inP * 1.25) + (outM * outP);
+
+          const winner = cacheCost <= batchCost ? 'On-Demand Prompt Caching (Real-Time + Cheaper)' : 'Bedrock Batch Inference (50% Off Async)';
+          const save = Math.abs(batchCost - cacheCost);
+
+          document.getElementById('bpOut').innerHTML = `
+            <div class="m-row"><span>Standard On-Demand (No Cache / No Batch)</span><strong>$${stdCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${batchCost < cacheCost ? 'good' : ''}"><span>Bedrock Batch Inference (Flat 50% Off In+Out, Async 24h)</span><strong>$${batchCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${cacheCost <= batchCost ? 'good' : ''}"><span>On-Demand + Prompt Caching (0.1x Read / 1.25x Write, Real-Time)</span><strong>$${cacheCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Lowest Cost Strategy</span><strong>${winner} (saves $${save.toFixed(2)}/mo)</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcBP);
+        </script>
+        """
     }
 ]
 
