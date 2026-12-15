@@ -3289,6 +3289,64 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcEP);
         </script>
         """
+    },
+    {
+        "slug": "aws-cloudfront-functions-vs-lambda-edge-calculator",
+        "short": "CloudFront Functions vs Lambda@Edge",
+        "title": "AWS CloudFront Functions ($0.10/M) vs Lambda@Edge ($0.60/M + Compute) Cost Calculator (2026)",
+        "desc": "Calculate up to 90%+ edge compute savings by moving lightweight header manipulation, redirects, and URL rewrites from AWS Lambda@Edge to CloudFront Functions.",
+        "badge": "AWS EDGE COMPUTE FINOPS",
+        "h1": "AWS CloudFront Functions vs Lambda@Edge Cost Calculator",
+        "lead": "CloudFront Functions cost a flat $0.10 per million invocations with $0 duration fees, while Lambda@Edge charges $0.60/M PLUS per-ms GB-second compute (and has NO free tier)—often 9x to 22x more expensive.",
+        "cta_text": "Want automated AWS edge, egress & FinOps waste detection in your repos?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How much cheaper are CloudFront Functions than Lambda@Edge?", "CloudFront Functions charge a flat $0.10 per million requests with zero compute-duration billing, whereas Lambda@Edge charges $0.60/M plus GB-second duration—making CloudFront Functions 6x to 22x cheaper for sub-millisecond tasks."),
+            ("Does the AWS Lambda free tier apply to Lambda@Edge?", "No. Standard AWS Lambda free-tier invocations and GB-seconds do NOT apply to Lambda@Edge."),
+            ("When should I still use Lambda@Edge instead of CloudFront Functions?", "Use Lambda@Edge when you need network access to external APIs, execution times over 1 ms (up to 5–30s), >10 KB code bundles, or Node.js/Python libraries for SSR or image transformation.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="cfReqsM">Monthly Edge Invocations (Millions)</label>
+            <input id="cfReqsM" type="number" class="input" value="100" min="1" oninput="calcEdge()">
+            <label class="lbl" for="cfMem">Lambda@Edge Allocated Memory (MB)</label>
+            <select id="cfMem" class="input" onchange="calcEdge()">
+              <option value="128" selected>128 MB (Lightweight)</option>
+              <option value="512">512 MB (Medium)</option>
+              <option value="1024">1,024 MB (Heavy SSR / API)</option>
+            </select>
+            <label class="lbl" for="cfMs">Avg Lambda@Edge Execution Duration (ms)</label>
+            <input id="cfMs" type="number" class="input" value="15" min="1" oninput="calcEdge()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly AWS Edge Compute Cost Comparison</div>
+            <div id="cfOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcEdge(){
+          const reqM = Math.max(1, Number(document.getElementById('cfReqsM').value)||1);
+          const memGb = Number(document.getElementById('cfMem').value) / 1024;
+          const ms = Math.max(1, Number(document.getElementById('cfMs').value)||15);
+
+          const cfTotal = reqM * 0.10;
+          const leReq = reqM * 0.60;
+          const leComp = (reqM * 1e6) * (ms / 1000) * memGb * 0.0000166667;
+          const leTotal = leReq + leComp;
+          const save = leTotal - cfTotal;
+          const mult = cfTotal > 0 ? (leTotal / cfTotal).toFixed(1) : '1.0';
+
+          document.getElementById('cfOut').innerHTML = `
+            <div class="m-row good"><span>CloudFront Functions ($0.10/M flat · $0 duration)</span><strong>$${cfTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Lambda@Edge ($${leReq.toFixed(2)} reqs + $${leComp.toFixed(2)} compute)</span><strong>$${leTotal.toFixed(2)} /mo (${mult}x)</strong></div>
+            <div class="m-row good"><span>Monthly Savings Using CloudFront Functions ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcEdge);
+        </script>
+        """
     }
 ]
 
