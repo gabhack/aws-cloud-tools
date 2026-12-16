@@ -3704,6 +3704,63 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcGA);
         </script>
         """
+    },
+    {
+        "slug": "aws-step-functions-distributed-map-vs-batch-calculator",
+        "short": "Step Functions Map vs AWS Batch",
+        "title": "AWS Step Functions Distributed Map ($0.025/1k) vs AWS Batch ($0 Orchestration + Spot) Cost Calculator (2026)",
+        "desc": "Compare large-scale parallel processing costs between AWS Step Functions Distributed Map + Lambda and AWS Batch on EC2 Spot Instances (zero orchestration fee, up to 80% Spot savings).",
+        "badge": "AWS PARALLEL COMPUTE FINOPS",
+        "h1": "Step Functions Distributed Map vs AWS Batch Cost Calculator",
+        "lead": "Step Functions Distributed Map excels at millions of fast serverless items ($0.025/1k transitions + Lambda), whereas AWS Batch charges $0 for orchestration and runs heavy jobs on EC2 Spot.",
+        "cta_text": "Want automated AWS compute & FinOps waste detection in your repos?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("Does AWS Batch charge an orchestration fee?", "No. AWS Batch itself is $0.00—you pay strictly for the underlying EC2 (On-Demand or Spot) or Fargate compute instances running your containers."),
+            ("How is AWS Step Functions Distributed Map priced?", "Standard Workflows bill $0.025 per 1,000 state transitions, plus the separate compute cost of each AWS Lambda or ECS task invoked inside the Map loop."),
+            ("When should I choose AWS Batch over Step Functions Distributed Map?", "For heavy, long-running container jobs (media rendering, ML inference, ETL >2 minutes per item), AWS Batch + EC2 Spot is typically 60%–85% cheaper than Standard Step Functions + Lambda/Fargate.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="sfItems">Monthly Parallel Items / Jobs Processed (Thousands)</label>
+            <input id="sfItems" type="number" class="input" value="500" min="1" oninput="calcSFBatch()">
+            <label class="lbl" for="sfStates">State Transitions per Item in Distributed Map</label>
+            <input id="sfStates" type="number" class="input" value="4" min="1" oninput="calcSFBatch()">
+            <label class="lbl" for="sfSec">Avg Compute Time per Item (Seconds @ 1 vCPU / 2 GB)</label>
+            <input id="sfSec" type="number" class="input" value="15" min="1" oninput="calcSFBatch()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Parallel Processing Cost (us-east-1)</div>
+            <div id="sfBatchOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcSFBatch(){
+          const items = Math.max(1, Number(document.getElementById('sfItems').value)||1) * 1000;
+          const states = Math.max(1, Number(document.getElementById('sfStates').value)||4);
+          const sec = Math.max(1, Number(document.getElementById('sfSec').value)||15);
+
+          const sfOrch = (items * states / 1000) * 0.025;
+          const lambdaComp = items * sec * 2.0 * 0.0000133334 + (items / 1e6) * 0.20;
+          const sfTotal = sfOrch + lambdaComp;
+
+          const vcpuHrs = (items * sec) / 3600;
+          const batchSpot = vcpuHrs * 0.015; // ~70% off c7g Spot per vCPU-hr
+          const batchOnDemand = vcpuHrs * 0.045;
+          const save = sfTotal - batchSpot;
+
+          document.getElementById('sfBatchOut').innerHTML = `
+            <div class="m-row"><span>Step Functions Distributed Map ($${sfOrch.toFixed(2)} orch + $${lambdaComp.toFixed(2)} Lambda)</span><strong>$${sfTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>AWS Batch + EC2 On-Demand ($0 orchestration · ${vcpuHrs.toFixed(0)} vCPU-hrs)</span><strong>$${batchOnDemand.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>AWS Batch + EC2 Spot ($0 orchestration · ~70% off Spot)</span><strong>$${batchSpot.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${save > 0 ? 'good' : ''}"><span>Monthly Savings with AWS Batch Spot</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcSFBatch);
+        </script>
+        """
     }
 ]
 
