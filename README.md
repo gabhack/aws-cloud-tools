@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 61 Live Interactive Tools
+## 63 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -64,6 +64,8 @@
 59. **[DynamoDB Streams vs Kinesis Data Streams CDC Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-dynamodb-streams-vs-kinesis-cdc-calculator/)** — Compare monthly DynamoDB Change Data Capture (CDC) costs between native DynamoDB Streams ($0 with Lambda triggers, 24h retention) and Kinesis Data Streams (shards, CDC units & 365-day replay).
 60. **[AWS Global Accelerator vs Amazon CloudFront Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-global-accelerator-vs-cloudfront-calculator/)** — Compare monthly edge delivery costs between Amazon CloudFront (L7 HTTP caching, $0 base fee) and AWS Global Accelerator (L4 TCP/UDP Anycast, $18/mo base + DT-Premium).
 61. **[Step Functions Distributed Map vs AWS Batch Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-step-functions-distributed-map-vs-batch-calculator/)** — Compare large-scale parallel processing costs between AWS Step Functions Distributed Map + Lambda and AWS Batch on EC2 Spot Instances (zero orchestration fee, up to 80% Spot savings).
+62. **[AWS OpenSearch Serverless vs Managed EC2 Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-opensearch-serverless-vs-managed-ec2-calculator/)** — Compare AWS OpenSearch Serverless mandatory OCU floors (2–4 OCUs @ $0.24/hr = $350–$700/mo even idle) against Managed OpenSearch EC2 clusters starting at ~$28/mo.
+63. **[AWS Network Firewall + NAT Gateway Waiver Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-network-firewall-vs-nat-gateway-calculator/)** — Calculate monthly AWS Network Firewall spend ($0.395/hr per AZ + $0.065/GB) including the official automatic AWS NAT Gateway hourly & per-GB fee waiver when service-chained.
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)

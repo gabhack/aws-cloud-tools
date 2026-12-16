@@ -248,4 +248,12 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-step-functions-distributed-map-vs-batch-calculator/</loc>
     <lastmod>2026-12-13</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-opensearch-serverless-vs-managed-ec2-calculator/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-network-firewall-vs-nat-gateway-calculator/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
 </urlset>

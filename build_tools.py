@@ -3761,6 +3761,117 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcSFBatch);
         </script>
         """
+    },
+    {
+        "slug": "aws-opensearch-serverless-vs-managed-ec2-calculator",
+        "short": "OpenSearch Serverless vs EC2",
+        "title": "AWS OpenSearch Serverless (OCU Floor $350–$700/mo) vs Managed OpenSearch EC2 Cost Calculator (2026)",
+        "desc": "Compare AWS OpenSearch Serverless mandatory OCU floors (2–4 OCUs @ $0.24/hr = $350–$700/mo even idle) against Managed OpenSearch EC2 clusters starting at ~$28/mo.",
+        "badge": "AWS SEARCH & VECTOR FINOPS",
+        "h1": "AWS OpenSearch Serverless vs Managed EC2 Cost Calculator",
+        "lead": "Amazon Bedrock Knowledge Bases defaults to OpenSearch Serverless—which enforces a 2–4 OCU floor ($350–$700/mo even at zero queries). Compare against right-sized Managed OpenSearch EC2 clusters.",
+        "cta_text": "Want automated detection of expensive idle OpenSearch & AWS resources?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("Why is AWS OpenSearch Serverless so expensive for small RAG or dev apps?", "OpenSearch Serverless bills at ~$0.24 per OCU-hour with a mandatory minimum floor of 2 OCUs (dev/test ~$350/mo) or 4 OCUs (production HA ~$700/mo), even with zero queries."),
+            ("How much does a minimal Managed OpenSearch EC2 cluster cost?", "A single t3.small.search node with 10 GB gp3 EBS costs ~$28/month, and a 2-node Multi-AZ c6g.large.search production cluster runs ~$180–$220/month—often 3x cheaper than the 4-OCU Serverless floor."),
+            ("What is an even cheaper AWS alternative for low-volume Bedrock RAG vectors?", "Amazon S3 Vectors or Aurora PostgreSQL with pgvector (scale-to-zero) eliminate the $350–$700/mo OpenSearch Serverless OCU floor.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="osOcus">OpenSearch Serverless Total OCUs (Min 2 Dev / 4 Prod HA @ $0.24/hr)</label>
+            <input id="osOcus" type="number" class="input" value="4" min="2" oninput="calcOS()">
+            <label class="lbl" for="osGb">Indexed Data / Vector Storage (GB)</label>
+            <input id="osGb" type="number" class="input" value="50" min="1" oninput="calcOS()">
+            <label class="lbl" for="osNode">Managed OpenSearch EC2 Cluster Equivalent</label>
+            <select id="osNode" class="input" onchange="calcOS()">
+              <option value="26.28">1× t3.small.search (Dev/PoC ~$26.28/mo)</option>
+              <option value="182.50" selected>2× c6g.large.search Multi-AZ (~$182.50/mo)</option>
+              <option value="365.00">2× r6g.large.search Memory-Opt (~$365.00/mo)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly OpenSearch Cost Breakdown (us-east-1)</div>
+            <div id="osOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcOS(){
+          const ocus = Math.max(2, Number(document.getElementById('osOcus').value)||4);
+          const gb = Math.max(1, Number(document.getElementById('osGb').value)||50);
+          const ec2Compute = Number(document.getElementById('osNode').value);
+
+          const slTotal = (ocus * 0.24 * 730) + (gb * 0.024);
+          const ec2Total = ec2Compute + (gb * 0.122);
+          const save = slTotal - ec2Total;
+
+          document.getElementById('osOut').innerHTML = `
+            <div class="m-row"><span>OpenSearch Serverless (${ocus} OCUs @ $0.24/hr + ${gb}GB S3)</span><strong>$${slTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Managed OpenSearch EC2 (+ ${gb}GB EBS gp3)</span><strong>$${ec2Total.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${save > 0 ? 'good' : ''}"><span>Monthly Savings with Managed EC2 ($${(Math.max(0,save)*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcOS);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-network-firewall-vs-nat-gateway-calculator",
+        "short": "Network Firewall + NAT Waiver",
+        "title": "AWS Network Firewall ($0.395/hr) + NAT Gateway Fee Waiver Cost Calculator (2026)",
+        "desc": "Calculate monthly AWS Network Firewall spend ($0.395/hr per AZ + $0.065/GB) including the official automatic AWS NAT Gateway hourly & per-GB fee waiver when service-chained.",
+        "badge": "AWS NETWORK SECURITY FINOPS",
+        "h1": "AWS Network Firewall + NAT Gateway Waiver Cost Calculator",
+        "lead": "AWS Network Firewall costs $0.395/hr per AZ (~$288/mo) plus $0.065/GB inspected—but AWS automatically waives the hourly ($32.85/mo) and $0.045/GB fees of any NAT Gateway chained directly behind it.",
+        "cta_text": "Want automated AWS networking & NAT Gateway waste audits locally?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("Does AWS waive NAT Gateway fees behind AWS Network Firewall?", "Yes. AWS automatically waives both the $0.045/hr hourly fee and the $0.045/GB data processing fee for NAT Gateways service-chained directly behind an active AWS Network Firewall endpoint."),
+            ("How much does a Multi-AZ AWS Network Firewall deployment cost?", "Across 2 AZs, primary Network Firewall endpoints cost ~$576.70/month before data inspection ($0.065/GB); across 3 AZs, ~$865/month."),
+            ("How do I avoid paying $0.065/GB on S3 and DynamoDB traffic?", "Attach free VPC Gateway Endpoints for S3 and DynamoDB so internal AWS traffic bypasses both NAT Gateways and Network Firewall inspection completely.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="nfwAz">Availability Zones (Multi-AZ Endpoints)</label>
+            <input id="nfwAz" type="number" class="input" value="2" min="1" max="6" oninput="calcNFW()">
+            <label class="lbl" for="nfwGb">Monthly Inspected Egress Traffic (GB)</label>
+            <input id="nfwGb" type="number" class="input" value="2000" min="1" oninput="calcNFW()">
+            <label class="lbl" for="nfwAtp">Enable Advanced Threat Protection (+$0.005/GB)?</label>
+            <select id="nfwAtp" class="input" onchange="calcNFW()">
+              <option value="no" selected>Standard Inspection ($0.065/GB)</option>
+              <option value="yes">With Advanced Threat Protection ($0.070/GB)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Firewall &amp; NAT Gateway Breakdown (us-east-1)</div>
+            <div id="nfwOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcNFW(){
+          const az = Math.max(1, Number(document.getElementById('nfwAz').value)||2);
+          const gb = Math.max(1, Number(document.getElementById('nfwGb').value)||2000);
+          const atp = document.getElementById('nfwAtp').value === 'yes';
+
+          const natOnly = (az * 0.045 * 730) + (gb * 0.045);
+          const fwRate = atp ? 0.070 : 0.065;
+          const fwTotal = (az * 0.395 * 730) + (gb * fwRate);
+          const netIncrement = fwTotal - natOnly;
+
+          document.getElementById('nfwOut').innerHTML = `
+            <div class="m-row"><span>Standalone NAT Gateways (${az} AZs · ${gb} GB @ $0.045/GB)</span><strong>$${natOnly.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Network Firewall + Chained NAT (NAT Fees Waived = $0)</span><strong>$${fwTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Automatic AWS NAT Gateway Fee Waiver Saved</span><strong>-$${natOnly.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Net Incremental Security Cost Above NAT Gateway</span><strong>+$${netIncrement.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcNFW);
+        </script>
+        """
     }
 ]
 
