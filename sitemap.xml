@@ -256,4 +256,12 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-network-firewall-vs-nat-gateway-calculator/</loc>
     <lastmod>2026-12-13</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-lambda-snapstart-python-dotnet-cost-calculator/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-s3-intelligent-tiering-128kb-breakeven-calculator/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
 </urlset>

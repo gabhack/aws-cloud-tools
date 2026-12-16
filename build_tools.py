@@ -3872,6 +3872,129 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcNFW);
         </script>
         """
+    },
+    {
+        "slug": "aws-lambda-snapstart-python-dotnet-cost-calculator",
+        "short": "Lambda SnapStart Python/.NET",
+        "title": "AWS Lambda SnapStart Cost Calculator — Java ($0) vs Python/.NET Snapshot Cache & Restore Fees (2026)",
+        "desc": "Calculate hidden AWS Lambda SnapStart snapshot caching ($0.0000015046/GB-sec per active version) and restore ($0.0001398/GB) fees for Python 3.12+ and .NET 8+ vs Java ($0).",
+        "badge": "AWS SERVERLESS BILL-SHOCK",
+        "h1": "AWS Lambda SnapStart Cost Calculator (Java vs Python/.NET)",
+        "lead": "Lambda SnapStart is FREE for Java, but Python 3.12+ and .NET 8+ charge continuously for every active published version's snapshot cache. Uncleaned CI/CD versions cause silent monthly bill shock.",
+        "cta_text": "Want automated serverless & AWS waste detection in your CI/CD or IDE?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("Is AWS Lambda SnapStart free for Python and .NET?", "No. While Java SnapStart has $0 feature surcharge, Python 3.12+ and .NET 8+ bill ~$0.0000015046 per GB-second for snapshot caching (3-hour minimum per version) plus ~$0.0001398 per GB restored on cold starts."),
+            ("Why do old CI/CD deployments cause Lambda SnapStart bill shock?", "Each published Lambda version creates its own cached memory snapshot billed 24/7. Leaving 25 old versions of a 1 GB Python function costs ~$97/month even at zero traffic."),
+            ("How do I prevent SnapStart cache bloat?", "Add a post-deploy CI/CD cleanup step that deletes old published versions beyond your last 2 rollback versions.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="ssMem">Function Memory Size (MB)</label>
+            <select id="ssMem" class="input" onchange="calcSS()">
+              <option value="512">512 MB (0.5 GB)</option>
+              <option value="1024" selected>1,024 MB (1 GB)</option>
+              <option value="2048">2,048 MB (2 GB)</option>
+            </select>
+            <label class="lbl" for="ssVer">Active Published Versions Retained (e.g. CI/CD deploys)</label>
+            <input id="ssVer" type="number" class="input" value="10" min="1" oninput="calcSS()">
+            <label class="lbl" for="ssCold">Monthly Cold-Start Restores</label>
+            <input id="ssCold" type="number" class="input" value="10000" min="0" oninput="calcSS()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly AWS Lambda SnapStart Surcharge (us-east-1)</div>
+            <div id="ssOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcSS(){
+          const memGb = Number(document.getElementById('ssMem').value) / 1024;
+          const vers = Math.max(1, Number(document.getElementById('ssVer').value)||1);
+          const cold = Math.max(0, Number(document.getElementById('ssCold').value)||0);
+
+          const secMo = 30 * 24 * 3600;
+          const cacheCost = vers * memGb * secMo * 0.0000015046;
+          const restoreCost = cold * memGb * 0.0001397998;
+          const pyTotal = cacheCost + restoreCost;
+          const cleanTotal = (2 * memGb * secMo * 0.0000015046) + restoreCost;
+          const save = Math.max(0, pyTotal - cleanTotal);
+
+          document.getElementById('ssOut').innerHTML = `
+            <div class="m-row good"><span>Java Managed Runtime SnapStart Surcharge</span><strong>$0.00 /mo (Free)</strong></div>
+            <div class="m-row"><span>Python / .NET Snapshot Cache (${vers} versions × ${memGb} GB)</span><strong>$${cacheCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Python / .NET Snapshot Restores (${cold.toLocaleString()} cold starts)</span><strong>$${restoreCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Total Python / .NET SnapStart Add-On Cost</span><strong>$${pyTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Savings Pruning to 2 Active Versions ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcSS);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-s3-intelligent-tiering-128kb-breakeven-calculator",
+        "short": "S3 Intelligent-Tiering 128KB Calc",
+        "title": "Amazon S3 Intelligent-Tiering 128 KB & 238 KB Break-Even Calculator (Monitoring Fee vs Savings 2026)",
+        "desc": "Calculate whether Amazon S3 Intelligent-Tiering ($0.0025/1,000 objects monitoring fee) saves money or increases your bill based on average object size (128 KB exemption & 238 KB IA break-even).",
+        "badge": "AWS S3 STORAGE FINOPS",
+        "h1": "S3 Intelligent-Tiering 128 KB & 238 KB Break-Even Calculator",
+        "lead": "S3 Intelligent-Tiering exempts objects <128 KB from monitoring, but charges $0.0025 per 1,000 objects >=128 KB. Objects between 128 KB and 238 KB can actually cost MORE in monitoring than 30-day IA saves.",
+        "cta_text": "Want automated S3 & AWS storage FinOps auditing in your CLI or MCP?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("What is the 128 KB rule in Amazon S3 Intelligent-Tiering?", "Objects smaller than 128 KB are never eligible for auto-tiering in S3 Intelligent-Tiering; they stay in the Frequent Access tier and incur $0 monitoring fee."),
+            ("What is the break-even object size for S3 Intelligent-Tiering?", "At 30 days (Infrequent Access savings of $0.0105/GB), the $0.0025/1k monitoring fee breaks even at ~238 KB per object. At 90 days (Archive Instant Access savings of $0.019/GB), break-even drops to ~132 KB."),
+            ("When is S3 Intelligent-Tiering an automatic win?", "Whenever your average object size exceeds 512 KB and access patterns are unpredictable or cool down after 30–90 days.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="itObjM">Total Objects in Bucket (Millions)</label>
+            <input id="itObjM" type="number" class="input" value="50" min="0.1" step="0.5" oninput="calcIT()">
+            <label class="lbl" for="itKb">Average Object Size (KB)</label>
+            <input id="itKb" type="number" class="input" value="180" min="1" oninput="calcIT()">
+            <label class="lbl" for="itIaPct">Share Reaching 30-Day IA Tier (%)</label>
+            <input id="itIaPct" type="number" class="input" value="40" min="0" max="100" oninput="calcIT()">
+            <label class="lbl" for="itArcPct">Share Reaching 90-Day Archive Instant Tier (%)</label>
+            <input id="itArcPct" type="number" class="input" value="40" min="0" max="100" oninput="calcIT()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly S3 Standard vs Intelligent-Tiering Verdict</div>
+            <div id="itOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcIT(){
+          const objM = Math.max(0.1, Number(document.getElementById('itObjM').value)||1);
+          const kb = Math.max(1, Number(document.getElementById('itKb').value)||180);
+          let ia = Math.min(100, Math.max(0, Number(document.getElementById('itIaPct').value)||0));
+          let arc = Math.min(100 - ia, Math.max(0, Number(document.getElementById('itArcPct').value)||0));
+          const freq = 100 - ia - arc;
+
+          const totalGb = (objM * 1e6 * kb) / (1024 * 1024);
+          const stdCost = totalGb * 0.023;
+          const monitored = kb >= 128;
+          const monFee = monitored ? (objM * 1000) * 0.0025 : 0;
+          const itStorage = monitored
+            ? totalGb * ((freq/100)*0.023 + (ia/100)*0.0125 + (arc/100)*0.004)
+            : stdCost;
+          const itTotal = monFee + itStorage;
+          const save = stdCost - itTotal;
+
+          document.getElementById('itOut').innerHTML = `
+            <div class="m-row"><span>Total Storage Volume (${objM}M objects × ${kb} KB)</span><strong>${totalGb.toFixed(1)} GB</strong></div>
+            <div class="m-row"><span>100% S3 Standard ($0.023/GB)</span><strong>$${stdCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Monitoring Fee (${monitored ? '$0.0025/1k objects' : 'EXEMPT <128 KB'})</span><strong>$${monFee.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${save >= 0 ? 'good' : ''}"><span>S3 Intelligent-Tiering Total</span><strong>$${itTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${save > 0 ? 'good' : ''}"><span>Net Monthly Result (${save >= 0 ? 'Saves' : 'Costs Extra'})</span><strong>${save >= 0 ? '+$' + save.toFixed(2) + ' saved' : '-$' + Math.abs(save).toFixed(2) + ' loss'} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcIT);
+        </script>
+        """
     }
 ]
 
