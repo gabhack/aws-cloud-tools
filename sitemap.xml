@@ -232,4 +232,16 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-guardrails-cost-calculator/</loc>
     <lastmod>2026-12-13</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-amp-prometheus-vs-cloudwatch-metrics-calculator/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-dynamodb-streams-vs-kinesis-cdc-calculator/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-global-accelerator-vs-cloudfront-calculator/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
 </urlset>

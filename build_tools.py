@@ -3539,6 +3539,171 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcGR);
         </script>
         """
+    },
+    {
+        "slug": "aws-amp-prometheus-vs-cloudwatch-metrics-calculator",
+        "short": "AMP Prometheus vs CloudWatch",
+        "title": "Amazon Managed Prometheus (AMP) vs CloudWatch Custom Metrics Cost Calculator (2026)",
+        "desc": "Calculate up to 95%+ observability savings moving high-cardinality Kubernetes/OpenTelemetry metrics from CloudWatch ($0.30/metric) to Amazon Managed Service for Prometheus (AMP per-sample billing).",
+        "badge": "AWS OBSERVABILITY FINOPS",
+        "h1": "Amazon Managed Prometheus (AMP) vs CloudWatch Custom Metrics Calculator",
+        "lead": "CloudWatch charges $0.30/month for every unique metric+dimension combo (10,000 K8s series = $3,000/mo), while AMP bills per ingested sample ($0.90 per 10M samples — often 50x–70x cheaper).",
+        "cta_text": "Want automated AWS observability & FinOps waste detection in your repos?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("Why is Amazon Managed Prometheus (AMP) so much cheaper than CloudWatch for Kubernetes?", "CloudWatch bills per unique time-series cardinality ($0.30/metric/mo for the first 10k), punishing dynamic pod/container labels. AMP bills per ingested sample ($0.90 per 10M samples up to 2B), making 10,000 series scraped every 60s cost ~$41/mo instead of $3,000/mo."),
+            ("When is CloudWatch Custom Metrics cheaper than AMP?", "For low-cardinality workloads (<100–200 fixed custom metrics on monoliths or Lambda), CloudWatch costs $30–$60/mo with zero Prometheus scraper or Grafana setup."),
+            ("How are AMP queries and storage billed?", "AMP charges ~$0.03/GB-month for metric storage and $0.10 per 1 billion Query Samples Processed (QSP) via PromQL.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="ampSeries">Unique Active Time-Series (Metric × Label Combos)</label>
+            <input id="ampSeries" type="number" class="input" value="10000" min="10" oninput="calcAMP()">
+            <label class="lbl" for="ampInterval">Scrape / Push Interval (Seconds)</label>
+            <select id="ampInterval" class="input" onchange="calcAMP()">
+              <option value="15">15 seconds (High-Frequency K8s)</option>
+              <option value="30">30 seconds</option>
+              <option value="60" selected>60 seconds (Standard 1-min)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Metrics Observability Cost (us-east-1)</div>
+            <div id="ampOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcAMP(){
+          const series = Math.max(10, Number(document.getElementById('ampSeries').value)||1000);
+          const interval = Number(document.getElementById('ampInterval').value) || 60;
+          const samplesPerMonth = series * (2592000 / interval);
+          const samples10M = samplesPerMonth / 1e7;
+          const ampIngest = samples10M <= 200 ? samples10M * 0.90 : (200 * 0.90 + (samples10M - 200) * 0.35);
+          const ampStorage = (samplesPerMonth * 2 / 1e9) * 0.03;
+          const ampTotal = ampIngest + ampStorage + 1.5;
+
+          const cwTier1 = Math.min(series, 10000) * 0.30;
+          const cwTier2 = Math.max(0, series - 10000) * 0.10;
+          const cwTotal = cwTier1 + cwTier2;
+          const save = cwTotal - ampTotal;
+
+          document.getElementById('ampOut').innerHTML = `
+            <div class="m-row good"><span>Amazon Managed Prometheus (AMP · ${(samplesPerMonth/1e6).toFixed(0)}M samples)</span><strong>$${ampTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>CloudWatch Custom Metrics (${series.toLocaleString()} unique series)</span><strong>$${cwTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${save > 0 ? 'good' : ''}"><span>Monthly Savings Using AMP ($${(Math.max(0,save)*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcAMP);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-dynamodb-streams-vs-kinesis-cdc-calculator",
+        "short": "DynamoDB Streams vs Kinesis CDC",
+        "title": "AWS DynamoDB Streams vs Kinesis Data Streams CDC Cost Calculator (2026)",
+        "desc": "Compare monthly DynamoDB Change Data Capture (CDC) costs between native DynamoDB Streams ($0 with Lambda triggers, 24h retention) and Kinesis Data Streams (shards, CDC units & 365-day replay).",
+        "badge": "AWS STREAMING FINOPS",
+        "h1": "DynamoDB Streams vs Kinesis Data Streams CDC Calculator",
+        "lead": "Native DynamoDB Streams is $0/mo when consumed by AWS Lambda (24h retention), whereas Kinesis Data Streams adds shard-hours ($10.80/shard/mo) and CDC units in exchange for 365-day replay and multi-consumer fan-out.",
+        "cta_text": "Want automated AWS streaming & database FinOps checks in your CLI?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("Is DynamoDB Streams free when triggered by AWS Lambda?", "Yes. Turning on DynamoDB Streams costs $0, and GetRecords calls made by standard AWS Lambda event source mappings are completely free (non-Lambda consumers get 2.5M free reads/mo, then $0.02/100k)."),
+            ("When should I pay for Kinesis Data Streams for DynamoDB instead?", "Choose Kinesis Data Streams when you need retention longer than 24 hours (up to 365 days for replay/audit), more than 2 concurrent consumers (Enhanced Fan-Out), or direct ingestion into Firehose/Glue/OpenSearch.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="cdcWritesM">Monthly DynamoDB Item Writes / Changes (Millions, ~1 KB avg)</label>
+            <input id="cdcWritesM" type="number" class="input" value="25" min="1" oninput="calcCDC()">
+            <label class="lbl" for="cdcShards">Kinesis Provisioned Shards ($0.015/shard-hr)</label>
+            <input id="cdcShards" type="number" class="input" value="2" min="1" oninput="calcCDC()">
+            <label class="lbl" for="cdcConsumer">DynamoDB Streams Consumer Type</label>
+            <select id="cdcConsumer" class="input" onchange="calcCDC()">
+              <option value="lambda" selected>AWS Lambda Trigger ($0 GetRecords)</option>
+              <option value="custom">Custom App Poller ($0.02 / 100k after 2.5M free)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly DynamoDB CDC Cost Breakdown (us-east-1)</div>
+            <div id="cdcOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcCDC(){
+          const wM = Math.max(1, Number(document.getElementById('cdcWritesM').value)||1);
+          const shards = Math.max(1, Number(document.getElementById('cdcShards').value)||1);
+          const isLambda = document.getElementById('cdcConsumer').value === 'lambda';
+
+          const ddbStream = isLambda ? 0 : Math.max(0, (wM - 2.5)) * 0.20;
+          const kinesisShards = shards * 0.015 * 730;
+          const kinesisCdc = wM * 0.65; // CDC units + PUT payload overhead
+          const kinesisTotal = kinesisShards + kinesisCdc;
+
+          document.getElementById('cdcOut').innerHTML = `
+            <div class="m-row good"><span>DynamoDB Streams (${isLambda ? 'Lambda Trigger = Free' : 'Custom Poller'})</span><strong>$${ddbStream.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Kinesis Data Streams (${shards} shards $${kinesisShards.toFixed(2)} + CDC $${kinesisCdc.toFixed(2)})</span><strong>$${kinesisTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings with DynamoDB Streams (if 24h retention fits)</span><strong>$${Math.max(0, kinesisTotal - ddbStream).toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcCDC);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-global-accelerator-vs-cloudfront-calculator",
+        "short": "Global Accelerator vs CloudFront",
+        "title": "AWS Global Accelerator vs Amazon CloudFront Cost & Latency Calculator (2026)",
+        "desc": "Compare monthly edge delivery costs between Amazon CloudFront (L7 HTTP caching, $0 base fee) and AWS Global Accelerator (L4 TCP/UDP Anycast, $18/mo base + DT-Premium).",
+        "badge": "AWS GLOBAL NETWORKING",
+        "h1": "AWS Global Accelerator vs Amazon CloudFront Cost Calculator",
+        "lead": "CloudFront ($0 fixed fee) caches HTTP/HTTPS at the edge for maximum web speed & savings. Global Accelerator ($0.025/hr + DT-Premium) accelerates non-cacheable TCP/UDP traffic with 2 static Anycast IPs.",
+        "cta_text": "Want automated AWS networking & egress cost checks in your repos?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How much does AWS Global Accelerator cost per month?", "Global Accelerator charges a fixed $0.025/hr (~$18.25/mo per accelerator) PLUS a Data Transfer Premium (~$0.015+/GB) on top of standard AWS regional Data Transfer Out ($0.09/GB), with no free tier."),
+            ("When should I choose CloudFront instead of Global Accelerator?", "Always choose CloudFront for HTTP/HTTPS websites, APIs, WebSockets, and media—you get $0 base fees, 1 TB/mo free tier, free origin-to-CloudFront transfer, and edge caching that slashes origin load.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="gaTb">Monthly Global Outbound Traffic (TB)</label>
+            <input id="gaTb" type="number" class="input" value="10" min="1" oninput="calcGA()">
+            <label class="lbl" for="gaReqsM">Monthly HTTP Requests (Millions — for CloudFront)</label>
+            <input id="gaReqsM" type="number" class="input" value="50" min="1" oninput="calcGA()">
+            <label class="lbl" for="gaAccel">Number of Global Accelerators ($18.25/mo each)</label>
+            <input id="gaAccel" type="number" class="input" value="1" min="1" oninput="calcGA()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Edge Delivery Cost Comparison (US/EU)</div>
+            <div id="gaOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcGA(){
+          const tb = Math.max(1, Number(document.getElementById('gaTb').value)||1);
+          const gb = tb * 1024;
+          const reqM = Math.max(1, Number(document.getElementById('gaReqsM').value)||1);
+          const acc = Math.max(1, Number(document.getElementById('gaAccel').value)||1);
+
+          const cfCost = (gb * 0.085) + (reqM * 100 * 0.01);
+          const gaFixed = acc * 0.025 * 730;
+          const gaData = gb * (0.09 + 0.015);
+          const gaTotal = gaFixed + gaData;
+          const save = gaTotal - cfCost;
+
+          document.getElementById('gaOut').innerHTML = `
+            <div class="m-row good"><span>Amazon CloudFront (L7 HTTP Caching · $0 base)</span><strong>$${cfCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>AWS Global Accelerator (L4 TCP/UDP · $${gaFixed.toFixed(0)} base + DT-Premium)</span><strong>$${gaTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${save > 0 ? 'good' : ''}"><span>Monthly Savings with CloudFront (for HTTP/HTTPS)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcGA);
+        </script>
+        """
     }
 ]
 
