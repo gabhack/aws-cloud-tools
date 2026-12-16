@@ -3416,6 +3416,129 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcBP);
         </script>
         """
+    },
+    {
+        "slug": "aws-rds-proxy-vs-pgbouncer-cost-calculator",
+        "short": "RDS Proxy vs PgBouncer",
+        "title": "AWS RDS Proxy ($0.015/vCPU-hr) vs PgBouncer on EC2/Fargate Cost Calculator (2026)",
+        "desc": "Compare monthly database connection pooling costs between AWS RDS Proxy (billed per underlying DB vCPU, min 2 vCPUs) and self-hosted PgBouncer on EC2 Graviton or ECS Fargate.",
+        "badge": "AWS DATABASE FINOPS",
+        "h1": "AWS RDS Proxy vs PgBouncer (EC2/Fargate) Cost Calculator",
+        "lead": "AWS RDS Proxy scales vertically with your database vCPUs ($0.015/vCPU-hr, min 2 vCPUs = $21.90/mo; 16 vCPUs = $175.20/mo), whereas PgBouncer on EC2/Fargate stays flat at $6–$18/mo regardless of DB size.",
+        "cta_text": "Want automated RDS, EBS & AWS FinOps waste checks in your CLI or IDE?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How is AWS RDS Proxy priced?", "For provisioned RDS databases in us-east-1, RDS Proxy charges ~$0.015 per vCPU-hour of the underlying database instance (minimum 2 vCPUs = ~$21.90/mo), regardless of traffic volume."),
+            ("Why does PgBouncer save more money on larger RDS instances?", "PgBouncer's compute cost depends on connection throughput rather than database vCPUs—a redundant pair of t4g.small EC2 instances (~$12.26/mo) or ECS Fargate tasks (~$18/mo) can front a 16-vCPU or 32-vCPU database where RDS Proxy costs $175–$350/mo."),
+            ("When is AWS RDS Proxy worth the extra cost?", "When you run bursty AWS Lambda functions that trigger connection storms, need native IAM database authentication + Secrets Manager rotation, and want zero failover/patching ops.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="rpVcpu">Underlying RDS / Aurora Database Total vCPUs (Min 2)</label>
+            <input id="rpVcpu" type="number" class="input" value="8" min="2" oninput="calcRP()">
+            <label class="lbl" for="rpAz">RDS Proxy Deployment (Single-AZ / Multi-AZ Read+Write)</label>
+            <select id="rpAz" class="input" onchange="calcRP()">
+              <option value="1" selected>1× Writer Instance (Standard)</option>
+              <option value="2">2× Instances (Writer + Read Replica)</option>
+            </select>
+            <label class="lbl" for="rpPgMode">Self-Hosted PgBouncer Architecture</label>
+            <select id="rpPgMode" class="input" onchange="calcRP()">
+              <option value="12.26" selected>2× EC2 t4g.small HA (~$12.26/mo)</option>
+              <option value="18.00">2× ECS Fargate 0.25 vCPU HA (~$18.00/mo)</option>
+              <option value="0">ECS App Sidecar (Spare Task Capacity = $0)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Connection Pooling Cost (us-east-1)</div>
+            <div id="rpOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcRP(){
+          const vcpu = Math.max(2, Number(document.getElementById('rpVcpu').value)||2);
+          const mult = Number(document.getElementById('rpAz').value);
+          const pgCost = Number(document.getElementById('rpPgMode').value);
+
+          const rdsProxy = vcpu * mult * 0.015 * 730;
+          const save = Math.max(0, rdsProxy - pgCost);
+
+          document.getElementById('rpOut').innerHTML = `
+            <div class="m-row"><span>AWS RDS Proxy (${vcpu * mult} total DB vCPUs @ $0.015/vCPU-hr)</span><strong>$${rdsProxy.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Self-Hosted PgBouncer (Flat Infra Cost)</span><strong>$${pgCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings with PgBouncer ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcRP);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-bedrock-guardrails-cost-calculator",
+        "short": "Bedrock Guardrails Cost",
+        "title": "Amazon Bedrock Guardrails Cost Calculator — Text Units, PII, Grounding & Automated Reasoning (2026)",
+        "desc": "Calculate monthly Amazon Bedrock Guardrails spend per 1,000 text units (1,000 chars each) across Content Filters ($0.15), Denied Topics ($0.15), PII ($0.10), Contextual Grounding ($0.10) & Automated Reasoning ($0.17).",
+        "badge": "AWS BEDROCK AI SAFETY FINOPS",
+        "h1": "Amazon Bedrock Guardrails Cost Calculator",
+        "lead": "Bedrock Guardrails bills per 1,000 text units (up to 1,000 characters each) on BOTH input prompts and model outputs, stacked additively across each enabled safeguard.",
+        "cta_text": "Want production FastAPI + Bedrock Converse + Guardrails + Terraform?",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Get AWS AI SaaS Terraform Starter (MIT) →",
+        "faqs": [
+            ("How is an Amazon Bedrock Guardrails text unit counted?", "1 text unit equals up to 1,000 characters (rounded up), evaluated separately on the user input prompt and the model output response."),
+            ("Which Amazon Bedrock Guardrails filters are free?", "Custom Word Filters (blocklists) and Custom Regex Sensitive Information filters are free ($0.00); managed Content Filters ($0.15/1k), Denied Topics ($0.15/1k), PII ($0.10/1k), Contextual Grounding ($0.10/1k), and Automated Reasoning ($0.17/1k) are additive."),
+            ("Why can Guardrails cost more than lightweight LLM tokens?", "On cheap models like Claude Haiku or Amazon Nova Micro, stacking 4 paid Guardrails ($0.50+/1k text units) on long RAG prompts can exceed the underlying LLM token cost unless you filter only user turns or use free regex/word filters.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="bgReqs">Monthly LLM Interactions Evaluated</label>
+            <input id="bgReqs" type="number" class="input" value="100000" min="1000" oninput="calcGR()">
+            <label class="lbl" for="bgInCh">Avg Input Prompt Length (Characters)</label>
+            <input id="bgInCh" type="number" class="input" value="2500" min="100" oninput="calcGR()">
+            <label class="lbl" for="bgOutCh">Avg Model Output Length (Characters)</label>
+            <input id="bgOutCh" type="number" class="input" value="1500" min="100" oninput="calcGR()">
+            <label class="lbl">Enabled Paid Safeguards (per 1,000 Text Units)</label>
+            <div style="display:flex; flex-direction:column; gap:0.35rem; font-size:0.86rem;">
+              <label><input id="grContent" type="checkbox" checked onchange="calcGR()"> Content Filters ($0.15 / 1k)</label>
+              <label><input id="grTopics" type="checkbox" checked onchange="calcGR()"> Denied Topics ($0.15 / 1k)</label>
+              <label><input id="grPii" type="checkbox" checked onchange="calcGR()"> PII Redaction ($0.10 / 1k)</label>
+              <label><input id="grGround" type="checkbox" onchange="calcGR()"> Contextual Grounding / Hallucination ($0.10 / 1k)</label>
+              <label><input id="grReason" type="checkbox" onchange="calcGR()"> Automated Reasoning Policy ($0.17 / 1k)</label>
+            </div>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Bedrock Guardrails Spend</div>
+            <div id="grOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcGR(){
+          const reqs = Math.max(100, Number(document.getElementById('bgReqs').value)||1000);
+          const inUnits = Math.ceil(Math.max(1, Number(document.getElementById('bgInCh').value)||1000) / 1000);
+          const outUnits = Math.ceil(Math.max(1, Number(document.getElementById('bgOutCh').value)||1000) / 1000);
+          const rate = (document.getElementById('grContent').checked ? 0.15 : 0)
+            + (document.getElementById('grTopics').checked ? 0.15 : 0)
+            + (document.getElementById('grPii').checked ? 0.10 : 0)
+            + (document.getElementById('grGround').checked ? 0.10 : 0)
+            + (document.getElementById('grReason').checked ? 0.17 : 0);
+
+          const totalUnitsPerReq = inUnits + outUnits;
+          const totalUnitsK = (reqs * totalUnitsPerReq) / 1000;
+          const monthlyCost = totalUnitsK * rate;
+          const perReq = monthlyCost / reqs;
+
+          document.getElementById('grOut').innerHTML = `
+            <div class="m-row"><span>Text Units per Request (${inUnits} in + ${outUnits} out)</span><strong>${totalUnitsPerReq} units</strong></div>
+            <div class="m-row"><span>Combined Safeguard Rate (Additive)</span><strong>$${rate.toFixed(2)} / 1k units</strong></div>
+            <div class="m-row good"><span>Estimated Monthly Guardrails Cost ($${(monthlyCost*12).toFixed(0)}/yr)</span><strong>$${monthlyCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Cost Added per User Interaction</span><strong>$${perReq.toFixed(5)} /req</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcGR);
+        </script>
+        """
     }
 ]
 

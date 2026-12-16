@@ -224,4 +224,12 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-batch-vs-prompt-caching-calculator/</loc>
     <lastmod>2026-12-13</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-rds-proxy-vs-pgbouncer-cost-calculator/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-guardrails-cost-calculator/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
 </urlset>
