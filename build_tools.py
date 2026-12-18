@@ -3,12 +3,12 @@
 Builds the 100% client-side, $0/mo Programmatic SEO AWS & AI Developer Tools Hub:
 https://gabhack.github.io/aws-cloud-tools/
 """
-import json, pathlib
+import datetime, email.utils, html, json, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent
 BASE_URL = "https://gabhack.github.io/aws-cloud-tools"
 INDEXNOW_KEY = "9f4b2c7e1a8d4053b6e91c2f7a4d8e10"
-TODAY = "2026-12-13"
+TODAY = datetime.date.today().isoformat()
 
 TOOLS = [
     {
@@ -25,7 +25,7 @@ TOOLS = [
         "faqs": [
             ("Does this IAM policy auditor send my JSON to a server?", "No. 100% of parsing and security rule evaluation runs client-side in your browser JavaScript with zero network uploads."),
             ("What IAM risks does it detect?", "It flags full wildcard Actions (*), wildcard service actions (s3:*, iam:*), Resource:*, NotAction/NotResource anti-patterns, missing Condition blocks on sensitive actions, and privilege escalation permissions like iam:PassRole and iam:AttachUserPolicy."),
-            ("How can I pass AWS security questions on SAA-C03 or DVA-C03?", "Practice 15 free AWS IAM & Security scenarios on CloudCert Lab or unlock all 2,860 multi-cloud scenarios for $19.99 one-time on Gumroad.")
+            ("How can I pass AWS security questions on SAA-C03 or DVA-C03?", "Practice 15 free AWS IAM & Security scenarios on CloudCert Lab or unlock all 4,220 multi-cloud scenarios for $19.99 one-time on Gumroad.")
         ],
         "body_html": """
         <div class="tool-grid">
@@ -4317,6 +4317,71 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcAIInfra);
         </script>
         """
+    },
+    {
+        "slug": "aws-dynamodb-vs-aurora-serverless-v2-vs-documentdb-calculator",
+        "short": "DynamoDB vs Aurora v2 vs DocumentDB",
+        "title": "AWS DynamoDB On-Demand vs Aurora Serverless v2 vs DocumentDB Cost Calculator (2026)",
+        "desc": "Compare monthly AWS database costs across Amazon DynamoDB On-Demand ($0.125/M RRU, $0.625/M WRU), Aurora Serverless v2 Standard vs I/O-Optimized ($0.12/ACU-hr), and DocumentDB Serverless ($0.08–$0.09/DCU-hr).",
+        "badge": "AWS DATABASE FINOPS",
+        "h1": "AWS DynamoDB vs Aurora Serverless v2 vs DocumentDB Cost Calculator",
+        "lead": "Picking the wrong serverless database paradigm causes runaway GSI write multipliers or hidden $0.20/M I/O bills. Compare DynamoDB On-Demand, Aurora Serverless v2 (Standard & I/O-Optimized), and DocumentDB Serverless side by side.",
+        "cta_text": "Master AWS database & architecture tradeoffs for SAA-C03, DVA-C03 & DEA-C01:",
+        "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=ddb-aurora-docdb",
+        "cta_btn": "Unlock CloudCert Lab Pro ($19.99) →",
+        "faqs": [
+            ("How much does DynamoDB On-Demand cost per million requests in 2026?", "Following AWS price cuts, DynamoDB On-Demand in us-east-1 is ~$0.125 per million Read Request Units (RRUs), ~$0.625 per million Write Request Units (WRUs), and $0.25/GB-month storage — with true scale-to-zero and no idle instance fee. Remember each Global Secondary Index (GSI) multiplies writes."),
+            ("When is Aurora Serverless v2 I/O-Optimized cheaper than Standard?", "Aurora Standard charges ~$0.12/ACU-hour, $0.10/GB-month storage, and $0.20 per million I/O operations. Aurora I/O-Optimized raises compute/storage rates by ~30% but drops I/O charges to $0.00 — saving money whenever I/O exceeds ~25% of your total Aurora bill."),
+            ("How does Amazon DocumentDB Serverless pricing compare?", "DocumentDB Serverless bills by DCUs (~$0.085/DCU-hour), $0.10/GB-month storage, and $0.20 per million I/O requests on Standard clusters — ideal only when strict MongoDB API compatibility is required.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="dbReads">Monthly Reads (Million RRUs / Queries)</label>
+            <input id="dbReads" type="number" class="input" value="120" min="0" oninput="calcDb3()">
+            <label class="lbl" for="dbWrites">Monthly Writes (Million WRUs / Mutations)</label>
+            <input id="dbWrites" type="number" class="input" value="30" min="0" oninput="calcDb3()">
+            <label class="lbl" for="dbGsis">DynamoDB Global Secondary Indexes (GSIs, multiplies writes)</label>
+            <input id="dbGsis" type="number" class="input" value="1" min="0" max="20" oninput="calcDb3()">
+            <label class="lbl" for="dbGb">Stored Database Size (GB)</label>
+            <input id="dbGb" type="number" class="input" value="100" min="1" oninput="calcDb3()">
+            <label class="lbl" for="dbAcu">Avg Running Capacity (Aurora ACUs / DocumentDB DCUs)</label>
+            <input id="dbAcu" type="number" class="input" value="2" min="0.5" step="0.5" oninput="calcDb3()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly AWS Serverless Database Comparison (us-east-1)</div>
+            <div id="db3Out" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcDb3(){
+          const rM = Math.max(0, Number(document.getElementById('dbReads').value)||0);
+          const wM = Math.max(0, Number(document.getElementById('dbWrites').value)||0);
+          const gsis = Math.max(0, Number(document.getElementById('dbGsis').value)||0);
+          const gb = Math.max(1, Number(document.getElementById('dbGb').value)||1);
+          const cap = Math.max(0.5, Number(document.getElementById('dbAcu').value)||0.5);
+          const hrs = 730;
+
+          const ddbCost = (rM * 0.125) + (wM * (1 + gsis) * 0.625) + (gb * 0.25);
+          const ioOpsM = rM + wM;
+          const aurStd = (cap * 0.12 * hrs) + (gb * 0.10) + (ioOpsM * 0.20);
+          const aurOpt = (cap * 0.12 * 1.30 * hrs) + (gb * 0.225);
+          const docCost = (cap * 0.085 * hrs) + (gb * 0.10) + (ioOpsM * 0.20);
+
+          const best = Math.min(ddbCost, aurStd, aurOpt, docCost);
+          const worst = Math.max(ddbCost, aurStd, aurOpt, docCost);
+          const save = Math.max(0, worst - best);
+          document.getElementById('db3Out').innerHTML = `
+            <div class="m-row ${ddbCost===best?'good':''}"><span>DynamoDB On-Demand (${wM}M × ${1+gsis} GSI multiplier + ${gb} GB)</span><strong>$${ddbCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${aurStd===best?'good':''}"><span>Aurora Serverless v2 Standard (${cap} ACU + ${ioOpsM}M I/O)</span><strong>$${aurStd.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${aurOpt===best?'good':''}"><span>Aurora Serverless v2 I/O-Optimized (${cap} ACU · $0 I/O fees)</span><strong>$${aurOpt.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${docCost===best?'good':''}"><span>DocumentDB Serverless (${cap} DCU + ${ioOpsM}M I/O · MongoDB API)</span><strong>$${docCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Picking Optimal Engine ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcDb3);
+        </script>
+        """
     }
 ]
 
@@ -4698,6 +4763,43 @@ def main():
     # llms.txt
     (ROOT / "llms.txt").write_text("\n".join(llms_lines) + "\n", encoding="utf-8")
 
+    # rss.xml (auto-generated so feed count never goes stale)
+    rfc_now = email.utils.format_datetime(datetime.datetime.now(datetime.timezone.utc))
+    rss_items = [
+        f"""    <item>
+      <title>{html.escape(f"AWS Cloud, FinOps & LLM Developer Tools ({len(TOOLS)} Free Calculators) | TuringTec")}</title>
+      <link>{BASE_URL}/</link>
+      <guid isPermaLink="true">{BASE_URL}/</guid>
+      <pubDate>{rfc_now}</pubDate>
+      <description>{html.escape(f"{len(TOOLS)} free client-side AWS FinOps, AI/Bedrock, Networking, Database & IAM developer calculators with zero signup.")}</description>
+    </item>"""
+    ]
+    for t in TOOLS:
+        turl = f"{BASE_URL}/tools/{t['slug']}/"
+        rss_items.append(f"""    <item>
+      <title>{html.escape(t['title'])}</title>
+      <link>{turl}</link>
+      <guid isPermaLink="true">{turl}</guid>
+      <pubDate>{rfc_now}</pubDate>
+      <description>{html.escape(t['desc'])}</description>
+    </item>""")
+    (ROOT / "rss.xml").write_text(
+        f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>AWS Cloud &amp; AI FinOps DevTools — {len(TOOLS)} Free Cost Calculators</title>
+    <link>{BASE_URL}/</link>
+    <description>{len(TOOLS)} zero-signup interactive AWS &amp; AI FinOps cost calculators comparing Bedrock, NAT Gateway, EKS, Lambda, S3, DynamoDB, Aurora, OpenSearch and RDS.</description>
+    <language>en-us</language>
+    <lastBuildDate>{rfc_now}</lastBuildDate>
+    <atom:link href="{BASE_URL}/rss.xml" rel="self" type="application/rss+xml" />
+{chr(10).join(rss_items)}
+  </channel>
+</rss>
+""",
+        encoding="utf-8"
+    )
+
     # README.md
     readme_tools = "\n".join(
         f"{i}. **[{t['h1']}]({BASE_URL}/tools/{t['slug']}/)** — {t['desc']}"
@@ -4719,7 +4821,7 @@ def main():
 - **Live B2B AI Employees:** [turingagentes.com](https://turingagentes.com/)
 """, encoding="utf-8")
 
-    print(f"Built {len(TOOLS)} interactive tools + home + sitemap ({len(sitemap_urls)} URLs) + robots.txt + llms.txt")
+    print(f"Built {len(TOOLS)} interactive tools + home + sitemap ({len(sitemap_urls)} URLs) + rss.xml + robots.txt + llms.txt")
 
 if __name__ == "__main__":
     main()
