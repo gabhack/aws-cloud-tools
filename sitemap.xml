@@ -272,4 +272,16 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-cloudwatch-custom-metrics-alarms-calculator/</loc>
     <lastmod>2026-12-13</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-alb-vs-nlb-vs-gwlb-lcu-cost-calculator/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-ecr-vs-docker-hub-vs-ghcr-cost-calculator/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-sagemaker-vs-ec2-gpu-vs-bedrock-finetuning-calculator/</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
 </urlset>

@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 67 Live Interactive Tools
+## 70 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -70,6 +70,9 @@
 65. **[S3 Intelligent-Tiering 128 KB & 238 KB Break-Even Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-s3-intelligent-tiering-128kb-breakeven-calculator/)** — Calculate whether Amazon S3 Intelligent-Tiering ($0.0025/1,000 objects monitoring fee) saves money or increases your bill based on average object size (128 KB exemption & 238 KB IA break-even).
 66. **[AWS DataSync vs AWS Transfer Family SFTP Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-datasync-vs-transfer-family-sftp-calculator/)** — Compare monthly AWS file transfer costs between AWS DataSync (pay-per-GB with $0 idle cost) and AWS Transfer Family SFTP ($0.30/hr always-on endpoint = ~$216/mo + $0.04/GB).
 67. **[AWS CloudWatch Custom Metrics & Alarms Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-cloudwatch-custom-metrics-alarms-calculator/)** — Calculate monthly Amazon CloudWatch spend with volume tiering ($0.30 down to $0.02/metric), 10 always-free metrics & alarms, Standard ($0.10) vs High-Res/Anomaly ($0.30) vs Composite ($0.50) alarms.
+68. **[AWS ALB vs NLB vs GWLB LCU Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-alb-vs-nlb-vs-gwlb-lcu-cost-calculator/)** — Compare monthly AWS Application Load Balancer (ALB), Network Load Balancer (NLB), and Gateway Load Balancer (GWLB) costs across hourly base fees, dominant LCU/NLCU/GLCU dimension, and Public IPv4 charges ($3.65/AZ/mo).
+69. **[AWS ECR vs Docker Hub vs GHCR Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-ecr-vs-docker-hub-vs-ghcr-cost-calculator/)** — Compare monthly container registry costs across Amazon ECR ($0.10/GB-mo + $0 in-region pulls), Docker Hub Team/Business ($15–$21/seat/mo), and GitHub Container Registry (GHCR) by team size, image storage, and egress.
+70. **[AWS SageMaker vs Raw EC2 GPU vs Bedrock Fine-Tuning Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-sagemaker-vs-ec2-gpu-vs-bedrock-finetuning-calculator/)** — Compare monthly AI training & hosting costs across Amazon SageMaker managed endpoints (20–40% markup), raw EC2 GPU On-Demand/Spot instances (g5/p5), and Amazon Bedrock serverless custom model fine-tuning.
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)

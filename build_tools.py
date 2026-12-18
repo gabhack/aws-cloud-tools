@@ -4117,6 +4117,206 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcCWM);
         </script>
         """
+    },
+    {
+        "slug": "aws-alb-vs-nlb-vs-gwlb-lcu-cost-calculator",
+        "short": "ALB vs NLB vs GWLB LCU",
+        "title": "AWS ALB vs NLB vs Gateway Load Balancer (GWLB) LCU & IPv4 Cost Calculator (2026)",
+        "desc": "Compare monthly AWS Application Load Balancer (ALB), Network Load Balancer (NLB), and Gateway Load Balancer (GWLB) costs across hourly base fees, dominant LCU/NLCU/GLCU dimension, and Public IPv4 charges ($3.65/AZ/mo).",
+        "badge": "AWS NETWORKING FINOPS",
+        "h1": "AWS ALB vs NLB vs GWLB LCU Cost Calculator",
+        "lead": "Elastic Load Balancing bills on the single highest LCU dimension (new connections, active connections, GB/hr, or rule evaluations) plus $0.005/hr per Public IPv4 address per Availability Zone. Compare ALB, NLB, and GWLB side by side.",
+        "cta_text": "Audit unused load balancers, NAT Gateways & Public IPv4 waste automatically:",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How is an AWS ALB LCU calculated in 2026?", "AWS bills Application Load Balancer LCUs strictly on the single highest dimension per hour: 25 new connections/sec, 3,000 active connections/min, 1 GB/hr processed bytes (0.4 GB/hr for Lambda targets), or 1,000 rule evaluations/sec at $0.008 per LCU-hour (us-east-1)."),
+            ("How much cheaper is NLB vs ALB per capacity unit?", "Both ALB and NLB cost $0.0225/hr (~$16.43/mo) base in us-east-1, but NLB NLCUs cost $0.006/hr vs $0.008/hr for ALB — and NLB supports 800 new TCP connections/sec and 100,000 active connections per NLCU, making NLB far cheaper for high-connection TCP/TLS workloads."),
+            ("Do AWS Load Balancers incur the $0.005/hr Public IPv4 fee?", "Yes. Internet-facing ALB and NLB nodes allocate at least one Public IPv4 address per enabled Availability Zone, adding $0.005/hr (~$3.65/mo) per AZ unless you use internal load balancers or IPv6-only targets.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="lbCount">Number of Load Balancers</label>
+            <input id="lbCount" type="number" class="input" value="2" min="1" oninput="calcLB()">
+            <label class="lbl" for="lbAzs">Availability Zones per LB (Internet-facing Public IPv4: $3.65/AZ/mo)</label>
+            <input id="lbAzs" type="number" class="input" value="2" min="1" max="6" oninput="calcLB()">
+            <label class="lbl" for="lbConn">Avg New Connections / sec (per LB)</label>
+            <input id="lbConn" type="number" class="input" value="80" min="0" oninput="calcLB()">
+            <label class="lbl" for="lbActive">Avg Active Connections (per LB)</label>
+            <input id="lbActive" type="number" class="input" value="6000" min="0" oninput="calcLB()">
+            <label class="lbl" for="lbGbHr">Processed Bytes (GB / hour per LB)</label>
+            <input id="lbGbHr" type="number" class="input" value="12" min="0" step="0.5" oninput="calcLB()">
+            <label class="lbl" for="lbRules">ALB Rule Evaluations / sec (first 10 rules free)</label>
+            <input id="lbRules" type="number" class="input" value="500" min="0" oninput="calcLB()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly AWS Load Balancer Comparison (730 hrs · us-east-1)</div>
+            <div id="lbOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcLB(){
+          const n = Math.max(1, Number(document.getElementById('lbCount').value)||1);
+          const azs = Math.max(1, Number(document.getElementById('lbAzs').value)||1);
+          const newC = Math.max(0, Number(document.getElementById('lbConn').value)||0);
+          const actC = Math.max(0, Number(document.getElementById('lbActive').value)||0);
+          const gbHr = Math.max(0, Number(document.getElementById('lbGbHr').value)||0);
+          const rules = Math.max(0, Number(document.getElementById('lbRules').value)||0);
+          const hrs = 730;
+          const ipv4 = n * azs * 0.005 * hrs;
+
+          const albLcu = Math.max(newC / 25, actC / 3000, gbHr / 1, rules / 1000);
+          const albCost = n * (0.0225 * hrs + albLcu * 0.008 * hrs) + ipv4;
+
+          const nlbLcu = Math.max(newC / 800, actC / 100000, gbHr / 1);
+          const nlbCost = n * (0.0225 * hrs + nlbLcu * 0.006 * hrs) + ipv4;
+
+          const gwlbLcu = Math.max(newC / 600, actC / 60000, gbHr / 1);
+          const gwlbCost = n * (0.0125 * hrs + gwlbLcu * 0.004 * hrs);
+
+          const saveNlb = Math.max(0, albCost - nlbCost);
+          document.getElementById('lbOut').innerHTML = `
+            <div class="m-row"><span>Application Load Balancer (ALB · ${albLcu.toFixed(2)} LCU/hr + IPv4 $${ipv4.toFixed(2)})</span><strong>$${albCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Network Load Balancer (NLB · ${nlbLcu.toFixed(2)} NLCU/hr + IPv4 $${ipv4.toFixed(2)})</span><strong>$${nlbCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Gateway Load Balancer (GWLB · ${gwlbLcu.toFixed(2)} GLCU/hr · private)</span><strong>$${gwlbCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Switching L4 Traffic from ALB → NLB ($${(saveNlb*12).toFixed(0)}/yr)</span><strong>$${saveNlb.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcLB);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-ecr-vs-docker-hub-vs-ghcr-cost-calculator",
+        "short": "ECR vs Docker Hub vs GHCR",
+        "title": "AWS ECR vs Docker Hub vs GitHub Container Registry (GHCR) Cost Calculator (2026)",
+        "desc": "Compare monthly container registry costs across Amazon ECR ($0.10/GB-mo + $0 in-region pulls), Docker Hub Team/Business ($15–$21/seat/mo), and GitHub Container Registry (GHCR) by team size, image storage, and egress.",
+        "badge": "CONTAINERS & DEVOPS FINOPS",
+        "h1": "AWS ECR vs Docker Hub vs GHCR Cost Calculator",
+        "lead": "Docker Hub scales linearly by developer seat ($15–$21/user/mo), while Amazon ECR bills only on stored GB ($0.10/GB-mo) with $0 same-region ECS/EKS pulls. Find the exact breakeven for your engineering team.",
+        "cta_text": "Deploy production ECS Fargate ARM64 + GitHub Actions OIDC with zero Docker Hub seat tax:",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Clone AWS Terraform Starter (MIT) →",
+        "faqs": [
+            ("Is Amazon ECR free to pull from ECS and EKS?", "Yes. Data transfer from Amazon ECR to EC2, ECS, Fargate, or EKS in the same AWS Region is $0.00/GB. You only pay $0.10/GB-month for private repository storage (after 500 MB/mo free tier in year 1) and $0.09/GB if pulling out to the public internet."),
+            ("Why does Docker Hub become expensive for growing teams?", "Docker Hub Team costs $15/user/month and Docker Business costs $21/user/month (2026 list pricing). A 20-engineer team pays $300–$420/month in seat fees alone, whereas storing 200 GB of private images in AWS ECR costs just $20/month."),
+            ("How does GitHub Container Registry (GHCR) pricing work?", "GHCR is free for public images and includes 500 MB–50 GB of private package storage depending on your GitHub plan (Free/Team/Enterprise), with $0 data transfer for GitHub Actions workflows and $0.25/GB overage storage.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="regDevs">Engineering Team Size (Seats)</label>
+            <input id="regDevs" type="number" class="input" value="15" min="1" oninput="calcReg()">
+            <label class="lbl" for="regGb">Private Container Image Storage (GB)</label>
+            <input id="regGb" type="number" class="input" value="150" min="1" oninput="calcReg()">
+            <label class="lbl" for="regEgress">External / Internet Pull Egress (GB/mo outside AWS Region)</label>
+            <input id="regEgress" type="number" class="input" value="50" min="0" oninput="calcReg()">
+            <label class="lbl" for="regDhTier">Docker Hub Plan Tier</label>
+            <select id="regDhTier" class="input" onchange="calcReg()">
+              <option value="15">Docker Team ($15 /seat/mo)</option>
+              <option value="21">Docker Business ($21 /seat/mo)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Container Registry Cost Comparison</div>
+            <div id="regOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcReg(){
+          const devs = Math.max(1, Number(document.getElementById('regDevs').value)||1);
+          const gb = Math.max(0, Number(document.getElementById('regGb').value)||0);
+          const egress = Math.max(0, Number(document.getElementById('regEgress').value)||0);
+          const dhRate = Number(document.getElementById('regDhTier').value)||15;
+
+          const ecrStorage = gb * 0.10;
+          const ecrEgress = egress * 0.09;
+          const ecrTotal = ecrStorage + ecrEgress;
+
+          const dhTotal = devs * dhRate;
+
+          const ghIncludedGb = 2;
+          const ghStorageOver = Math.max(0, gb - ghIncludedGb) * 0.25;
+          const ghEgressOver = Math.max(0, egress - 10) * 0.50;
+          const ghSeats = devs * 4;
+          const ghTotal = ghSeats + ghStorageOver + ghEgressOver;
+
+          const best = Math.min(ecrTotal, dhTotal, ghTotal);
+          const saveVsDh = Math.max(0, dhTotal - ecrTotal);
+          document.getElementById('regOut').innerHTML = `
+            <div class="m-row ${ecrTotal===best?'good':''}"><span>Amazon ECR ($${ecrStorage.toFixed(2)} storage + $${ecrEgress.toFixed(2)} ext. egress · $0 in-region)</span><strong>$${ecrTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${dhTotal===best?'good':''}"><span>Docker Hub (${devs} seats × $${dhRate}/mo)</span><strong>$${dhTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${ghTotal===best?'good':''}"><span>GitHub GHCR (Team $${ghSeats} + storage/egress overage $${(ghStorageOver+ghEgressOver).toFixed(2)})</span><strong>$${ghTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Using Amazon ECR vs Docker Hub ($${(saveVsDh*12).toFixed(0)}/yr)</span><strong>$${saveVsDh.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcReg);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-sagemaker-vs-ec2-gpu-vs-bedrock-finetuning-calculator",
+        "short": "SageMaker vs EC2 GPU vs Bedrock",
+        "title": "AWS SageMaker Studio vs Raw EC2 GPU vs Bedrock Fine-Tuning Cost Calculator (2026)",
+        "desc": "Compare monthly AI training & hosting costs across Amazon SageMaker managed endpoints (20–40% markup), raw EC2 GPU On-Demand/Spot instances (g5/p5), and Amazon Bedrock serverless custom model fine-tuning.",
+        "badge": "AI / MLOPS FINOPS",
+        "h1": "AWS SageMaker vs Raw EC2 GPU vs Bedrock Fine-Tuning Calculator",
+        "lead": "Amazon SageMaker adds a 20%–40% managed markup over raw EC2 GPU instances (e.g., ml.g5.xlarge ~$1.41/hr vs EC2 g5.xlarge ~$1.01/hr), while Amazon Bedrock eliminates idle GPU billing completely. Model your real monthly AI infrastructure cost.",
+        "cta_text": "Master AWS AI & ML Certifications (AIP-C01, MLA-C01, AIF-C01) with 4,220 practice scenarios:",
+        "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=sagemaker-calc",
+        "cta_btn": "Unlock CloudCert Lab Pro ($19.99) →",
+        "faqs": [
+            ("How much more expensive is Amazon SageMaker than raw EC2 GPU instances?", "SageMaker managed instances typically carry a 20% to 40% premium over equivalent EC2 On-Demand GPU instances (for example, ml.g5.xlarge is ~$1.41/hr vs $1.006/hr on EC2 g5.xlarge in us-east-1)."),
+            ("When is Amazon Bedrock Fine-Tuning cheaper than self-hosting on SageMaker or EC2?", "For low-to-medium traffic or spiky workloads, Bedrock Custom Models avoid 24/7 idle GPU bills: you pay once per training token, $1.95/month for model storage, and per-token On-Demand inference (Nova/Llama) with zero idle GPU spend."),
+            ("How much can EC2 Spot GPUs save for training jobs?", "Using EC2 Spot GPU instances with checkpointing to S3 cuts raw training compute costs by 60%–75% compared to On-Demand, and up to 80% compared to unoptimized SageMaker On-Demand training.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="aiGpu">GPU Instance Family (us-east-1)</label>
+            <select id="aiGpu" class="input" onchange="calcAIInfra()">
+              <option value="1.006|1.408|0.35">g5.xlarge (1× A10G 24GB · EC2 $1.01/hr vs SM $1.41/hr)</option>
+              <option value="5.672|7.090|1.95">g5.12xlarge (4× A10G 96GB · EC2 $5.67/hr vs SM $7.09/hr)</option>
+              <option value="32.77|40.96|12.50">p4d.24xlarge (8× A100 40GB · EC2 $32.77/hr vs SM $40.96/hr)</option>
+            </select>
+            <label class="lbl" for="aiHrs">Active GPU Hours / Month (730 = 24/7 endpoint)</label>
+            <input id="aiHrs" type="number" class="input" value="730" min="1" max="730" oninput="calcAIInfra()">
+            <label class="lbl" for="aiCount">Number of GPU Nodes</label>
+            <input id="aiCount" type="number" class="input" value="1" min="1" oninput="calcAIInfra()">
+            <label class="lbl" for="aiTokens">Monthly Inference Volume (Million Tokens for Bedrock Serverless)</label>
+            <input id="aiTokens" type="number" class="input" value="80" min="1" oninput="calcAIInfra()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly AI Compute &amp; Fine-Tuning Comparison</div>
+            <div id="aiOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcAIInfra(){
+          const [ec2Hr, smHr, spotHr] = document.getElementById('aiGpu').value.split('|').map(Number);
+          const hrs = Math.max(1, Number(document.getElementById('aiHrs').value)||1);
+          const nodes = Math.max(1, Number(document.getElementById('aiCount').value)||1);
+          const mTok = Math.max(1, Number(document.getElementById('aiTokens').value)||1);
+
+          const smTotal = smHr * hrs * nodes;
+          const ec2Total = ec2Hr * hrs * nodes;
+          const spotTotal = spotHr * hrs * nodes;
+          const bedrockTotal = 1.95 + (mTok * 0.80);
+
+          const best = Math.min(smTotal, ec2Total, spotTotal, bedrockTotal);
+          const saveSmVsBest = Math.max(0, smTotal - best);
+          document.getElementById('aiOut').innerHTML = `
+            <div class="m-row ${smTotal===best?'good':''}"><span>Amazon SageMaker Managed (${nodes}× @ $${smHr.toFixed(2)}/hr)</span><strong>$${smTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${ec2Total===best?'good':''}"><span>Raw EC2 GPU On-Demand (${nodes}× @ $${ec2Hr.toFixed(2)}/hr · ~25–40% less)</span><strong>$${ec2Total.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${spotTotal===best?'good':''}"><span>EC2 Spot GPU with S3 Checkpointing (@ $${spotHr.toFixed(2)}/hr)</span><strong>$${spotTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${bedrockTotal===best?'good':''}"><span>Amazon Bedrock Custom Model ($1.95 storage + ${mTok}M tokens @ $0.80/1M)</span><strong>$${bedrockTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings vs SageMaker Managed ($${(saveSmVsBest*12).toFixed(0)}/yr)</span><strong>$${saveSmVsBest.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcAIInfra);
+        </script>
+        """
     }
 ]
 
@@ -4287,11 +4487,11 @@ def classify_tool(t):
     s = (t["slug"] + " " + t["badge"]).lower()
     if any(k in s for k in ("iam", "terraform", "secrets", "cognito", "cloudtrail", "guardduty", "security-hub", "inspector", "macie")):
         return "security"
-    if any(k in s for k in ("bedrock", "llm", "rag", "mcp", "agent", "gpu", "step-functions", "eventbridge", "sqs", "cloudwatch")):
+    if any(k in s for k in ("bedrock", "llm", "rag", "mcp", "agent", "gpu", "sagemaker", "step-functions", "eventbridge", "sqs", "cloudwatch")):
         return "ai"
-    if any(k in s for k in ("vpc", "nat-gateway", "transit-gateway", "cloudfront", "api-gateway", "waf", "route53")):
+    if any(k in s for k in ("vpc", "nat-gateway", "transit-gateway", "cloudfront", "api-gateway", "waf", "route53", "alb", "nlb", "gwlb")):
         return "network"
-    if any(k in s for k in ("eks", "fargate", "app-runner", "ec2", "lambda")):
+    if any(k in s for k in ("eks", "fargate", "app-runner", "ec2", "lambda", "ecr")):
         return "compute"
     return "data"
 
