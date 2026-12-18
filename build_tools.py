@@ -4049,6 +4049,74 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcDS);
         </script>
         """
+    },
+    {
+        "slug": "aws-cloudwatch-custom-metrics-alarms-calculator",
+        "short": "CloudWatch Metrics & Alarms",
+        "title": "AWS CloudWatch Custom Metrics, Alarms & Dashboards Cost Calculator (2026)",
+        "desc": "Calculate monthly Amazon CloudWatch spend with volume tiering ($0.30 down to $0.02/metric), 10 always-free metrics & alarms, Standard ($0.10) vs High-Res/Anomaly ($0.30) vs Composite ($0.50) alarms.",
+        "badge": "AWS OBSERVABILITY FINOPS",
+        "h1": "AWS CloudWatch Custom Metrics & Alarms Cost Calculator",
+        "lead": "High-cardinality custom metrics ($0.30/metric/mo for the first 10k) and high-resolution alarms silently bloat AWS observability bills. Model your exact tiered CloudWatch cost.",
+        "cta_text": "Want automated AWS observability & FinOps waste detection in your repos?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("What is included in the Amazon CloudWatch always-free tier?", "AWS permanently includes 10 custom metrics, 10 standard-resolution alarms, 3 dashboards (up to 50 metrics each), and 1 million API requests per month."),
+            ("How much do CloudWatch Custom Metrics cost?", "In us-east-1, the first 10,000 custom metrics cost $0.30/metric/mo, dropping to $0.10 (10k–250k), $0.05 (250k–1M), and $0.02 above 1M metrics."),
+            ("What is the price difference between Standard and High-Resolution CloudWatch Alarms?", "Standard-resolution alarms (60s evaluation) cost $0.10/mo, High-Resolution (10s/30s) and Anomaly Detection alarms cost $0.30/mo, and Composite Alarms cost $0.50/mo.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="cwmCount">Total Custom / Detailed Monitoring Metrics</label>
+            <input id="cwmCount" type="number" class="input" value="500" min="0" oninput="calcCWM()">
+            <label class="lbl" for="cwmStd">Standard-Resolution Alarms ($0.10/mo · 10 free)</label>
+            <input id="cwmStd" type="number" class="input" value="60" min="0" oninput="calcCWM()">
+            <label class="lbl" for="cwmHi">High-Res / Anomaly Detection Alarms ($0.30/mo)</label>
+            <input id="cwmHi" type="number" class="input" value="15" min="0" oninput="calcCWM()">
+            <label class="lbl" for="cwmComp">Composite Alarms ($0.50/mo) &amp; Dashboards ($3/mo · 3 free)</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
+              <input id="cwmComp" type="number" class="input" value="5" min="0" oninput="calcCWM()" aria-label="Composite alarms">
+              <input id="cwmDash" type="number" class="input" value="6" min="0" oninput="calcCWM()" aria-label="Dashboards">
+            </div>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Amazon CloudWatch Metrics &amp; Alarms Cost</div>
+            <div id="cwmOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcCWM(){
+          const m = Math.max(0, Number(document.getElementById('cwmCount').value)||0);
+          const std = Math.max(0, Number(document.getElementById('cwmStd').value)||0);
+          const hi = Math.max(0, Number(document.getElementById('cwmHi').value)||0);
+          const comp = Math.max(0, Number(document.getElementById('cwmComp').value)||0);
+          const dash = Math.max(0, Number(document.getElementById('cwmDash').value)||0);
+
+          let rem = Math.max(0, m - 10);
+          let mCost = 0;
+          const t1 = Math.min(rem, 10000); mCost += t1 * 0.30; rem -= t1;
+          const t2 = Math.min(rem, 240000); mCost += t2 * 0.10; rem -= t2;
+          const t3 = Math.min(rem, 750000); mCost += t3 * 0.05; rem -= t3;
+          if (rem > 0) mCost += rem * 0.02;
+
+          const stdCost = Math.max(0, std - 10) * 0.10;
+          const hiCost = hi * 0.30;
+          const compCost = comp * 0.50;
+          const dashCost = Math.max(0, dash - 3) * 3.00;
+          const total = mCost + stdCost + hiCost + compCost + dashCost;
+
+          document.getElementById('cwmOut').innerHTML = `
+            <div class="m-row"><span>Custom Metrics (${m.toLocaleString()} total · 10 free)</span><strong>$${mCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Alarms (Std $${stdCost.toFixed(2)} + Hi-Res $${hiCost.toFixed(2)} + Comp $${compCost.toFixed(2)})</span><strong>$${(stdCost+hiCost+compCost).toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>CloudWatch Dashboards (${dash} total · 3 free)</span><strong>$${dashCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Total Monthly Observability Spend ($${(total*12).toFixed(0)}/yr)</span><strong>$${total.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcCWM);
+        </script>
+        """
     }
 ]
 
