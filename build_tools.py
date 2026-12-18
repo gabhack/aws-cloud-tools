@@ -5,7 +5,7 @@ https://gabhack.github.io/aws-cloud-tools/
 """
 import json, pathlib
 
-ROOT = pathlib.Path("/Users/jairo.nino/Downloads/ultra-money-factory/motor4-aws-cloud-tools")
+ROOT = pathlib.Path(__file__).resolve().parent
 BASE_URL = "https://gabhack.github.io/aws-cloud-tools"
 INDEXNOW_KEY = "9f4b2c7e1a8d4053b6e91c2f7a4d8e10"
 TODAY = "2026-12-13"
@@ -3993,6 +3993,60 @@ resource "aws_nat_gateway" "nat" {
           `;
         }
         window.addEventListener('DOMContentLoaded', calcIT);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-datasync-vs-transfer-family-sftp-calculator",
+        "short": "DataSync vs Transfer Family SFTP",
+        "title": "AWS DataSync ($0.0125/GB) vs AWS Transfer Family SFTP ($216/mo + $0.04/GB) Cost Calculator (2026)",
+        "desc": "Compare monthly AWS file transfer costs between AWS DataSync (pay-per-GB with $0 idle cost) and AWS Transfer Family SFTP ($0.30/hr always-on endpoint = ~$216/mo + $0.04/GB).",
+        "badge": "AWS DATA TRANSFER FINOPS",
+        "h1": "AWS DataSync vs AWS Transfer Family SFTP Cost Calculator",
+        "lead": "AWS Transfer Family charges $0.30/hr (~$216/mo) per always-on SFTP endpoint PLUS $0.04/GB even when idle, while AWS DataSync bills strictly $0.0125/GB moved with $0 idle cost.",
+        "cta_text": "Want automated AWS data transfer, NAT & idle resource detection in your repos?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("Why does AWS Transfer Family SFTP cost ~$216/month even with zero traffic?", "Transfer Family bills $0.30 per hour per protocol endpoint (720–730 hours/month = ~$216–$219/mo) for keeping the managed SFTP server online 24/7, plus $0.04 per GB uploaded or downloaded."),
+            ("How much does AWS DataSync cost for bulk storage migrations?", "AWS DataSync Basic mode charges $0.0125 per GB transferred with $0 idle hourly fees, making a 10 TB migration cost $125 total in DataSync fees."),
+            ("When should I use AWS Transfer Family instead of DataSync?", "Use Transfer Family only when external B2B partners or legacy apps require a public/VPC SFTP, FTPS, or AS2 endpoint. Use DataSync for internal on-prem-to-AWS or cross-AWS bulk syncs.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="dsGb">Monthly Data Transferred (GB)</label>
+            <input id="dsGb" type="number" class="input" value="2000" min="1" oninput="calcDS()">
+            <label class="lbl" for="dsEndpoints">Transfer Family SFTP Protocol Endpoints (24/7 @ $0.30/hr)</label>
+            <input id="dsEndpoints" type="number" class="input" value="1" min="1" oninput="calcDS()">
+            <label class="lbl" for="dsUsers">SFTP Password Users in Secrets Manager ($0.40/mo each)</label>
+            <input id="dsUsers" type="number" class="input" value="5" min="0" oninput="calcDS()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly File Transfer Cost Breakdown (us-east-1)</div>
+            <div id="dsOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcDS(){
+          const gb = Math.max(1, Number(document.getElementById('dsGb').value)||1);
+          const ep = Math.max(1, Number(document.getElementById('dsEndpoints').value)||1);
+          const users = Math.max(0, Number(document.getElementById('dsUsers').value)||0);
+
+          const dsTotal = gb * 0.0125;
+          const tfEndpoint = ep * 0.30 * 730;
+          const tfData = gb * 0.04;
+          const tfSecrets = users * 0.40;
+          const tfTotal = tfEndpoint + tfData + tfSecrets;
+          const save = tfTotal - dsTotal;
+
+          document.getElementById('dsOut').innerHTML = `
+            <div class="m-row good"><span>AWS DataSync Basic ($0.0125/GB · $0 idle)</span><strong>$${dsTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>AWS Transfer Family SFTP ($${tfEndpoint.toFixed(0)} endpoint + $${tfData.toFixed(2)} data + $${tfSecrets.toFixed(2)} secrets)</span><strong>$${tfTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Using DataSync ($${(Math.max(0,save)*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcDS);
         </script>
         """
     }
