@@ -4382,6 +4382,64 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcDb3);
         </script>
         """
+    },
+    {
+        "slug": "aws-waf-2026-vs-2027-resource-pricing-calculator",
+        "short": "AWS WAF 2026 vs Feb 2027",
+        "title": "AWS WAF Pricing Calculator: Legacy Rule-Based vs Feb 2027 Simplified Resource Model",
+        "desc": "Model the major AWS WAF pricing change effective February 1, 2027: $0 Web ACLs, $0 rules & 2,500 free WCUs replaced by ~$7.30/mo per protected resource + $0.60/M base & $5/M premium Bot/AI requests.",
+        "badge": "AWS SECURITY FINOPS · FEB 2027 CHANGE",
+        "h1": "AWS WAF 2026 vs Feb 2027 Resource-Based Pricing Calculator",
+        "lead": "Starting February 1, 2027, AWS WAF drops $5/mo Web ACL fees and $1/mo rule fees (up to 2,500 WCUs included) and switches to ~$0.01/hr (~$7.30/mo) per protected resource. Check instantly whether your bill goes UP or DOWN.",
+        "cta_text": "Passing CompTIA Security+, CySA+ CS0-004, or AWS Security Specialty SCS-C03?",
+        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/comptia-sy0-801-vs-cysa-cs0-004-vs-aws-scs-c03/",
+        "cta_btn": "Compare SY0-801 vs CS0-004 vs SCS-C03 →",
+        "faqs": [
+            ("What changes in AWS WAF pricing on February 1, 2027?", "AWS removes separate fees for Web ACLs ($5/mo), rules/rule groups ($1/mo each), CAPTCHA/Challenge, and body inspection up to 2,500 WCUs — replacing them with ~$0.01/hr (~$7.30/mo) per protected resource (CloudFront distribution or ALB) plus $0.60/M base requests."),
+            ("Who saves money vs who pays more under the 2027 AWS WAF model?", "Teams with 1–2 CloudFront distributions and 15+ custom/managed rules save noticeably (since rule fees disappear). Teams sharing 1 single Web ACL across 20+ tiny ALBs or distributions pay MORE ($7.30 × 20 = $146/mo base vs $5/mo legacy ACL)."),
+            ("How do AWS Shield Advanced and WAF interact in 2026–2027?", "AWS Shield Advanced costs $3,000/month (1-year commitment) plus DTO usage, but includes up to 50 billion AWS WAF requests/month at $0 additional per-request cost across protected resources.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="wfAcls">Number of Web ACLs (Legacy: $5/mo each)</label>
+            <input id="wfAcls" type="number" class="input" value="1" min="1" oninput="calcWaf27()">
+            <label class="lbl" for="wfRules">Total Custom + Managed Rules per Web ACL (Legacy: $1/mo each)</label>
+            <input id="wfRules" type="number" class="input" value="12" min="0" oninput="calcWaf27()">
+            <label class="lbl" for="wfRes">Protected Resources Attached (ALBs / CloudFront · 2027: ~$7.30/mo each)</label>
+            <input id="wfRes" type="number" class="input" value="5" min="1" oninput="calcWaf27()">
+            <label class="lbl" for="wfReq">Monthly Inspected Requests (Millions · $0.60/M base)</label>
+            <input id="wfReq" type="number" class="input" value="40" min="0" oninput="calcWaf27()">
+            <label class="lbl" for="wfPrem">Premium Bot / AI / Fraud Requests (Millions · $5.00/M)</label>
+            <input id="wfPrem" type="number" class="input" value="0" min="0" oninput="calcWaf27()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly AWS WAF Cost: Legacy vs Feb 1, 2027 Model</div>
+            <div id="wfOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcWaf27(){
+          const acls = Math.max(1, Number(document.getElementById('wfAcls').value)||1);
+          const rules = Math.max(0, Number(document.getElementById('wfRules').value)||0);
+          const res = Math.max(1, Number(document.getElementById('wfRes').value)||1);
+          const reqM = Math.max(0, Number(document.getElementById('wfReq').value)||0);
+          const premM = Math.max(0, Number(document.getElementById('wfPrem').value)||0);
+
+          const legacy = acls * (5 + rules * 1) + reqM * 0.60 + (premM > 0 ? acls * 10 + premM * 1.0 : 0);
+          const model27 = res * 7.30 + reqM * 0.60 + premM * 5.00;
+          const diff = model27 - legacy;
+          const tag = diff > 0 ? `Increase on Feb 2027 (+$${(diff*12).toFixed(0)}/yr)` : `Savings on Feb 2027 ($${(Math.abs(diff)*12).toFixed(0)}/yr)`;
+          document.getElementById('wfOut').innerHTML = `
+            <div class="m-row ${legacy<=model27?'good':''}"><span>Legacy Model (through Jan 31, 2027 · ${acls} ACL × ${rules} rules)</span><strong>$${legacy.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${model27<legacy?'good':''}"><span>Simplified Model (Feb 1, 2027 · ${res} resources × $7.30)</span><strong>$${model27.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Included WAF Cap vs Shield Advanced ($3,000/mo · 50B reqs)</span><strong>${reqM>=4900?'Shield Adv. Wins':'WAF Standalone Wins'}</strong></div>
+            <div class="m-row ${diff<=0?'good':'warn'}"><span>${tag}</span><strong>${diff>0?'+':''}$${diff.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcWaf27);
+        </script>
+        """
     }
 ]
 
