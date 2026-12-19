@@ -4440,6 +4440,139 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcWaf27);
         </script>
         """
+    },
+    {
+        "slug": "aws-cloudfront-flat-rate-vs-payg-calculator",
+        "short": "CloudFront Flat-Rate vs PAYG",
+        "title": "AWS CloudFront Flat-Rate Plans ($0/$15/$200/$1,000) vs Pay-As-You-Go Calculator (2026)",
+        "desc": "Compare Amazon CloudFront Flat-Rate bundled plans (Free $0, Pro $15/mo for 50 TB + WAF + DDoS + Route 53, Business $200/mo, Premium $1,000+/mo) vs traditional Pay-As-You-Go pricing ($0.085/GB + WAF).",
+        "badge": "AWS NETWORKING & CDN FINOPS",
+        "h1": "AWS CloudFront Flat-Rate Plans vs Pay-As-You-Go Calculator",
+        "lead": "AWS CloudFront Flat-Rate Pro ($15/mo) bundles 50 TB transfer, 10M requests, WAF, DDoS protection, Bot Management, Route 53 DNS, and TLS — with zero overage fees. Compare instantly against Pay-As-You-Go.",
+        "cta_text": "Cut hidden AWS networking, NAT Gateway & CDN egress bills automatically:",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("What is included in the $15/mo AWS CloudFront Flat-Rate Pro plan?", "It bundles 50 TB of data transfer out, 10 million HTTP/HTTPS requests, AWS WAF, DDoS protection, Bot Management, Route 53 DNS, CloudWatch Logs ingestion, TLS certificates, Edge Functions, and S3 storage credits — with zero surprise overage charges."),
+            ("When is Pay-As-You-Go cheaper than CloudFront Flat-Rate?", "If your traffic stays inside the permanent AWS Free Tier (1 TB data transfer out + 10M requests/month) and you don't need bundled WAF/Bot Management, PAYG costs $0/mo. Above ~1.2 TB/mo (or any site needing WAF), Flat-Rate Pro ($15/mo) destroys PAYG on price."),
+            ("Do blocked DDoS or bot requests count against CloudFront Flat-Rate allowances?", "No. A key benefit of Flat-Rate plans is that malicious traffic blocked by WAF or DDoS rules never consumes your monthly data transfer or request allowance.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="cfGb">Monthly Data Transfer Out (GB)</label>
+            <input id="cfGb" type="number" class="input" value="3000" min="0" oninput="calcCfFlat()">
+            <label class="lbl" for="cfReqM">Monthly HTTP/HTTPS Requests (Millions)</label>
+            <input id="cfReqM" type="number" class="input" value="8" min="0" oninput="calcCfFlat()">
+            <label class="lbl" for="cfWaf">Add Standalone AWS WAF ($5 ACL + 10 rules + $0.60/M reqs) to PAYG?</label>
+            <select id="cfWaf" class="input" onchange="calcCfFlat()">
+              <option value="1">Yes — Include WAF + Route 53 ($0.50 zone + queries)</option>
+              <option value="0">No — Bare CDN only (no WAF)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Amazon CloudFront Cost: Flat-Rate vs PAYG</div>
+            <div id="cfOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcCfFlat(){
+          const gb = Math.max(0, Number(document.getElementById('cfGb').value)||0);
+          const reqM = Math.max(0, Number(document.getElementById('cfReqM').value)||0);
+          const addWaf = document.getElementById('cfWaf').value === '1';
+
+          const billGb = Math.max(0, gb - 1024);
+          let dto = 0;
+          const t1 = Math.min(billGb, 10240); dto += t1 * 0.085;
+          const t2 = Math.max(0, billGb - 10240); dto += t2 * 0.080;
+          const billReq = Math.max(0, reqM - 10);
+          const reqCost = billReq * 1.00;
+          const secAddon = addWaf ? (15 + reqM * 0.60 + 0.90) : 0;
+          const payg = dto + reqCost + secAddon;
+
+          let tierName = 'Free ($0/mo · 100 GB / 1M reqs)';
+          let flatCost = 0;
+          if (gb <= 100 && reqM <= 1) { tierName = 'Flat-Rate Free (≤100 GB, ≤1M reqs)'; flatCost = 0; }
+          else if (gb <= 51200 && reqM <= 10) { tierName = 'Flat-Rate Pro (≤50 TB, ≤10M reqs + WAF/DNS)'; flatCost = 15; }
+          else if (gb <= 51200 && reqM <= 125) { tierName = 'Flat-Rate Business (≤50 TB, ≤125M reqs + WAF/DNS)'; flatCost = 200; }
+          else if (gb <= 51200 && reqM <= 500) { tierName = 'Flat-Rate Premium L1 (≤50 TB, ≤500M reqs + WAF/DNS)'; flatCost = 1000; }
+          else { tierName = 'Flat-Rate Premium L2+ (Enterprise custom)'; flatCost = 2000; }
+
+          const best = Math.min(payg, flatCost);
+          const save = Math.abs(payg - flatCost);
+          document.getElementById('cfOut').innerHTML = `
+            <div class="m-row ${flatCost===best?'good':''}"><span>${tierName}</span><strong>$${flatCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${payg===best?'good':''}"><span>Pay-As-You-Go (1 TB free + $${dto.toFixed(2)} DTO + $${reqCost.toFixed(2)} req + $${secAddon.toFixed(2)} WAF/DNS)</span><strong>$${payg.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Picking ${flatCost<=payg?'Flat-Rate':'PAYG'} ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcCfFlat);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-bedrock-agentcore-vs-self-hosted-mcp-n8n-calculator",
+        "short": "AgentCore vs MCP Python vs n8n",
+        "title": "Amazon Bedrock AgentCore vs Self-Hosted Python MCP Server vs n8n Cost Calculator (2026–2027)",
+        "desc": "Compare monthly AI agent hosting costs across Amazon Bedrock AgentCore (Runtime v2 microVMs + Gateway + Memory), self-hosted Python MCP server on EC2/VPS ($8–$15/mo), and n8n Cloud vs Community self-hosted.",
+        "badge": "AI AGENTS & MCP FINOPS",
+        "h1": "Bedrock AgentCore vs Self-Hosted Python MCP vs n8n Calculator",
+        "lead": "Managed agent runtimes charge per microVM vCPU-hour, memory record, and tool-gateway call on top of LLM tokens — while self-hosted Python MCP servers & n8n Community run flat on a $10/mo ARM node. Compare your real bill.",
+        "cta_text": "Learn to build production Python MCP servers & self-hosted n8n AI agents step by step:",
+        "cta_link": "https://www.amazon.com/dp/B0HTKF39YF",
+        "cta_btn": "Get MCP & AI Agents Handbook ($2.99 / KU $0) →",
+        "faqs": [
+            ("How is Amazon Bedrock AgentCore billed in 2026–2027?", "AgentCore charges separately for Runtime v2 microVMs (~$0.1276/vCPU-hr + $0.0169/GB-hr, pausing CPU during LLM wait), Gateway tool invocations (~$0.005–$0.025 per 1k), Memory storage (~$0.75 per 1k records/mo), plus Bedrock model tokens separately."),
+            ("How much cheaper is a self-hosted Python MCP server + n8n Community?", "A lightweight ARM VPS (e.g., AWS t4g.small or Hetzner) costs ~$8–$15/month flat with zero execution taxes or per-tool-call fees. You pay only raw LLM token consumption and retain 100% open-standard portability across Claude, Cursor, and custom apps."),
+            ("When is n8n Cloud worth paying for over self-hosting?", "n8n Cloud Starter (~$24/mo for 2,500 executions) and Pro (~$60/mo for 10,000 executions) eliminate Docker/SSL/backup ops for lean teams that don't want to manage a Linux node.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="agHours">Active Agent Runtime Hours / Month (per microVM pool)</label>
+            <input id="agHours" type="number" class="input" value="300" min="1" oninput="calcAgMcp()">
+            <label class="lbl" for="agCallsK">Tool / Workflow Invocations / Month (Thousands)</label>
+            <input id="agCallsK" type="number" class="input" value="25" min="1" oninput="calcAgMcp()">
+            <label class="lbl" for="agMemK">Long-Term Memory Records (Thousands · $0.75/1k on AgentCore)</label>
+            <input id="agMemK" type="number" class="input" value="20" min="0" oninput="calcAgMcp()">
+            <label class="lbl" for="agTok">Monthly LLM Token Budget (USD · same across all 3)</label>
+            <input id="agTok" type="number" class="input" value="40" min="0" oninput="calcAgMcp()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Platform + LLM Cost Comparison (2026–2027)</div>
+            <div id="agOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcAgMcp(){
+          const hrs = Math.max(1, Number(document.getElementById('agHours').value)||1);
+          const callsK = Math.max(1, Number(document.getElementById('agCallsK').value)||1);
+          const memK = Math.max(0, Number(document.getElementById('agMemK').value)||0);
+          const tok = Math.max(0, Number(document.getElementById('agTok').value)||0);
+
+          const acRuntime = hrs * (0.1276 * 0.5 + 0.0169 * 2);
+          const acGw = callsK * 0.015;
+          const acMem = memK * 0.75;
+          const acTotal = acRuntime + acGw + acMem + tok;
+
+          const mcpSelf = 12 + tok;
+          const n8nCloud = (callsK <= 2.5 ? 24 : (callsK <= 10 ? 60 : 60 + Math.ceil((callsK - 10)/10)*50)) + tok;
+          const n8nSelf = 14 + tok;
+
+          const best = Math.min(acTotal, mcpSelf, n8nCloud, n8nSelf);
+          const worst = Math.max(acTotal, mcpSelf, n8nCloud, n8nSelf);
+          const save = Math.max(0, worst - best);
+          document.getElementById('agOut').innerHTML = `
+            <div class="m-row ${acTotal===best?'good':''}"><span>Bedrock AgentCore (Runtime $${acRuntime.toFixed(2)} + GW $${acGw.toFixed(2)} + Mem $${acMem.toFixed(2)} + LLM)</span><strong>$${acTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${n8nCloud===best?'good':''}"><span>n8n Cloud (${callsK}k executions/mo + LLM tokens)</span><strong>$${n8nCloud.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${n8nSelf===best?'good':''}"><span>n8n Community Self-Hosted ($14/mo ARM VPS + LLM)</span><strong>$${n8nSelf.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${mcpSelf===best?'good':''}"><span>Self-Hosted Python MCP Server ($12/mo VPS + LLM)</span><strong>$${mcpSelf.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Using Self-Hosted MCP ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcAgMcp);
+        </script>
+        """
     }
 ]
 
