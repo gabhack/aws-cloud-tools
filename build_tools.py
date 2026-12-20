@@ -4573,6 +4573,65 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcAgMcp);
         </script>
         """
+    },
+    {
+        "slug": "aws-backup-vs-ebs-snapshots-vs-glacier-deep-archive-calculator",
+        "short": "AWS Backup vs EBS Snapshots vs Glacier",
+        "title": "AWS Backup vs EBS Snapshots vs S3 Glacier Deep Archive Cost Calculator (2026)",
+        "desc": "Compare monthly warm & cold retention costs across AWS Backup (incl. new S3 low-cost warm tier ~30% off), EBS Snapshots Standard ($0.05/GB) vs Archive ($0.0125/GB), and S3 Glacier Deep Archive ($0.00099/GB).",
+        "badge": "AWS STORAGE & DR FINOPS",
+        "h1": "AWS Backup vs EBS Snapshots vs S3 Glacier Deep Archive Calculator",
+        "lead": "Orphaned EBS snapshots at $0.05/GB-month silently drain AWS budgets. Model warm vs cold tiering across AWS Backup (including the ~30% cheaper S3 low-cost warm tier), EBS Snapshot Archive (75% cheaper), and S3 Glacier Deep Archive (~$1/TB/mo).",
+        "cta_text": "Automatically catch orphaned EBS volumes, gp2 waste & snapshot leaks in your AWS accounts:",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How much cheaper is EBS Snapshot Archive than Standard Snapshots?", "EBS Snapshot Archive drops storage from $0.05/GB-month to $0.0125/GB-month (75% savings), with a 90-day minimum retention period and a one-time $0.03/GB restore fee when rehydrating back to Standard."),
+            ("What is the AWS Backup S3 low-cost warm tier?", "For Amazon S3 backups stored in AWS Backup for 60+ days, the low-cost warm tier trims ~30% off standard warm S3 backup storage without cold-storage retrieval delays or penalties."),
+            ("When should I choose S3 Glacier Deep Archive ($0.00099/GB-mo)?", "Glacier Deep Archive (~$1.01/TB/month) is ~50× cheaper than warm EBS snapshots for 7–10 year compliance archives, database dumps, or logs you rarely restore. It carries a 180-day minimum retention commitment and $0.02/GB standard retrieval fees (12–48 hr restore).")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="bkTb">Total Backup Data Retained (TB)</label>
+            <input id="bkTb" type="number" class="input" value="10" min="0.1" step="0.5" oninput="calcBackup()">
+            <label class="lbl" for="bkMonths">Retention Period (Months)</label>
+            <input id="bkMonths" type="number" class="input" value="12" min="1" max="120" oninput="calcBackup()">
+            <label class="lbl" for="bkRestorePct">Expected % Restored Once per Year (from cold tier)</label>
+            <input id="bkRestorePct" type="number" class="input" value="5" min="0" max="100" oninput="calcBackup()">
+          </div>
+          <div class="card">
+            <div class="lbl">Average Monthly Cost (Including Amortized Retrieval &amp; Early Deletion)</div>
+            <div id="bkOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcBackup(){
+          const tb = Math.max(0.1, Number(document.getElementById('bkTb').value)||0.1);
+          const gb = tb * 1024;
+          const mos = Math.max(1, Number(document.getElementById('bkMonths').value)||1);
+          const restPct = Math.max(0, Math.min(100, Number(document.getElementById('bkRestorePct').value)||0)) / 100;
+
+          const ebsStd = gb * 0.05;
+          const awsBkWarm = gb * 0.035;
+          const ebsArchBillMos = Math.max(mos, 3);
+          const ebsArch = (gb * 0.0125 * (ebsArchBillMos / mos)) + (gb * restPct * 0.03 / 12);
+          const gdaBillMos = Math.max(mos, 6);
+          const gda = (gb * 0.00099 * (gdaBillMos / mos)) + (gb * restPct * 0.02 / 12);
+
+          const best = Math.min(ebsStd, awsBkWarm, ebsArch, gda);
+          const save = Math.max(0, ebsStd - best);
+          document.getElementById('bkOut').innerHTML = `
+            <div class="m-row ${ebsStd===best?'good':''}"><span>EBS Snapshots Standard (${tb} TB @ $0.05/GB · instant)</span><strong>$${ebsStd.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${awsBkWarm===best?'good':''}"><span>AWS Backup Low-Cost Warm Tier (~30% off · 60d+ S3)</span><strong>$${awsBkWarm.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${ebsArch===best?'good':''}"><span>EBS Snapshot Archive ($0.0125/GB · 90d min + ${(restPct*100).toFixed(0)}% restore)</span><strong>$${ebsArch.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${gda===best?'good':''}"><span>S3 Glacier Deep Archive ($0.00099/GB · 180d min + ${(restPct*100).toFixed(0)}% restore)</span><strong>$${gda.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings vs Standard Snapshots ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcBackup);
+        </script>
+        """
     }
 ]
 
