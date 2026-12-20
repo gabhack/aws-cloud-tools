@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 75 Live Interactive Tools
+## 77 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -78,6 +78,8 @@
 73. **[AWS CloudFront Flat-Rate Plans vs Pay-As-You-Go Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-cloudfront-flat-rate-vs-payg-calculator/)** — Compare Amazon CloudFront Flat-Rate bundled plans (Free $0, Pro $15/mo for 50 TB + WAF + DDoS + Route 53, Business $200/mo, Premium $1,000+/mo) vs traditional Pay-As-You-Go pricing ($0.085/GB + WAF).
 74. **[Bedrock AgentCore vs Self-Hosted Python MCP vs n8n Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-agentcore-vs-self-hosted-mcp-n8n-calculator/)** — Compare monthly AI agent hosting costs across Amazon Bedrock AgentCore (Runtime v2 microVMs + Gateway + Memory), self-hosted Python MCP server on EC2/VPS ($8–$15/mo), and n8n Cloud vs Community self-hosted.
 75. **[AWS Backup vs EBS Snapshots vs S3 Glacier Deep Archive Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-backup-vs-ebs-snapshots-vs-glacier-deep-archive-calculator/)** — Compare monthly warm & cold retention costs across AWS Backup (incl. new S3 low-cost warm tier ~30% off), EBS Snapshots Standard ($0.05/GB) vs Archive ($0.0125/GB), and S3 Glacier Deep Archive ($0.00099/GB).
+76. **[AWS Direct Connect vs Site-to-Site VPN vs Cloud WAN Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-direct-connect-vs-site-to-site-vpn-vs-cloud-wan-calculator/)** — Compare monthly hybrid networking costs across AWS Site-to-Site VPN ($0.05/hr + $0.09/GB egress), Direct Connect 1G/10G ($0.30–$2.25/hr + $0.02/GB egress), and AWS Cloud WAN ($0.50/hr CNE + $0.02/GB).
+77. **[AWS DMS Serverless vs Instance-Based Replication Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-dms-serverless-vs-instance-replication-calculator/)** — Compare monthly AWS Database Migration Service (DMS) costs between DMS Serverless ($0.082/DCU-hr Single-AZ, $0.164 Multi-AZ) and provisioned instances (dms.c6i.large, dms.r6i.large) for CDC & one-time migrations.
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)

@@ -4632,6 +4632,130 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcBackup);
         </script>
         """
+    },
+    {
+        "slug": "aws-direct-connect-vs-site-to-site-vpn-vs-cloud-wan-calculator",
+        "short": "Direct Connect vs VPN vs Cloud WAN",
+        "title": "AWS Direct Connect vs Site-to-Site VPN vs Cloud WAN Cost Calculator (2026)",
+        "desc": "Compare monthly hybrid networking costs across AWS Site-to-Site VPN ($0.05/hr + $0.09/GB egress), Direct Connect 1G/10G ($0.30–$2.25/hr + $0.02/GB egress), and AWS Cloud WAN ($0.50/hr CNE + $0.02/GB).",
+        "badge": "AWS NETWORKING & HYBRID FINOPS",
+        "h1": "AWS Direct Connect vs Site-to-Site VPN vs Cloud WAN Calculator",
+        "lead": "Standard internet egress over Site-to-Site VPN ($0.09/GB) explodes at multi-TB scale, while AWS Direct Connect cuts egress to ~$0.02/GB. Find the exact breakeven across VPN, Direct Connect 1G/10G, and Cloud WAN.",
+        "cta_text": "Pass AWS Advanced Networking, SAP-C03 & SAA-C03 with 4,220 realistic practice scenarios:",
+        "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=dx-vpn-cwan",
+        "cta_btn": "Unlock CloudCert Lab Pro ($19.99) →",
+        "faqs": [
+            ("At what egress volume is AWS Direct Connect cheaper than Site-to-Site VPN?", "A single Site-to-Site VPN costs ~$36.50/mo ($0.05/hr) + ~$0.09/GB internet egress. A dedicated 1 Gbps Direct Connect port costs ~$219/mo ($0.30/hr) + ~$0.02/GB egress. Above ~2.6 TB/month of outbound transfer, Direct Connect pays for itself strictly in egress savings."),
+            ("How much does AWS Cloud WAN cost on top of transport links?", "AWS Cloud WAN charges $0.50/hr (~$365/mo) per regional Core Network Edge (CNE), hourly attachment fees per VPC/VPN/DX, plus $0.02/GB data processing — designed for global multi-Region policy orchestration rather than simple point-to-point cost cutting."),
+            ("Is inbound data transfer to AWS charged on Direct Connect or VPN?", "No. Data transfer IN to AWS is $0.00/GB across both Site-to-Site VPN and Direct Connect; you are billed on outbound (DTO) egress and port/connection hours.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="hybTb">Monthly Outbound Egress (TB / month)</label>
+            <input id="hybTb" type="number" class="input" value="10" min="0.1" step="0.5" oninput="calcHyb()">
+            <label class="lbl" for="hybConns">Number of VPN Connections / Branch Sites</label>
+            <input id="hybConns" type="number" class="input" value="2" min="1" oninput="calcHyb()">
+            <label class="lbl" for="hybDxPort">Direct Connect Port Speed</label>
+            <select id="hybDxPort" class="input" onchange="calcHyb()">
+              <option value="0.30">1 Gbps Dedicated ($0.30/hr · ~$219/mo)</option>
+              <option value="2.25">10 Gbps Dedicated ($2.25/hr · ~$1,643/mo)</option>
+            </select>
+            <label class="lbl" for="hybRegions">AWS Cloud WAN Core Network Edge Regions</label>
+            <input id="hybRegions" type="number" class="input" value="2" min="1" oninput="calcHyb()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Hybrid Networking Cost Comparison (730 hrs · us-east-1)</div>
+            <div id="hybOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcHyb(){
+          const tb = Math.max(0.1, Number(document.getElementById('hybTb').value)||0.1);
+          const gb = tb * 1024;
+          const conns = Math.max(1, Number(document.getElementById('hybConns').value)||1);
+          const dxHr = Number(document.getElementById('hybDxPort').value)||0.30;
+          const cneRegs = Math.max(1, Number(document.getElementById('hybRegions').value)||1);
+          const hrs = 730;
+
+          const vpnTotal = (conns * 0.05 * hrs) + (gb * 0.09);
+          const dxTotal = (dxHr * hrs) + (gb * 0.02);
+          const cwanTotal = (cneRegs * 0.50 * hrs) + (conns * 0.06 * hrs) + (gb * 0.02);
+
+          const best = Math.min(vpnTotal, dxTotal, cwanTotal);
+          const saveVsVpn = Math.max(0, vpnTotal - dxTotal);
+          document.getElementById('hybOut').innerHTML = `
+            <div class="m-row ${vpnTotal===best?'good':''}"><span>Site-to-Site VPN (${conns} conns + ${tb} TB @ $0.09/GB)</span><strong>$${vpnTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${dxTotal===best?'good':''}"><span>Direct Connect (${dxHr===0.30?'1G':'10G'} port + ${tb} TB @ $0.02/GB)</span><strong>$${dxTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${cwanTotal===best?'good':''}"><span>AWS Cloud WAN (${cneRegs} CNE regions + attach + $0.02/GB)</span><strong>$${cwanTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Switching VPN → Direct Connect ($${(saveVsVpn*12).toFixed(0)}/yr)</span><strong>$${saveVsVpn.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcHyb);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-dms-serverless-vs-instance-replication-calculator",
+        "short": "DMS Serverless vs Instance",
+        "title": "AWS DMS Serverless (DCU) vs Instance-Based Replication Cost Calculator (2026)",
+        "desc": "Compare monthly AWS Database Migration Service (DMS) costs between DMS Serverless ($0.082/DCU-hr Single-AZ, $0.164 Multi-AZ) and provisioned instances (dms.c6i.large, dms.r6i.large) for CDC & one-time migrations.",
+        "badge": "AWS DATABASE & MIGRATION FINOPS",
+        "h1": "AWS DMS Serverless vs Instance-Based Replication Calculator",
+        "lead": "Leaving a provisioned DMS replication instance running 24/7 for weekend CDC wastes thousands per year, while oversized Serverless DCUs overpay on steady 24/7 streams. Model both side by side.",
+        "cta_text": "Master AWS database migration & data engineering on DEA-C01 & SAA-C03:",
+        "cta_link": "https://www.amazon.com/dp/B0GX51KRYL",
+        "cta_btn": "Get AWS DEA-C01 Practice Book ($4.99 / KU $0) →",
+        "faqs": [
+            ("How is AWS DMS Serverless billed in 2026?", "You set min/max DMS Capacity Units (1 DCU = 2 GB RAM). Single-AZ DCUs cost ~$0.082/DCU-hour and Multi-AZ costs ~$0.164/DCU-hour in us-east-1. Idle time scales down to your minimum DCU rather than absolute zero."),
+            ("When is instance-based DMS cheaper than DMS Serverless?", "For steady, 24/7 continuous CDC pipelines running 6+ months, a right-sized fixed instance (like dms.c6i.large at ~$0.119/hr or dms.r6i.large at ~$0.176/hr) eligible for Database Savings Plans beats high-DCU Serverless."),
+            ("Does a stopped DMS replication task still bill?", "With instance-based DMS, yes — you pay the full hourly instance fee as long as the replication instance exists, even when tasks are stopped.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="dmsInst">Provisioned DMS Instance Class (us-east-1 Single-AZ base)</label>
+            <select id="dmsInst" class="input" onchange="calcDms()">
+              <option value="0.119">dms.c6i.large (2 vCPU · 4 GB · $0.119/hr)</option>
+              <option value="0.176" selected>dms.r6i.large (2 vCPU · 16 GB · $0.176/hr)</option>
+              <option value="0.353">dms.r6i.xlarge (4 vCPU · 32 GB · $0.353/hr)</option>
+            </select>
+            <label class="lbl" for="dmsDcu">Avg Active DMS Serverless DCUs (during peak/active hours)</label>
+            <input id="dmsDcu" type="number" class="input" value="4" min="1" step="1" oninput="calcDms()">
+            <label class="lbl" for="dmsHrs">Active Replication Hours / Month (out of 730 hrs)</label>
+            <input id="dmsHrs" type="number" class="input" value="200" min="1" max="730" oninput="calcDms()">
+            <label class="lbl" for="dmsAz">Deployment Mode</label>
+            <select id="dmsAz" class="input" onchange="calcDms()">
+              <option value="1">Single-AZ (1×)</option>
+              <option value="2">Multi-AZ HA (2×)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly AWS DMS Cost Comparison (us-east-1)</div>
+            <div id="dmsOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcDms(){
+          const instHr = Number(document.getElementById('dmsInst').value)||0.176;
+          const dcu = Math.max(1, Number(document.getElementById('dmsDcu').value)||1);
+          const activeHrs = Math.max(1, Math.min(730, Number(document.getElementById('dmsHrs').value)||1));
+          const mult = Number(document.getElementById('dmsAz').value)||1;
+          const idleHrs = 730 - activeHrs;
+
+          const instCost = instHr * mult * 730;
+          const srvCost = (activeHrs * dcu * 0.082 * mult) + (idleHrs * 1 * 0.082 * mult);
+          const diff = Math.abs(instCost - srvCost);
+          const winner = srvCost <= instCost ? 'DMS Serverless' : 'Instance-Based';
+          document.getElementById('dmsOut').innerHTML = `
+            <div class="m-row ${instCost<srvCost?'good':''}"><span>Instance-Based (730 hrs always-on · ${mult===2?'Multi-AZ':'Single-AZ'})</span><strong>$${instCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${srvCost<=instCost?'good':''}"><span>DMS Serverless (${activeHrs}h @ ${dcu} DCU + ${idleHrs}h @ 1 DCU min)</span><strong>$${srvCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Picking ${winner} ($${(diff*12).toFixed(0)}/yr)</span><strong>$${diff.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcDms);
+        </script>
+        """
     }
 ]
 
