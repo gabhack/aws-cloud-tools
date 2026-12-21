@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 80 Live Interactive Tools
+## 83 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -83,6 +83,9 @@
 78. **[AWS FSx Lustre vs FSx ONTAP vs Amazon EFS Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-fsx-lustre-vs-fsx-ontap-vs-efs-calculator/)** — Compare monthly AWS shared file storage costs across Amazon EFS Standard/IA/Elastic ($0.30/GB + $0.03–$0.06/GB R/W), FSx for Lustre Intelligent-Tiering/SSD, and FSx for NetApp ONTAP (SSD + Capacity Pool + throughput).
 79. **[AWS EMR on EC2 vs EMR Serverless vs Glue Flex Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-emr-ec2-vs-emr-serverless-vs-glue-flex-calculator/)** — Compare monthly Apache Spark & ETL costs across AWS EMR on EC2 (Spot vs On-Demand + EMR fee), EMR Serverless (vCPU-hr + GB-hr), and AWS Glue Standard ($0.44/DPU-hr) vs Glue Flex (~34% off).
 80. **[AWS CodeBuild vs GitHub Actions Runners Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-codebuild-vs-github-actions-runners-calculator/)** — Compare monthly CI/CD build costs between AWS CodeBuild ARM64 ($0.0034/min) / x64 ($0.005/min, 100 free mins) and GitHub Actions hosted runners ($0.005/min ARM64, $0.006/min x64).
+81. **[HCP Terraform RUM vs Spacelift vs OpenTofu Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/hcp-terraform-rum-vs-spacelift-vs-opentofu-calculator/)** — Calculate Infrastructure-as-Code orchestration bills: HCP Terraform Resources Under Management ($0.10/$0.47/$0.99/resource/mo, 500 free), Spacelift (~$399/mo starter concurrency), and OpenTofu self-hosted ($0 license).
+82. **[Datadog vs AWS CloudWatch vs Grafana Cloud Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/datadog-vs-aws-cloudwatch-vs-grafana-cloud-cost-calculator/)** — Compare monthly observability bills across Datadog ($15/host + $5/100 custom metrics + $0.10/GB ingest + $1.70/M indexed logs), AWS CloudWatch ($0.30/metric + $0.50/GB std / $0.25 IA), and Grafana Cloud ($19 Pro + active series + Loki).
+83. **[AWS Cognito vs Auth0 vs Clerk MAU Pricing Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-cognito-vs-auth0-vs-clerk-mau-pricing-calculator/)** — Compare monthly SaaS authentication bills across AWS Cognito (Lite $0.0055 / Essentials $0.015 / Plus $0.02), Auth0 B2C/B2B ($35–$800+), and Clerk (50k free MRUs + $25 Pro + $0.02/MRU).
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)

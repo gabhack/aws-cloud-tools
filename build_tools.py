@@ -4926,6 +4926,186 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcCi);
         </script>
         """
+    },
+    {
+        "slug": "hcp-terraform-rum-vs-spacelift-vs-opentofu-calculator",
+        "short": "HCP Terraform RUM vs Spacelift vs OpenTofu",
+        "title": "HCP Terraform RUM Pricing vs Spacelift vs Self-Hosted OpenTofu Calculator (2026)",
+        "desc": "Calculate Infrastructure-as-Code orchestration bills: HCP Terraform Resources Under Management ($0.10/$0.47/$0.99/resource/mo, 500 free), Spacelift (~$399/mo starter concurrency), and OpenTofu self-hosted ($0 license).",
+        "badge": "IAC & DEVOPS FINOPS",
+        "h1": "HCP Terraform RUM vs Spacelift vs OpenTofu Cost Calculator",
+        "lead": "HCP Terraform bills per managed resource (even individual security group rules & IAM attachments!). At 5,000 resources on Standard ($0.47/RUM), you pay $2,350/mo vs $0 license on self-hosted OpenTofu. Model your exact IaC bill.",
+        "cta_text": "Deploy zero-lock-in Terraform / OpenTofu ECS Fargate ARM64 infrastructure via GitHub Actions OIDC:",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Clone Terraform AI SaaS Starter (MIT) →",
+        "faqs": [
+            ("What counts as a Resource Under Management (RUM) in HCP Terraform?", "Every mode=\"managed\" object inside your Terraform state file — including tiny IAM policy attachments, DNS records, and security group rules — counts toward peak hourly RUM billing. The Free tier covers 500 resources; Essentials is $0.10, Standard is $0.47, and Premium is $0.99 per resource/month."),
+            ("Why does Spacelift beat HCP Terraform for large fine-grained repos?", "Spacelift prices by worker concurrency and tier packages (starting around ~$399/mo) instead of counting managed resources, so splitting infrastructure into 20,000 tiny modules does not spike your bill."),
+            ("How much does self-hosted OpenTofu cost?", "OpenTofu (MPL 2.0, Linux Foundation/CNCF) has $0 software license cost for unlimited resources and runs. You pay only for CI/CD runner compute (e.g., GitHub Actions / CodeBuild / Atlantis) and S3 state storage.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="iacRum">Total Managed Resources (RUM across all state files)</label>
+            <input id="iacRum" type="number" class="input" value="3000" min="1" oninput="calcIac()">
+            <label class="lbl" for="iacTier">HCP Terraform Tier</label>
+            <select id="iacTier" class="input" onchange="calcIac()">
+              <option value="0.10">Essentials ($0.10 /resource/mo · 500 free)</option>
+              <option value="0.47" selected>Standard ($0.47 /resource/mo · policy/drift/audit)</option>
+              <option value="0.99">Premium ($0.99 /resource/mo · SSO/self-service)</option>
+            </select>
+            <label class="lbl" for="iacCi">Self-Hosted OpenTofu CI Runner + S3 Cost ($/mo)</label>
+            <input id="iacCi" type="number" class="input" value="35" min="0" oninput="calcIac()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly IaC Orchestration Cost Comparison (2026)</div>
+            <div id="iacOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcIac(){
+          const rum = Math.max(1, Number(document.getElementById('iacRum').value)||1);
+          const rate = Number(document.getElementById('iacTier').value)||0.47;
+          const ci = Math.max(0, Number(document.getElementById('iacCi').value)||0);
+
+          const hcp = Math.max(0, rum - 500) * rate;
+          const space = rum <= 500 ? 0 : (rum <= 10000 ? 399 : 899);
+          const tofu = ci;
+
+          const best = Math.min(hcp, space, tofu);
+          const save = Math.max(0, hcp - tofu);
+          document.getElementById('iacOut').innerHTML = `
+            <div class="m-row ${hcp===best?'good':''}"><span>HCP Terraform (${rum.toLocaleString()} RUM · 500 free @ $${rate.toFixed(2)})</span><strong>$${hcp.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${space===best?'good':''}"><span>Spacelift (concurrency tier est. · zero RUM penalty)</span><strong>$${space.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${tofu===best?'good':''}"><span>OpenTofu Self-Hosted + GitHub Actions/Atlantis ($0 license)</span><strong>$${tofu.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Switching HCP → OpenTofu ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcIac);
+        </script>
+        """
+    },
+    {
+        "slug": "datadog-vs-aws-cloudwatch-vs-grafana-cloud-cost-calculator",
+        "short": "Datadog vs CloudWatch vs Grafana",
+        "title": "Datadog vs AWS CloudWatch vs Grafana Cloud Pricing Calculator (2026)",
+        "desc": "Compare monthly observability bills across Datadog ($15/host + $5/100 custom metrics + $0.10/GB ingest + $1.70/M indexed logs), AWS CloudWatch ($0.30/metric + $0.50/GB std / $0.25 IA), and Grafana Cloud ($19 Pro + active series + Loki).",
+        "badge": "OBSERVABILITY FINOPS",
+        "h1": "Datadog vs AWS CloudWatch vs Grafana Cloud Cost Calculator",
+        "lead": "High-cardinality custom metrics and log indexing turn observability into 15%–30% of a cloud bill. Compare Datadog, AWS CloudWatch (Standard vs IA logs), and Grafana Cloud side by side.",
+        "cta_text": "Cut CloudWatch Logs 50% (INFREQUENT_ACCESS) & audit AWS waste locally in 30 seconds:",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("Why do Datadog bills spike unexpectedly?", "Datadog Infrastructure Pro starts at $15/host/mo (annual) with 100 custom metrics/host included, then bills ~$5 per 100 extra custom metrics/mo. On logs, ingestion is cheap ($0.10/GB) but indexing costs ~$1.70 per million events (15-day retention)."),
+            ("How does AWS CloudWatch compare for logs and metrics?", "CloudWatch has no platform/host fee and free basic metrics, but charges $0.30/custom metric/mo (first 10k) and $0.50/GB Standard log ingestion — dropping 50% to $0.25/GB with Infrequent Access logs."),
+            ("When is Grafana Cloud cheapest?", "Grafana Cloud Pro ($19/mo base) includes 10,000 active Prometheus series and 50 GB Loki logs, billing ~$6.50/1k extra active series and ~$0.40/GB written logs — great for OpenTelemetry/Prometheus teams that enforce clean label cardinality.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="obHosts">Production Hosts / Nodes</label>
+            <input id="obHosts" type="number" class="input" value="25" min="1" oninput="calcObs()">
+            <label class="lbl" for="obMetrics">Total Custom Metrics / Active Series</label>
+            <input id="obMetrics" type="number" class="input" value="4000" min="0" oninput="calcObs()">
+            <label class="lbl" for="obLogGb">Monthly Log Ingestion (GB / month)</label>
+            <input id="obLogGb" type="number" class="input" value="300" min="0" oninput="calcObs()">
+            <label class="lbl" for="obIdxM">Datadog Indexed Log Events (Millions / mo, ~1M ≈ 1–2 GB)</label>
+            <input id="obIdxM" type="number" class="input" value="150" min="0" oninput="calcObs()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Observability Cost Comparison (2026)</div>
+            <div id="obOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcObs(){
+          const hosts = Math.max(1, Number(document.getElementById('obHosts').value)||1);
+          const metrics = Math.max(0, Number(document.getElementById('obMetrics').value)||0);
+          const logGb = Math.max(0, Number(document.getElementById('obLogGb').value)||0);
+          const idxM = Math.max(0, Number(document.getElementById('obIdxM').value)||0);
+
+          const ddExtraM = Math.max(0, metrics - hosts * 100);
+          const datadog = hosts * 15 + (ddExtraM / 100) * 5 + logGb * 0.10 + idxM * 1.70;
+          const cwStd = Math.max(0, metrics - 10) * 0.30 + logGb * 0.50 + logGb * 0.03;
+          const cwIa = Math.max(0, metrics - 10) * 0.30 + logGb * 0.25 + logGb * 0.03;
+          const graf = 19 + Math.max(0, metrics - 10000) / 1000 * 6.50 + Math.max(0, logGb - 50) * 0.40;
+
+          const best = Math.min(datadog, cwStd, cwIa, graf);
+          const worst = Math.max(datadog, cwStd, cwIa, graf);
+          const save = Math.max(0, worst - best);
+          document.getElementById('obOut').innerHTML = `
+            <div class="m-row ${datadog===best?'good':''}"><span>Datadog Pro (${hosts} hosts + ${ddExtraM.toLocaleString()} extra metrics + ${idxM}M idx logs)</span><strong>$${datadog.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${cwStd===best?'good':''}"><span>AWS CloudWatch Standard ($0.30/metric + $0.50/GB logs)</span><strong>$${cwStd.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${cwIa===best?'good':''}"><span>AWS CloudWatch IA Logs ($0.30/metric + $0.25/GB logs)</span><strong>$${cwIa.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${graf===best?'good':''}"><span>Grafana Cloud Pro ($19 base + series + Loki logs)</span><strong>$${graf.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Picking Lowest-Cost Stack ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcObs);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-cognito-vs-auth0-vs-clerk-mau-pricing-calculator",
+        "short": "Cognito vs Auth0 vs Clerk MAU",
+        "title": "AWS Cognito vs Auth0 vs Clerk MAU/MRU Pricing Calculator (2026)",
+        "desc": "Compare monthly SaaS authentication bills across AWS Cognito (Lite $0.0055 / Essentials $0.015 / Plus $0.02), Auth0 B2C/B2B ($35–$800+), and Clerk (50k free MRUs + $25 Pro + $0.02/MRU).",
+        "badge": "SAAS AUTH & FINOPS",
+        "h1": "AWS Cognito vs Auth0 vs Clerk MAU Pricing Calculator",
+        "lead": "Picking the wrong auth provider can add $1,000+/month before your SaaS even turns profitable. Compare AWS Cognito (Lite, Essentials, Plus), Auth0, and Clerk at any active-user volume.",
+        "cta_text": "Launch your AWS AI SaaS backend cleanly on Graviton Fargate + Bedrock Prompt Caching:",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Clone AWS AI SaaS Terraform Starter (MIT) →",
+        "faqs": [
+            ("What are AWS Cognito's 2026 pricing tiers?", "New Cognito pools get 10,000 free MAUs on Lite ($0.0055/MAU after) and Essentials ($0.015/MAU after, includes passkeys & managed login). Plus (adaptive threat protection) charges $0.02/MAU from user #1 with no free tier."),
+            ("How does Clerk's 50,000 free user tier work?", "Clerk measures Monthly Retained Users (MRUs) and includes up to 50,000 free MRUs; Pro starts at $25/mo with ~$0.02 per extra MRU beyond included allowances, plus optional B2B SSO add-ons."),
+            ("Why do Auth0 costs jump sharply in B2B SaaS?", "Auth0 B2C is free up to 25,000 MAUs, but custom domains, B2B Organizations, and SAML SSO push startups onto paid Essentials/Professional plans ($150 to $800+/mo floor, scaling rapidly past 10k MAUs).")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="auUsers">Monthly Active Users (MAU / MRU)</label>
+            <input id="auUsers" type="number" class="input" value="50000" min="0" oninput="calcAuth()">
+            <label class="lbl" for="auType">App Type</label>
+            <select id="auType" class="input" onchange="calcAuth()">
+              <option value="b2c">B2C (Standard email/social login)</option>
+              <option value="b2b">B2B SaaS (Organizations / SAML SSO)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Estimated Monthly Authentication Cost (2026)</div>
+            <div id="auOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcAuth(){
+          const u = Math.max(0, Number(document.getElementById('auUsers').value)||0);
+          const b2b = document.getElementById('auType').value === 'b2b';
+
+          const cogLite = Math.max(0, u - 10000) * 0.0055;
+          const cogEss = Math.max(0, u - 10000) * 0.015;
+          const cogPlus = u * 0.02;
+          const clerk = (u <= 50000 && !b2b) ? 0 : (25 + Math.max(0, u - 50000) * 0.02 + (b2b ? 100 : 0));
+          let auth0 = 0;
+          if (!b2b) auth0 = u <= 25000 ? 0 : (u <= 50000 ? 700 : 700 + Math.ceil((u-50000)/10000)*250);
+          else auth0 = u <= 1000 ? 150 : (u <= 10000 ? 800 : 800 + Math.ceil((u-10000)/10000)*450);
+
+          const best = Math.min(cogLite, cogEss, clerk, auth0);
+          const worst = Math.max(cogEss, cogPlus, clerk, auth0);
+          const save = Math.max(0, worst - best);
+          document.getElementById('auOut').innerHTML = `
+            <div class="m-row ${cogLite===best?'good':''}"><span>AWS Cognito Lite (${u.toLocaleString()} MAU · 10k free)</span><strong>$${cogLite.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${cogEss===best?'good':''}"><span>AWS Cognito Essentials (passkeys · 10k free)</span><strong>$${cogEss.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>AWS Cognito Plus (threat protection · 0 free)</span><strong>$${cogPlus.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${clerk===best?'good':''}"><span>Clerk (50k free MRU + Pro/B2B est.)</span><strong>$${clerk.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${auth0===best?'good':''}"><span>Auth0 by Okta (${b2b?'B2B':'B2C'} est.)</span><strong>$${auth0.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Picking Optimal Provider ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcAuth);
+        </script>
+        """
     }
 ]
 
