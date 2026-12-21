@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 83 Live Interactive Tools
+## 85 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -86,6 +86,8 @@
 81. **[HCP Terraform RUM vs Spacelift vs OpenTofu Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/hcp-terraform-rum-vs-spacelift-vs-opentofu-calculator/)** — Calculate Infrastructure-as-Code orchestration bills: HCP Terraform Resources Under Management ($0.10/$0.47/$0.99/resource/mo, 500 free), Spacelift (~$399/mo starter concurrency), and OpenTofu self-hosted ($0 license).
 82. **[Datadog vs AWS CloudWatch vs Grafana Cloud Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/datadog-vs-aws-cloudwatch-vs-grafana-cloud-cost-calculator/)** — Compare monthly observability bills across Datadog ($15/host + $5/100 custom metrics + $0.10/GB ingest + $1.70/M indexed logs), AWS CloudWatch ($0.30/metric + $0.50/GB std / $0.25 IA), and Grafana Cloud ($19 Pro + active series + Loki).
 83. **[AWS Cognito vs Auth0 vs Clerk MAU Pricing Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-cognito-vs-auth0-vs-clerk-mau-pricing-calculator/)** — Compare monthly SaaS authentication bills across AWS Cognito (Lite $0.0055 / Essentials $0.015 / Plus $0.02), Auth0 B2C/B2B ($35–$800+), and Clerk (50k free MRUs + $25 Pro + $0.02/MRU).
+84. **[AWS S3 vs Cloudflare R2 vs Backblaze B2 Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-s3-vs-cloudflare-r2-vs-backblaze-b2-egress-calculator/)** — Compare monthly object storage & bandwidth bills across AWS S3 ($0.023/GB + $0.09/GB egress), Cloudflare R2 ($0.015–$0.0185/GB + $0.00 egress), and Backblaze B2 ($0.00695/GB + 3× free egress).
+85. **[Supabase Pro vs Neon Serverless vs AWS RDS PostgreSQL Calculator](https://gabhack.github.io/aws-cloud-tools/tools/supabase-pro-vs-neon-postgres-vs-aws-rds-calculator/)** — Compare monthly Postgres hosting bills across Supabase Pro ($25 base w/ Auth/Storage/100k MAU), Neon Serverless ($0.106/CU-hr w/ scale-to-zero + $0.35/GB), and AWS RDS PostgreSQL (Single/Multi-AZ + gp3).
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)

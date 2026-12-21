@@ -5106,6 +5106,136 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcAuth);
         </script>
         """
+    },
+    {
+        "slug": "aws-s3-vs-cloudflare-r2-vs-backblaze-b2-egress-calculator",
+        "short": "S3 vs Cloudflare R2 vs Backblaze B2",
+        "title": "AWS S3 vs Cloudflare R2 ($0 Egress) vs Backblaze B2 Cost Calculator (2026)",
+        "desc": "Compare monthly object storage & bandwidth bills across AWS S3 ($0.023/GB + $0.09/GB egress), Cloudflare R2 ($0.015–$0.0185/GB + $0.00 egress), and Backblaze B2 ($0.00695/GB + 3× free egress).",
+        "badge": "OBJECT STORAGE & EGRESS FINOPS",
+        "h1": "AWS S3 vs Cloudflare R2 vs Backblaze B2 Cost Calculator",
+        "lead": "Serving 10 TB/month from AWS S3 costs ~$900 in internet egress alone — versus $0.00 egress on Cloudflare R2 and ~$0.00 on Backblaze B2 (up to 3× stored data). Calculate your exact monthly savings.",
+        "cta_text": "Eliminate hidden AWS egress, NAT Gateway & S3 waste in your repositories:",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("Does Cloudflare R2 really charge $0.00 for internet egress?", "Yes. Cloudflare R2 eliminates data transfer out (bandwidth) fees entirely at any volume. Standard storage is $0.0185/GB-month for new pay-as-you-go accounts ($0.015/GB grandfathered), with zero surprise egress bills."),
+            ("How does Backblaze B2 free 3× egress work?", "Backblaze B2 stores data at ~$6.95/TB-month ($0.00695/GB) and includes free outbound bandwidth up to 3× your average monthly stored volume; overages cost just $0.01/GB (9× cheaper than AWS S3)."),
+            ("When is staying on AWS S3 still cheaper?", "When data stays inside the same AWS Region (EC2, ECS, Lambda, Redshift, Snowflake same-region) where S3 transfer is $0.00/GB, or when leveraging S3 Glacier Deep Archive ($0.00099/GB-mo) for cold compliance archives.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="objTb">Average Data Stored (TB)</label>
+            <input id="objTb" type="number" class="input" value="2" min="0.1" step="0.5" oninput="calcObj()">
+            <label class="lbl" for="objEgressTb">Monthly Internet Egress / Downloads (TB)</label>
+            <input id="objEgressTb" type="number" class="input" value="10" min="0" step="0.5" oninput="calcObj()">
+            <label class="lbl" for="objR2Rate">Cloudflare R2 Storage Rate</label>
+            <select id="objR2Rate" class="input" onchange="calcObj()">
+              <option value="0.0185" selected>$0.0185 /GB-mo (New Standard PAYG)</option>
+              <option value="0.0150">$0.0150 /GB-mo (Grandfathered Rate)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Object Storage + Egress Comparison (2026)</div>
+            <div id="objOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcObj(){
+          const stTb = Math.max(0.1, Number(document.getElementById('objTb').value)||0.1);
+          const egTb = Math.max(0, Number(document.getElementById('objEgressTb').value)||0);
+          const r2Rate = Number(document.getElementById('objR2Rate').value)||0.0185;
+          const stGb = stTb * 1024;
+          const egGb = egTb * 1024;
+
+          const s3St = stGb * 0.023;
+          const s3Eg = Math.max(0, egGb - 100) * 0.09;
+          const s3Tot = s3St + s3Eg;
+
+          const r2Tot = stGb * r2Rate;
+
+          const b2St = stGb * 0.00695;
+          const b2Eg = Math.max(0, egGb - stGb * 3) * 0.01;
+          const b2Tot = b2St + b2Eg;
+
+          const best = Math.min(s3Tot, r2Tot, b2Tot);
+          const save = Math.max(0, s3Tot - best);
+          document.getElementById('objOut').innerHTML = `
+            <div class="m-row ${s3Tot===best?'good':''}"><span>AWS S3 Standard ($${s3St.toFixed(2)} storage + $${s3Eg.toFixed(2)} egress)</span><strong>$${s3Tot.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${r2Tot===best?'good':''}"><span>Cloudflare R2 ($${r2Tot.toFixed(2)} storage + $0.00 egress)</span><strong>$${r2Tot.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${b2Tot===best?'good':''}"><span>Backblaze B2 ($${b2St.toFixed(2)} storage + $${b2Eg.toFixed(2)} over-3× egress)</span><strong>$${b2Tot.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings vs AWS S3 ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcObj);
+        </script>
+        """
+    },
+    {
+        "slug": "supabase-pro-vs-neon-postgres-vs-aws-rds-calculator",
+        "short": "Supabase vs Neon vs AWS RDS",
+        "title": "Supabase Pro vs Neon Serverless Postgres vs AWS RDS PostgreSQL Calculator (2026)",
+        "desc": "Compare monthly Postgres hosting bills across Supabase Pro ($25 base w/ Auth/Storage/100k MAU), Neon Serverless ($0.106/CU-hr w/ scale-to-zero + $0.35/GB), and AWS RDS PostgreSQL (Single/Multi-AZ + gp3).",
+        "badge": "POSTGRES & SAAS FINOPS",
+        "h1": "Supabase Pro vs Neon Serverless vs AWS RDS PostgreSQL Calculator",
+        "lead": "Choosing between a bundled BaaS (Supabase Pro), scale-to-zero branching Postgres (Neon), and raw AWS RDS PostgreSQL (Single vs Multi-AZ) swings SaaS bills dramatically. Model all three side by side.",
+        "cta_text": "Deploy production FastAPI + PostgreSQL/Bedrock AI SaaS cleanly on AWS Graviton:",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Clone AWS AI SaaS Terraform Starter (MIT) →",
+        "faqs": [
+            ("What does Supabase Pro ($25/mo) include?", "Supabase Pro includes a $10 compute credit (Micro instance), 8 GB database storage ($0.125/GB after), 100,000 Auth MAUs, 100 GB file storage, 250 GB egress, Edge Functions, Realtime, and pgvector out of the box."),
+            ("When is Neon Serverless Postgres cheaper than AWS RDS?", "For spiky apps, AI agent sandboxes, staging/preview branches, or databases that idle overnight, Neon scales to zero after 5 minutes ($0 compute idle) and charges $0.106/CU-hour only while active — though storage is pricier at $0.35/GB-month."),
+            ("Why does AWS RDS Multi-AZ jump 2× in price?", "RDS Multi-AZ maintains a synchronous standby instance and mirrored gp3 volume in a second Availability Zone, doubling both hourly compute and storage fees compared to Single-AZ.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="pgGb">Database Storage Size (GB)</label>
+            <input id="pgGb" type="number" class="input" value="25" min="1" oninput="calcPg3()">
+            <label class="lbl" for="pgHrs">Active Hours / Month (730 = 24/7 · 180 = spiky/office hrs)</label>
+            <input id="pgHrs" type="number" class="input" value="300" min="1" max="730" oninput="calcPg3()">
+            <label class="lbl" for="pgSize">Compute Tier (equiv. vCPU/RAM)</label>
+            <select id="pgSize" class="input" onchange="calcPg3()">
+              <option value="1|10|0.016">Micro / Small (≤1 vCPU, 1–2 GB RAM · RDS db.t4g.micro)</option>
+              <option value="1|60|0.065" selected>Medium (1–2 vCPU, 4 GB RAM · RDS db.t4g.medium)</option>
+              <option value="2|110|0.129">Large (2 vCPU, 8 GB RAM · RDS db.t4g.large)</option>
+            </select>
+            <label class="lbl" for="pgAz">AWS RDS Availability Mode</label>
+            <select id="pgAz" class="input" onchange="calcPg3()">
+              <option value="1" selected>Single-AZ (1×)</option>
+              <option value="2">Multi-AZ Standby (2×)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly PostgreSQL Total Cost Comparison (2026)</div>
+            <div id="pg3Out" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcPg3(){
+          const gb = Math.max(1, Number(document.getElementById('pgGb').value)||1);
+          const hrs = Math.max(1, Math.min(730, Number(document.getElementById('pgHrs').value)||1));
+          const [cu, sbComp, rdsHr] = document.getElementById('pgSize').value.split('|').map(Number);
+          const azMult = Number(document.getElementById('pgAz').value)||1;
+
+          const sb = 25 + Math.max(0, sbComp - 10) + Math.max(0, gb - 8) * 0.125;
+          const neon = (cu * hrs * 0.106) + (gb * 0.35);
+          const rds = (rdsHr * 730 * azMult) + (gb * 0.115 * azMult);
+
+          const best = Math.min(sb, neon, rds);
+          const worst = Math.max(sb, neon, rds);
+          const save = Math.max(0, worst - best);
+          document.getElementById('pg3Out').innerHTML = `
+            <div class="m-row ${sb===best?'good':''}"><span>Supabase Pro ($25 base incl. Auth/Storage + compute/GB)</span><strong>$${sb.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${neon===best?'good':''}"><span>Neon Serverless (${cu} CU × ${hrs}h @ $0.106 + ${gb} GB @ $0.35)</span><strong>$${neon.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${rds===best?'good':''}"><span>AWS RDS PostgreSQL (${azMult===2?'Multi-AZ':'Single-AZ'} · 730h + gp3)</span><strong>$${rds.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Picking Lowest-Cost Postgres ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcPg3);
+        </script>
+        """
     }
 ]
 
