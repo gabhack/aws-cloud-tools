@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 77 Live Interactive Tools
+## 80 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -80,6 +80,9 @@
 75. **[AWS Backup vs EBS Snapshots vs S3 Glacier Deep Archive Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-backup-vs-ebs-snapshots-vs-glacier-deep-archive-calculator/)** — Compare monthly warm & cold retention costs across AWS Backup (incl. new S3 low-cost warm tier ~30% off), EBS Snapshots Standard ($0.05/GB) vs Archive ($0.0125/GB), and S3 Glacier Deep Archive ($0.00099/GB).
 76. **[AWS Direct Connect vs Site-to-Site VPN vs Cloud WAN Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-direct-connect-vs-site-to-site-vpn-vs-cloud-wan-calculator/)** — Compare monthly hybrid networking costs across AWS Site-to-Site VPN ($0.05/hr + $0.09/GB egress), Direct Connect 1G/10G ($0.30–$2.25/hr + $0.02/GB egress), and AWS Cloud WAN ($0.50/hr CNE + $0.02/GB).
 77. **[AWS DMS Serverless vs Instance-Based Replication Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-dms-serverless-vs-instance-replication-calculator/)** — Compare monthly AWS Database Migration Service (DMS) costs between DMS Serverless ($0.082/DCU-hr Single-AZ, $0.164 Multi-AZ) and provisioned instances (dms.c6i.large, dms.r6i.large) for CDC & one-time migrations.
+78. **[AWS FSx Lustre vs FSx ONTAP vs Amazon EFS Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-fsx-lustre-vs-fsx-ontap-vs-efs-calculator/)** — Compare monthly AWS shared file storage costs across Amazon EFS Standard/IA/Elastic ($0.30/GB + $0.03–$0.06/GB R/W), FSx for Lustre Intelligent-Tiering/SSD, and FSx for NetApp ONTAP (SSD + Capacity Pool + throughput).
+79. **[AWS EMR on EC2 vs EMR Serverless vs Glue Flex Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-emr-ec2-vs-emr-serverless-vs-glue-flex-calculator/)** — Compare monthly Apache Spark & ETL costs across AWS EMR on EC2 (Spot vs On-Demand + EMR fee), EMR Serverless (vCPU-hr + GB-hr), and AWS Glue Standard ($0.44/DPU-hr) vs Glue Flex (~34% off).
+80. **[AWS CodeBuild vs GitHub Actions Runners Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-codebuild-vs-github-actions-runners-calculator/)** — Compare monthly CI/CD build costs between AWS CodeBuild ARM64 ($0.0034/min) / x64 ($0.005/min, 100 free mins) and GitHub Actions hosted runners ($0.005/min ARM64, $0.006/min x64).
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)

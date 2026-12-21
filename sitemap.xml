@@ -312,4 +312,16 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-dms-serverless-vs-instance-replication-calculator/</loc>
     <lastmod>2026-12-20</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-fsx-lustre-vs-fsx-ontap-vs-efs-calculator/</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-emr-ec2-vs-emr-serverless-vs-glue-flex-calculator/</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/aws-codebuild-vs-github-actions-runners-calculator/</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
 </urlset>

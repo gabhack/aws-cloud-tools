@@ -4756,6 +4756,176 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcDms);
         </script>
         """
+    },
+    {
+        "slug": "aws-fsx-lustre-vs-fsx-ontap-vs-efs-calculator",
+        "short": "FSx Lustre vs ONTAP vs EFS",
+        "title": "AWS FSx for Lustre vs FSx for NetApp ONTAP vs EFS Cost Calculator (2026)",
+        "desc": "Compare monthly AWS shared file storage costs across Amazon EFS Standard/IA/Elastic ($0.30/GB + $0.03–$0.06/GB R/W), FSx for Lustre Intelligent-Tiering/SSD, and FSx for NetApp ONTAP (SSD + Capacity Pool + throughput).",
+        "badge": "AWS STORAGE & HPC FINOPS",
+        "h1": "AWS FSx Lustre vs FSx ONTAP vs Amazon EFS Calculator",
+        "lead": "Amazon EFS Standard ($0.30/GB-mo + Elastic throughput fees) gets brutally expensive at multi-TB scale, while FSx for Lustre and FSx for NetApp ONTAP tier cold data down to pennies per GB. Compare all three.",
+        "cta_text": "Pass AWS SAA-C03, SAP-C03 & DEA-C01 storage tradeoff questions effortlessly:",
+        "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=fsx-efs",
+        "cta_btn": "Unlock CloudCert Lab Pro ($19.99) →",
+        "faqs": [
+            ("Why is Amazon EFS Standard more expensive than FSx at scale?", "EFS Standard costs ~$0.30/GB-month (Multi-AZ) plus Elastic throughput ($0.03/GB read, $0.06/GB write), making it ideal for small serverless/container shares but costly for 10+ TB datasets unless aggressively tiered to EFS IA ($0.016/GB) or Archive ($0.008/GB)."),
+            ("When should I choose FSx for Lustre over EFS?", "For GPU/AI training, HPC, and analytics pipelines reading directly from S3 at massive parallel throughput, FSx for Lustre avoids EFS per-GB read/write metering and supports Intelligent-Tiering cold storage under $0.005/GB-month."),
+            ("What makes FSx for NetApp ONTAP cost-effective for enterprise NAS?", "ONTAP provides NFS, SMB, and iSCSI plus automatic cold-block tiering to its Capacity Pool (~$0.022/GB-month) and built-in compression/deduplication that often cuts effective storage footprints by 40%–60%.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="fsTb">Total Dataset Size (TB)</label>
+            <input id="fsTb" type="number" class="input" value="10" min="0.5" step="0.5" oninput="calcFs()">
+            <label class="lbl" for="fsHotPct">% Hot / Active Data (rest auto-tiers to cold/IA)</label>
+            <input id="fsHotPct" type="number" class="input" value="25" min="5" max="100" oninput="calcFs()">
+            <label class="lbl" for="fsRwTb">Monthly Data Read + Written (TB, for EFS Elastic Throughput)</label>
+            <input id="fsRwTb" type="number" class="input" value="5" min="0" step="0.5" oninput="calcFs()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Shared File Storage Cost Comparison (us-east-1)</div>
+            <div id="fsOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcFs(){
+          const tb = Math.max(0.5, Number(document.getElementById('fsTb').value)||0.5);
+          const gb = tb * 1024;
+          const hot = Math.max(5, Math.min(100, Number(document.getElementById('fsHotPct').value)||25)) / 100;
+          const rwGb = Math.max(0, Number(document.getElementById('fsRwTb').value)||0) * 1024;
+
+          const efs = (gb * hot * 0.30) + (gb * (1 - hot) * 0.016) + (rwGb * 0.04);
+          const lustre = (gb * hot * 0.14) + (gb * (1 - hot) * 0.005);
+          const ontap = (gb * hot * 0.125) + (gb * (1 - hot) * 0.022) + (128 * 0.30);
+
+          const best = Math.min(efs, lustre, ontap);
+          const worst = Math.max(efs, lustre, ontap);
+          const save = Math.max(0, worst - best);
+          document.getElementById('fsOut').innerHTML = `
+            <div class="m-row ${efs===best?'good':''}"><span>Amazon EFS (${(hot*100).toFixed(0)}% Std / ${((1-hot)*100).toFixed(0)}% IA + Elastic R/W)</span><strong>$${efs.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${lustre===best?'good':''}"><span>FSx for Lustre (Intelligent-Tiering · AI/HPC)</span><strong>$${lustre.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${ontap===best?'good':''}"><span>FSx for NetApp ONTAP (SSD + Capacity Pool + 128 MB/s)</span><strong>$${ontap.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Picking Optimal File System ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcFs);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-emr-ec2-vs-emr-serverless-vs-glue-flex-calculator",
+        "short": "EMR EC2 vs Serverless vs Glue Flex",
+        "title": "AWS EMR on EC2 (Spot/On-Demand) vs EMR Serverless vs Glue Flex Cost Calculator (2026)",
+        "desc": "Compare monthly Apache Spark & ETL costs across AWS EMR on EC2 (Spot vs On-Demand + EMR fee), EMR Serverless (vCPU-hr + GB-hr), and AWS Glue Standard ($0.44/DPU-hr) vs Glue Flex (~34% off).",
+        "badge": "AWS DATA & SPARK FINOPS",
+        "h1": "AWS EMR on EC2 vs EMR Serverless vs Glue Flex Calculator",
+        "lead": "Running nightly Spark ETL on standard AWS Glue ($0.44/DPU-hr) often costs 2×–4× more than Glue Flex (~34% off), EMR Serverless, or EMR on EC2 Spot instances (up to 70%–90% off). Compare all four.",
+        "cta_text": "Master AWS Data Engineer Associate (DEA-C01) Spark, Glue & EMR cost questions:",
+        "cta_link": "https://www.amazon.com/dp/B0GX51KRYL",
+        "cta_btn": "Get AWS DEA-C01 Practice Book ($4.99 / KU $0) →",
+        "faqs": [
+            ("How much does AWS Glue Flex save compared to Standard Glue DPUs?", "AWS Glue Standard bills $0.44 per DPU-hour (1 DPU = 4 vCPU + 16 GB RAM). Glue Flex uses spare capacity for non-urgent batch/ETL jobs at ~$0.29/DPU-hour (~34% cheaper)."),
+            ("When does EMR on EC2 Spot beat EMR Serverless?", "For long-running or large batch Spark workloads tolerant of node interruptions, EMR on EC2 with Spot Instances (plus ~15–25% EMR management fee) can slash compute costs by 55%–75% versus Serverless or standard Glue."),
+            ("When is EMR Serverless cheapest?", "For intermittent or spiky Spark jobs that run minutes to a few hours per day with zero idle cluster overhead — as long as you avoid leaving Pre-initialized capacity running 24/7.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="spDpus">Job Size in DPUs (1 DPU = 4 vCPU + 16 GB RAM)</label>
+            <input id="spDpus" type="number" class="input" value="10" min="1" oninput="calcSpark()">
+            <label class="lbl" for="spHrs">Total Spark Job Runtime / Month (Hours)</label>
+            <input id="spHrs" type="number" class="input" value="150" min="1" oninput="calcSpark()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Apache Spark &amp; ETL Compute Comparison (us-east-1)</div>
+            <div id="spOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcSpark(){
+          const dpu = Math.max(1, Number(document.getElementById('spDpus').value)||1);
+          const hrs = Math.max(1, Number(document.getElementById('spHrs').value)||1);
+          const dpuHrs = dpu * hrs;
+
+          const glueStd = dpuHrs * 0.44;
+          const glueFlex = dpuHrs * 0.29;
+          const emrSrv = dpuHrs * (4 * 0.052624 + 16 * 0.0057785);
+          const emrEc2Od = dpuHrs * (0.192 + 0.048);
+          const emrEc2Spot = dpuHrs * (0.068 + 0.048);
+
+          const best = Math.min(glueStd, glueFlex, emrSrv, emrEc2Od, emrEc2Spot);
+          const save = Math.max(0, glueStd - best);
+          document.getElementById('spOut').innerHTML = `
+            <div class="m-row ${glueStd===best?'good':''}"><span>AWS Glue Standard (${dpuHrs} DPU-hrs @ $0.44)</span><strong>$${glueStd.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${glueFlex===best?'good':''}"><span>AWS Glue Flex (${dpuHrs} DPU-hrs @ $0.29 · ~34% off)</span><strong>$${glueFlex.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${emrSrv===best?'good':''}"><span>EMR Serverless (${dpu*4} vCPU + ${dpu*16} GB · zero idle)</span><strong>$${emrSrv.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${emrEc2Od===best?'good':''}"><span>EMR on EC2 On-Demand (m6i.xlarge + EMR fee)</span><strong>$${emrEc2Od.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${emrEc2Spot===best?'good':''}"><span>EMR on EC2 Spot (~65% EC2 discount + EMR fee)</span><strong>$${emrEc2Spot.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings vs Standard Glue ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcSpark);
+        </script>
+        """
+    },
+    {
+        "slug": "aws-codebuild-vs-github-actions-runners-calculator",
+        "short": "CodeBuild vs GitHub Actions",
+        "title": "AWS CodeBuild (ARM64/x64) vs GitHub Actions Hosted Runners Cost Calculator (2026)",
+        "desc": "Compare monthly CI/CD build costs between AWS CodeBuild ARM64 ($0.0034/min) / x64 ($0.005/min, 100 free mins) and GitHub Actions hosted runners ($0.005/min ARM64, $0.006/min x64).",
+        "badge": "DEVOPS & CI/CD FINOPS",
+        "h1": "AWS CodeBuild vs GitHub Actions Runners Cost Calculator",
+        "lead": "GitHub Actions bills $0.005/min on ARM64 and $0.006/min on x64 for private repos, while AWS CodeBuild ARM64 Graviton drops to $0.0034/min (~32% cheaper) with zero base seat fees. Check your monthly CI/CD bill.",
+        "cta_text": "Deploy zero-secret GitHub Actions OIDC → ECS Fargate ARM64 Graviton pipelines in minutes:",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Clone AWS AI SaaS Terraform Starter (MIT) →",
+        "faqs": [
+            ("How much cheaper is AWS CodeBuild ARM64 than GitHub Actions?", "AWS CodeBuild arm1.small (2 vCPU / 3 GB) costs $0.0034/min vs GitHub Actions ubuntu-24.04-arm (2 vCPU / 8 GB) at $0.005/min — roughly 32% cheaper per minute, plus 100 free build minutes/month."),
+            ("Are GitHub Actions runners free for public repositories?", "Yes. Standard GitHub Actions runners are 100% free for public open-source repositories; per-minute pricing applies to private repositories after your plan's included minutes/credits."),
+            ("Can I trigger AWS CodeBuild directly from GitHub Actions?", "Yes. Many teams keep GitHub Actions as the thin orchestrator using OIDC (zero static AWS keys) and offload heavy Docker ARM64 builds to AWS CodeBuild to cut CI/CD bills.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="ciMins">Monthly Private CI/CD Build Minutes</label>
+            <input id="ciMins" type="number" class="input" value="15000" min="0" oninput="calcCi()">
+            <label class="lbl" for="ciArch">Runner Architecture (2 vCPU entry tier)</label>
+            <select id="ciArch" class="input" onchange="calcCi()">
+              <option value="arm">ARM64 / Graviton (CodeBuild $0.0034 vs GH $0.0050/min)</option>
+              <option value="x64">x86_64 / x64 (CodeBuild $0.0050 vs GH $0.0060/min)</option>
+            </select>
+            <label class="lbl" for="ciFreeGh">Included Free GitHub Actions Minutes / Month (e.g. 2,000 Free / 3,000 Team)</label>
+            <input id="ciFreeGh" type="number" class="input" value="3000" min="0" oninput="calcCi()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Private CI/CD Runner Cost Comparison</div>
+            <div id="ciOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcCi(){
+          const mins = Math.max(0, Number(document.getElementById('ciMins').value)||0);
+          const arch = document.getElementById('ciArch').value;
+          const ghFree = Math.max(0, Number(document.getElementById('ciFreeGh').value)||0);
+
+          const cbRate = arch === 'arm' ? 0.0034 : 0.0050;
+          const ghRate = arch === 'arm' ? 0.0050 : 0.0060;
+
+          const cbCost = Math.max(0, mins - 100) * cbRate;
+          const ghCost = Math.max(0, mins - ghFree) * ghRate;
+          const best = Math.min(cbCost, ghCost);
+          const save = Math.abs(ghCost - cbCost);
+          const winner = cbCost <= ghCost ? 'AWS CodeBuild' : 'GitHub Actions';
+          document.getElementById('ciOut').innerHTML = `
+            <div class="m-row ${cbCost<=ghCost?'good':''}"><span>AWS CodeBuild (${arch.toUpperCase()} @ $${cbRate}/min · 100 free mins)</span><strong>$${cbCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${ghCost<cbCost?'good':''}"><span>GitHub Actions Hosted (${arch.toUpperCase()} @ $${ghRate}/min · ${ghFree.toLocaleString()} free)</span><strong>$${ghCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Picking ${winner} ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcCi);
+        </script>
+        """
     }
 ]
 
