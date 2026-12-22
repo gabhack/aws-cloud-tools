@@ -5236,6 +5236,186 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcPg3);
         </script>
         """
+    },
+    {
+        "slug": "vercel-pro-vs-cloudflare-workers-vs-aws-amplify-calculator",
+        "short": "Vercel vs Cloudflare vs Amplify",
+        "title": "Vercel Pro vs Cloudflare Workers/Pages vs AWS Amplify Gen 3 Cost Calculator (2026)",
+        "desc": "Compare monthly frontend/SSR hosting costs across Vercel Pro ($20/deploying seat + 1 TB CDN), Cloudflare Workers Paid ($5/mo base, $0 egress), and AWS Amplify Gen 3 ($0/$20/$45 flat, unlimited seats).",
+        "badge": "WEB HOSTING & EDGE FINOPS",
+        "h1": "Vercel Pro vs Cloudflare Workers vs AWS Amplify Cost Calculator",
+        "lead": "Per-seat deploying fees ($20/dev/mo on Vercel Pro) and bandwidth overages blow up fast as engineering teams grow, while Cloudflare Workers ($5 base, $0 egress) and AWS Amplify Gen 3 ($20–$45 flat) charge per account. Compare all three.",
+        "cta_text": "Cut frontend, egress & AWS backend costs with our open-core FinOps scanner:",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("How does Vercel Pro seat pricing scale?", "Vercel Pro charges $20/month per deploying team seat (viewer seats are free), bundling 1 TB Fast Data Transfer and a $20/seat flexible usage credit before metered overages kick in."),
+            ("Why is Cloudflare Workers Paid so inexpensive at high traffic?", "Cloudflare charges $5/month per account (unlimited team seats), $0.00 bandwidth/egress fees at any scale, and includes 10M requests + 30M CPU ms ($0.30/M extra requests)."),
+            ("What does AWS Amplify Gen 3 include for $20 or $45/month?", "Amplify Gen 3 has zero per-seat fees: Pro ($20/mo) and Pro Plus ($45/mo) bundle hosting, CDN, SSR compute, PostgreSQL/data APIs, and large transfer pools (up to 50 TB on Pro Plus) with hard overage caps off by default.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="whSeats">Deploying Developers (Seats)</label>
+            <input id="whSeats" type="number" class="input" value="8" min="1" oninput="calcWeb()">
+            <label class="lbl" for="whTb">Monthly CDN Bandwidth / Egress (TB)</label>
+            <input id="whTb" type="number" class="input" value="5" min="0.1" step="0.5" oninput="calcWeb()">
+            <label class="lbl" for="whReqM">Monthly SSR / Edge Requests (Millions)</label>
+            <input id="whReqM" type="number" class="input" value="12" min="0" oninput="calcWeb()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Web Hosting &amp; Edge Cost Comparison (2026)</div>
+            <div id="whOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcWeb(){
+          const seats = Math.max(1, Number(document.getElementById('whSeats').value)||1);
+          const tb = Math.max(0.1, Number(document.getElementById('whTb').value)||0.1);
+          const reqM = Math.max(0, Number(document.getElementById('whReqM').value)||0);
+
+          const vBase = seats * 20;
+          const vExtraGb = Math.max(0, (tb - 1) * 1024) * 0.15;
+          const vercel = vBase + Math.max(0, vExtraGb - seats * 20);
+
+          const cf = 5 + Math.max(0, reqM - 10) * 0.30;
+          const amp = (tb <= 1 && reqM <= 2) ? 20 : 45;
+
+          const best = Math.min(vercel, cf, amp);
+          const save = Math.max(0, vercel - best);
+          document.getElementById('whOut').innerHTML = `
+            <div class="m-row ${vercel===best?'good':''}"><span>Vercel Pro (${seats} seats × $20 + ${tb} TB transfer est.)</span><strong>$${vercel.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${cf===best?'good':''}"><span>Cloudflare Workers Paid ($5 base · $0 egress · unlimited seats)</span><strong>$${cf.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${amp===best?'good':''}"><span>AWS Amplify Gen 3 (${amp===20?'Pro':'Pro Plus'} flat · unlimited seats)</span><strong>$${amp.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings vs Vercel Pro ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcWeb);
+        </script>
+        """
+    },
+    {
+        "slug": "upstash-redis-vs-aws-elasticache-valkey-serverless-calculator",
+        "short": "Upstash Redis vs Valkey Serverless",
+        "title": "Upstash Redis vs AWS ElastiCache Valkey Serverless Cost Calculator (2026)",
+        "desc": "Compare monthly serverless caching bills: Upstash Redis ($0.20/100k commands + $0.25/GB) vs AWS ElastiCache Valkey Serverless (100 MB floor, 33% cheaper than Redis OSS, ECPU compute).",
+        "badge": "SERVERLESS CACHING FINOPS",
+        "h1": "Upstash Redis vs AWS ElastiCache Valkey Serverless Calculator",
+        "lead": "Edge/HTTP serverless apps love Upstash Redis scale-to-zero, while VPC-native AWS workloads save ~33% switching to ElastiCache Valkey Serverless (100 MB minimum floor). Compare exact monthly spend.",
+        "cta_text": "Deploy low-cost serverless & Graviton AI SaaS stacks cleanly on AWS:",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Clone AWS AI SaaS Terraform Starter (MIT) →",
+        "faqs": [
+            ("How does Upstash Redis Pay-As-You-Go pricing work?", "Upstash offers a 250 MB free tier, then bills $0.20 per 100,000 commands and $0.25/GB-month storage — with true scale-to-zero and a built-in HTTP/REST API ideal for Cloudflare Workers, Vercel Edge, and Lambda."),
+            ("Why is ElastiCache for Valkey Serverless 33% cheaper than Redis OSS?", "Valkey Serverless drops the storage billing minimum from 1 GB (legacy Redis OSS) down to 100 MB and reduces both storage and ECPU rates by ~33%, charging 1 ECPU per KB transferred."),
+            ("When should I pick Upstash Fixed Plans or Valkey over PAYG?", "At steady high command throughput (50M+ commands/mo), Upstash PAYG ($100+) exceeds fixed plans or ElastiCache Valkey Serverless VPC-native caching.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="rdCmdM">Monthly Cache Commands (Millions)</label>
+            <input id="rdCmdM" type="number" class="input" value="20" min="0.1" step="1" oninput="calcRd()">
+            <label class="lbl" for="rdGb">Average Cached Dataset Size (GB)</label>
+            <input id="rdGb" type="number" class="input" value="1" min="0.1" step="0.1" oninput="calcRd()">
+            <label class="lbl" for="rdKb">Average Payload Size per Command (KB · affects Valkey ECPUs)</label>
+            <input id="rdKb" type="number" class="input" value="1.5" min="0.2" step="0.5" oninput="calcRd()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Serverless Cache Cost Comparison (2026)</div>
+            <div id="rdOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcRd(){
+          const cmdM = Math.max(0.1, Number(document.getElementById('rdCmdM').value)||0.1);
+          const gb = Math.max(0.1, Number(document.getElementById('rdGb').value)||0.1);
+          const kb = Math.max(0.2, Number(document.getElementById('rdKb').value)||1);
+
+          const upPayg = (cmdM * 10 * 0.20) + (gb * 0.25);
+          const upFixed = gb <= 0.25 ? 10 : (gb <= 1 ? 20 : (gb <= 5 ? 80 : 180));
+          const valkeySt = Math.max(0.1, gb) * 0.084 * 730;
+          const valkeyEcpu = (cmdM * Math.max(1, kb)) * 0.0023;
+          const valkeyTot = valkeySt + valkeyEcpu;
+
+          const best = Math.min(upPayg, upFixed, valkeyTot);
+          const worst = Math.max(upPayg, upFixed, valkeyTot);
+          const save = Math.max(0, worst - best);
+          document.getElementById('rdOut').innerHTML = `
+            <div class="m-row ${upPayg===best?'good':''}"><span>Upstash Redis PAYG (${cmdM}M cmds @ $0.20/100k + ${gb} GB)</span><strong>$${upPayg.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${upFixed===best?'good':''}"><span>Upstash Fixed Plan Est. (${gb} GB · unlimited cmds tier)</span><strong>$${upFixed.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${valkeyTot===best?'good':''}"><span>AWS ElastiCache Valkey Serverless (${Math.max(0.1,gb).toFixed(1)} GB floor + ECPUs)</span><strong>$${valkeyTot.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Picking Lowest-Cost Cache ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcRd);
+        </script>
+        """
+    },
+    {
+        "slug": "llm-api-dec-2026-openai-claude-gemini-nova-calculator",
+        "short": "Dec 2026 LLM API Pricing",
+        "title": "Dec 2026 LLM API Token Cost Calculator: OpenAI vs Claude vs Gemini vs Amazon Nova",
+        "desc": "Compare monthly LLM API bills (Dec 2026 list rates) across economy & mid-tier models: Amazon Nova Micro/2 Lite, OpenAI GPT-6 Luna/Sol, Claude Haiku/Sonnet 5.5, and Google Gemini Flash-Lite/Hydrogen — with Prompt Caching & Batch 50% off.",
+        "badge": "AI & LLM FINOPS · DEC 2026",
+        "h1": "Dec 2026 LLM API Token Cost Calculator (OpenAI · Claude · Gemini · Nova)",
+        "lead": "Routing simple classification/extraction to economy tiers (Nova Micro, Haiku 5.5, GPT-6 Luna) + enabling Prompt Caching & 50% Batch API slashes AI spend by 70%–95%. Compare Dec 2026 list pricing side by side.",
+        "cta_text": "Learn production prompt caching, MCP routing & self-hosted AI agents step by step:",
+        "cta_link": "https://www.amazon.com/dp/B0HTKF39YF",
+        "cta_btn": "Get MCP & AI Agents Handbook ($2.99 / KU $0) →",
+        "faqs": [
+            ("Which LLM API tier is cheapest per million tokens in Dec 2026?", "Among major hyperscaler APIs, Amazon Nova Micro (~$0.04 in / $0.14 out per 1M tokens) leads on raw cost, followed closely by economy models like OpenAI GPT-6 Luna and Claude Haiku 5.5 (~$0.10 in / $0.50 out) and Gemini 3.1 Flash-Lite ($0.25 / $1.50)."),
+            ("How much do Prompt Caching and Batch APIs save?", "Prompt caching cuts repeated input token costs by 75%–95% across OpenAI, Anthropic, Gemini, and Bedrock. Asynchronous Batch APIs guarantee a flat 50% discount on both input and output tokens."),
+            ("What hidden LLM cost catches teams off guard?", "Reasoning/thinking tokens on advanced reasoning models are typically invisible in final output text yet billed at the full output token rate — always track total billed output tokens.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="lmIn">Monthly Input Tokens (Millions)</label>
+            <input id="lmIn" type="number" class="input" value="100" min="1" oninput="calcLlm26()">
+            <label class="lbl" for="lmOut">Monthly Output Tokens (Millions)</label>
+            <input id="lmOut" type="number" class="input" value="25" min="1" oninput="calcLlm26()">
+            <label class="lbl" for="lmCache">% Input Tokens Served from Prompt Cache (~90% off)</label>
+            <input id="lmCache" type="number" class="input" value="50" min="0" max="95" oninput="calcLlm26()">
+            <label class="lbl" for="lmBatch">Apply Batch API (50% off async discount)?</label>
+            <select id="lmBatch" class="input" onchange="calcLlm26()">
+              <option value="1">No — Standard Real-Time API</option>
+              <option value="0.5">Yes — Batch API (50% flat discount)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Estimated Monthly LLM Bill (Dec 2026 Benchmark Rates)</div>
+            <div id="lm26Out" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcLlm26(){
+          const inM = Math.max(1, Number(document.getElementById('lmIn').value)||1);
+          const outM = Math.max(1, Number(document.getElementById('lmOut').value)||1);
+          const cachePct = Math.max(0, Math.min(95, Number(document.getElementById('lmCache').value)||0)) / 100;
+          const mult = Number(document.getElementById('lmBatch').value)||1;
+          const effIn = inM * (1 - cachePct * 0.90);
+
+          const novaMicro = (effIn * 0.04 + outM * 0.14) * mult;
+          const econLunaHaiku = (effIn * 0.10 + outM * 0.50) * mult;
+          const nova2Lite = (effIn * 0.30 + outM * 2.50) * mult;
+          const gemFlashLite = (effIn * 0.25 + outM * 1.50) * mult;
+          const midSolSonnet = (effIn * 2.00 + outM * 10.00) * mult;
+          const gemHydrogen = (effIn * 1.50 + outM * 15.00) * mult;
+
+          const save = Math.max(0, midSolSonnet - econLunaHaiku);
+          document.getElementById('lm26Out').innerHTML = `
+            <div class="m-row good"><span>Amazon Nova Micro (~$0.04 / $0.14 per 1M)</span><strong>$${novaMicro.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>GPT-6 Luna / Claude Haiku 5.5 (~$0.10 / $0.50)</span><strong>$${econLunaHaiku.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Gemini 3.1 Flash-Lite (~$0.25 / $1.50)</span><strong>$${gemFlashLite.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Amazon Nova 2 Lite (~$0.30 / $2.50)</span><strong>$${nova2Lite.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>GPT-6.1 Sol / Claude Sonnet 5.5 (~$2.00 / $10.00)</span><strong>$${midSolSonnet.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Gemini 4 Hydrogen (~$1.50 / $15.00)</span><strong>$${gemHydrogen.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Savings Routing Mid → Economy ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcLlm26);
+        </script>
+        """
     }
 ]
 

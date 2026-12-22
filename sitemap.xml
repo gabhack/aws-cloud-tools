@@ -344,4 +344,16 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/supabase-pro-vs-neon-postgres-vs-aws-rds-calculator/</loc>
     <lastmod>2026-12-21</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/vercel-pro-vs-cloudflare-workers-vs-aws-amplify-calculator/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/upstash-redis-vs-aws-elasticache-valkey-serverless-calculator/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/llm-api-dec-2026-openai-claude-gemini-nova-calculator/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
 </urlset>
