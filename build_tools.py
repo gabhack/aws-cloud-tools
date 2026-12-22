@@ -5416,6 +5416,137 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcLlm26);
         </script>
         """
+    },
+    {
+        "slug": "aws-lightsail-vs-ec2-t4g-vs-hetzner-digitalocean-calculator",
+        "short": "Lightsail vs EC2 t4g vs Hetzner vs DO",
+        "title": "AWS Lightsail vs EC2 t4g Graviton vs Hetzner vs DigitalOcean VPS Calculator (2026)",
+        "desc": "Compare monthly VPS & cloud compute bills across AWS Lightsail ($5–$80 flat w/ 1–5 TB egress), EC2 t4g Graviton (compute + EBS + IPv4 + egress), Hetzner Cloud (20 TB egress), and DigitalOcean Droplets (per-second billing).",
+        "badge": "VPS & COMPUTE FINOPS",
+        "h1": "AWS Lightsail vs EC2 t4g vs Hetzner vs DigitalOcean Calculator",
+        "lead": "EC2 t4g bills compute, EBS gp3, Public IPv4 ($3.65/mo), and egress ($0.09/GB) separately — while Lightsail, Hetzner, and DigitalOcean bundle multi-TB bandwidth into flat tiers. Compare all four side by side.",
+        "cta_text": "Deploy low-cost ARM64 Graviton SaaS infrastructure cleanly or audit idle EC2 waste:",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("Why can AWS Lightsail be cheaper than raw EC2 t4g for small apps?", "A 2 vCPU / 4 GB RAM / 80 GB SSD Lightsail bundle costs $20/mo flat including 4 TB outbound bandwidth and static IP — whereas an equivalent EC2 t4g.medium (~$24.50/mo) plus 80 GB gp3 ($6.40) plus Public IPv4 ($3.65) starts at ~$34.55/mo before any egress above 100 GB."),
+            ("When does Hetzner Cloud win on price-to-performance?", "Even after European price adjustments, Hetzner bundles up to 20 TB of outbound traffic and NVMe SSD at ~$15–$20/mo for 2 vCPU / 4 GB RAM, making it unbeatable for self-hosted n8n, MCP servers, and bandwidth-heavy side projects."),
+            ("When should I pay extra for AWS EC2 t4g over VPS providers?", "When you need native VPC peering, IAM task roles, CloudWatch/GuardDuty compliance, Savings Plans/Spot discounts, or tight private access to RDS, S3, and Amazon Bedrock.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="vpsSize">Instance Size (vCPU / RAM / SSD)</label>
+            <select id="vpsSize" class="input" onchange="calcVps()">
+              <option value="5|0.0084|40|5|6|1">1 vCPU · 1 GB RAM · 40 GB SSD (entry)</option>
+              <option value="20|0.0336|80|18|24|4" selected>2 vCPU · 4 GB RAM · 80 GB SSD (sweet spot)</option>
+              <option value="40|0.0672|160|34|48|5">4 vCPU · 8 GB RAM · 160 GB SSD (prod)</option>
+            </select>
+            <label class="lbl" for="vpsNodes">Number of Nodes</label>
+            <input id="vpsNodes" type="number" class="input" value="2" min="1" oninput="calcVps()">
+            <label class="lbl" for="vpsTb">Monthly Outbound Traffic per Node (TB)</label>
+            <input id="vpsTb" type="number" class="input" value="1" min="0" step="0.5" oninput="calcVps()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly VPS &amp; Cloud Compute Comparison (2026)</div>
+            <div id="vpsOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcVps(){
+          const [lsFlat, ec2Hr, ssdGb, hetzFlat, doFlat, incTb] = document.getElementById('vpsSize').value.split('|').map(Number);
+          const n = Math.max(1, Number(document.getElementById('vpsNodes').value)||1);
+          const tb = Math.max(0, Number(document.getElementById('vpsTb').value)||0);
+          const overTb = Math.max(0, tb - incTb);
+          const ec2OverGb = Math.max(0, tb * 1024 - 100);
+
+          const lightsail = n * (lsFlat + overTb * 1024 * 0.09);
+          const ec2 = n * (ec2Hr * 730 + ssdGb * 0.08 + 3.65) + ec2OverGb * 0.09;
+          const hetzner = n * (hetzFlat + Math.max(0, tb - 20) * 1.2);
+          const doCost = n * (doFlat + overTb * 1024 * 0.01);
+
+          const best = Math.min(lightsail, ec2, hetzner, doCost);
+          const save = Math.max(0, ec2 - best);
+          document.getElementById('vpsOut').innerHTML = `
+            <div class="m-row ${hetzner===best?'good':''}"><span>Hetzner Cloud (${n}× NVMe · 20 TB egress incl.)</span><strong>$${hetzner.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${lightsail===best?'good':''}"><span>AWS Lightsail (${n}× flat bundle · ${incTb} TB incl.)</span><strong>$${lightsail.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${doCost===best?'good':''}"><span>DigitalOcean Droplets (${n}× per-second · ${incTb} TB incl.)</span><strong>$${doCost.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${ec2===best?'good':''}"><span>AWS EC2 t4g + gp3 + IPv4 + egress</span><strong>$${ec2.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings vs Raw EC2 t4g ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcVps);
+        </script>
+        """
+    },
+    {
+        "slug": "pinecone-vs-qdrant-vs-pgvector-opensearch-serverless-calculator",
+        "short": "Pinecone vs Qdrant vs pgvector vs OpenSearch",
+        "title": "Pinecone Serverless vs Qdrant Cloud vs pgvector vs AWS OpenSearch Serverless Calculator (2026)",
+        "desc": "Compare monthly RAG vector database bills across Pinecone Serverless ($50 min + $0.33/GB + RUs/WUs), Qdrant Cloud (quantized dedicated nodes), pgvector on AWS RDS Postgres, and AWS OpenSearch Serverless (NextGen OCUs).",
+        "badge": "AI RAG & VECTOR DB FINOPS",
+        "h1": "Pinecone vs Qdrant vs pgvector vs OpenSearch Serverless Calculator",
+        "lead": "Vector database bills surprise teams via Pinecone's $50/mo floor, unquantized RAM on Qdrant/pgvector, or OpenSearch Serverless OCU floors. Model your exact RAG vector footprint & query rate.",
+        "cta_text": "Build production RAG & Bedrock Knowledge Base architectures cheaper (handbook + labs):",
+        "cta_link": "https://www.amazon.com/dp/B0HTKF39YF",
+        "cta_btn": "Get MCP & AI Agents Handbook ($2.99 / KU $0) →",
+        "faqs": [
+            ("Why does Pinecone Serverless bill at least $50/month on Standard?", "Pinecone Serverless separates storage ($0.33/GB-mo), Read Units (RUs), and Write Units (WUs), with a $50/mo minimum spend commitment on Standard production plans (free starter tier exists for dev)."),
+            ("When is pgvector on AWS RDS Postgres cheapest?", "Below ~3–5 million vectors, running pgvector inside an existing PostgreSQL RDS/Supabase instance adds $0 in new vendor minimums — you only pay incremental RAM/storage if HNSW indexes outgrow memory."),
+            ("How does Qdrant Cloud keep high-QPS RAG costs predictable?", "Qdrant Cloud bills hourly dedicated nodes with zero per-query fees. Enabling Scalar/Binary Quantization compresses vectors 4×–32× so millions of embeddings fit into far smaller, cheaper RAM nodes.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="vecM">Total Embeddings / Vectors (Millions · 1536-dim)</label>
+            <input id="vecM" type="number" class="input" value="5" min="0.1" step="0.5" oninput="calcVec()">
+            <label class="lbl" for="vecQryM">Monthly Similarity Queries (Millions)</label>
+            <input id="vecQryM" type="number" class="input" value="10" min="0.1" step="1" oninput="calcVec()">
+            <label class="lbl" for="vecUpM">Monthly Upserts / Writes (Millions)</label>
+            <input id="vecUpM" type="number" class="input" value="1" min="0" step="0.5" oninput="calcVec()">
+            <label class="lbl" for="vecQuant">Enable Qdrant Binary/Scalar Quantization (~4× RAM cut)?</label>
+            <select id="vecQuant" class="input" onchange="calcVec()">
+              <option value="1" selected>Yes — Quantized (4× smaller node)</option>
+              <option value="0">No — Full float32 vectors in RAM</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly RAG Vector Database Cost Comparison (2026)</div>
+            <div id="vecOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcVec(){
+          const m = Math.max(0.1, Number(document.getElementById('vecM').value)||0.1);
+          const qM = Math.max(0.1, Number(document.getElementById('vecQryM').value)||0.1);
+          const uM = Math.max(0, Number(document.getElementById('vecUpM').value)||0);
+          const quant = document.getElementById('vecQuant').value === '1';
+
+          const gbRaw = m * 6.0;
+          const pineconeRaw = gbRaw * 0.33 + qM * 1.25 + uM * 2.00;
+          const pinecone = Math.max(50, pineconeRaw);
+
+          const qRamGb = quant ? gbRaw / 4 : gbRaw;
+          const qdrant = Math.max(25, Math.ceil(qRamGb / 8) * 65);
+
+          const pgv = m <= 2 ? 48 : (m <= 6 ? 120 : Math.ceil(gbRaw / 16) * 145);
+          const osOcus = Math.max(1, Math.ceil(gbRaw / 18));
+          const osSrv = osOcus * 0.24 * 730 * 0.5 + gbRaw * 0.024;
+
+          const best = Math.min(pinecone, qdrant, pgv, osSrv);
+          const worst = Math.max(pinecone, qdrant, pgv, osSrv);
+          const save = Math.max(0, worst - best);
+          document.getElementById('vecOut').innerHTML = `
+            <div class="m-row ${pgv===best?'good':''}"><span>pgvector on RDS Postgres (${gbRaw.toFixed(1)} GB est. HNSW)</span><strong>$${pgv.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${qdrant===best?'good':''}"><span>Qdrant Cloud (${quant?'quantized':'float32'} · $0 per-query)</span><strong>$${qdrant.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${pinecone===best?'good':''}"><span>Pinecone Serverless ($50 min floor + RUs/WUs/GB)</span><strong>$${pinecone.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${osSrv===best?'good':''}"><span>AWS OpenSearch Serverless (NextGen est. ~${osOcus} OCU)</span><strong>$${osSrv.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Picking Optimal Vector DB ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcVec);
+        </script>
+        """
     }
 ]
 

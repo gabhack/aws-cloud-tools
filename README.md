@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 88 Live Interactive Tools
+## 90 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -91,6 +91,8 @@
 86. **[Vercel Pro vs Cloudflare Workers vs AWS Amplify Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/vercel-pro-vs-cloudflare-workers-vs-aws-amplify-calculator/)** — Compare monthly frontend/SSR hosting costs across Vercel Pro ($20/deploying seat + 1 TB CDN), Cloudflare Workers Paid ($5/mo base, $0 egress), and AWS Amplify Gen 3 ($0/$20/$45 flat, unlimited seats).
 87. **[Upstash Redis vs AWS ElastiCache Valkey Serverless Calculator](https://gabhack.github.io/aws-cloud-tools/tools/upstash-redis-vs-aws-elasticache-valkey-serverless-calculator/)** — Compare monthly serverless caching bills: Upstash Redis ($0.20/100k commands + $0.25/GB) vs AWS ElastiCache Valkey Serverless (100 MB floor, 33% cheaper than Redis OSS, ECPU compute).
 88. **[Dec 2026 LLM API Token Cost Calculator (OpenAI · Claude · Gemini · Nova)](https://gabhack.github.io/aws-cloud-tools/tools/llm-api-dec-2026-openai-claude-gemini-nova-calculator/)** — Compare monthly LLM API bills (Dec 2026 list rates) across economy & mid-tier models: Amazon Nova Micro/2 Lite, OpenAI GPT-6 Luna/Sol, Claude Haiku/Sonnet 5.5, and Google Gemini Flash-Lite/Hydrogen — with Prompt Caching & Batch 50% off.
+89. **[AWS Lightsail vs EC2 t4g vs Hetzner vs DigitalOcean Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-lightsail-vs-ec2-t4g-vs-hetzner-digitalocean-calculator/)** — Compare monthly VPS & cloud compute bills across AWS Lightsail ($5–$80 flat w/ 1–5 TB egress), EC2 t4g Graviton (compute + EBS + IPv4 + egress), Hetzner Cloud (20 TB egress), and DigitalOcean Droplets (per-second billing).
+90. **[Pinecone vs Qdrant vs pgvector vs OpenSearch Serverless Calculator](https://gabhack.github.io/aws-cloud-tools/tools/pinecone-vs-qdrant-vs-pgvector-opensearch-serverless-calculator/)** — Compare monthly RAG vector database bills across Pinecone Serverless ($50 min + $0.33/GB + RUs/WUs), Qdrant Cloud (quantized dedicated nodes), pgvector on AWS RDS Postgres, and AWS OpenSearch Serverless (NextGen OCUs).
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)
