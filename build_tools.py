@@ -5547,6 +5547,244 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcVec);
         </script>
         """
+    },
+    {
+        "slug": "posthog-vs-mixpanel-vs-amplitude-pricing-calculator",
+        "short": "PostHog vs Mixpanel vs Amplitude",
+        "title": "PostHog vs Mixpanel vs Amplitude Pricing Calculator (2026 — 1M to 20M Events)",
+        "desc": "Compare monthly product analytics & session replay costs across PostHog (1M free + step-down), Mixpanel (1M free + $0.00028/event), and Amplitude (2M free + Plus tiers).",
+        "badge": "SAAS PRODUCT ANALYTICS · FINOPS",
+        "h1": "PostHog vs Mixpanel vs Amplitude Pricing Calculator",
+        "lead": "All three platforms give startups 1M–2M monthly events for $0—but scaling from 2M to 20M events plus session replays creates wildly different monthly bills. Model your real curve here.",
+        "cta_text": "Launching a SaaS product with Terraform, Serverless AWS & AI telemetry?",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Clone Free AWS AI SaaS Starter (MIT) →",
+        "faqs": [
+            ("Which product analytics tool has the largest free tier in 2026?", "Amplitude offers 2,000,000 free monthly events and 10,000 free session replays with unlimited seats. PostHog and Mixpanel both offer 1,000,000 free monthly events (5,000 and 10,000 free session replays respectively)."),
+            ("How does PostHog differ from Mixpanel and Amplitude past 1M events?", "PostHog uses modular usage-based pricing across Analytics, Feature Flags (1M free), Experiments, and Session Replays—starting at roughly $0.00050 per event for 1M–2M events before stepping down at higher tiers. Mixpanel Growth charges roughly $0.00028 per overage event."),
+            ("Do any of these three platforms charge per team seat?", "No. PostHog, Mixpanel, and Amplitude all include unlimited team seats on their free and entry growth tiers, so billing scales strictly by event, replay, and feature-flag consumption.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="paEventsM">Monthly Tracked Events (Millions)</label>
+            <input id="paEventsM" type="number" class="input" value="5" min="0.1" step="0.5" oninput="calcPA()">
+            <label class="lbl" for="paReplaysK">Monthly Session Replays (Thousands)</label>
+            <input id="paReplaysK" type="number" class="input" value="15" min="0" step="5" oninput="calcPA()">
+            <label class="lbl" for="paFlagsM">Monthly Feature Flag Requests (Millions · PostHog)</label>
+            <input id="paFlagsM" type="number" class="input" value="2" min="0" step="0.5" oninput="calcPA()">
+            <label class="lbl" for="paAnnual">Amplitude Billing Cycle</label>
+            <select id="paAnnual" class="input" onchange="calcPA()">
+              <option value="1" selected>Annual (~20% discount vs monthly)</option>
+              <option value="0">Monthly flexible</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Estimated Monthly Product Analytics Cost (2026)</div>
+            <div id="paOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcPA(){
+          const eM = Math.max(0.1, Number(document.getElementById('paEventsM').value)||0.1);
+          const repK = Math.max(0, Number(document.getElementById('paReplaysK').value)||0);
+          const flagsM = Math.max(0, Number(document.getElementById('paFlagsM').value)||0);
+          const annual = document.getElementById('paAnnual').value === '1';
+
+          // PostHog: 1M events free; 1-2M $0.00050/ev; 2-15M $0.00034/ev; >15M $0.00018/ev (est. blended)
+          let phEvents = 0;
+          if(eM > 1){
+            const t1 = Math.min(eM - 1, 1);
+            const t2 = Math.min(Math.max(0, eM - 2), 13);
+            const t3 = Math.max(0, eM - 15);
+            phEvents = t1 * 500 + t2 * 340 + t3 * 180;
+          }
+          const phReplays = Math.max(0, repK - 5) * 5.0; // ~$0.005/recording -> $5/1k
+          const phFlags = Math.max(0, flagsM - 1) * 100; // ~$0.0001/req -> $100/M
+          const phTotal = phEvents + phReplays + phFlags;
+
+          // Mixpanel: 1M events free; ~$0.00028/ev ($280/M) overage; 10k replays free then ~$4/1k
+          const mpEvents = Math.max(0, eM - 1) * 280;
+          const mpReplays = Math.max(0, repK - 10) * 4.0;
+          const mpTotal = mpEvents + mpReplays;
+
+          // Amplitude Plus: 2M events free; 3M ~$75/mo ann ($90 mo), 5M ~$225 ($281), 10M ~$576 ($720)
+          let ampBase = 0;
+          if(eM > 2 && eM <= 3) ampBase = (eM - 2) * 75;
+          else if(eM > 3 && eM <= 5) ampBase = 75 + (eM - 3) * 75;
+          else if(eM > 5 && eM <= 10) ampBase = 225 + (eM - 5) * 70.2;
+          else if(eM > 10) ampBase = 576 + (eM - 10) * 52;
+          if(!annual) ampBase *= 1.25;
+          const ampReplays = Math.max(0, repK - 10) * 4.5;
+          const ampTotal = ampBase + ampReplays;
+
+          const best = Math.min(phTotal, mpTotal, ampTotal);
+          const worst = Math.max(phTotal, mpTotal, ampTotal);
+          const save = Math.max(0, worst - best);
+          document.getElementById('paOut').innerHTML = `
+            <div class="m-row ${ampTotal===best?'good':''}"><span>Amplitude (2M free + 10k replays · ${annual?'annual':'monthly'})</span><strong>$${ampTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${mpTotal===best?'good':''}"><span>Mixpanel (1M free + $0.00028/ev + 10k replays)</span><strong>$${mpTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${phTotal===best?'good':''}"><span>PostHog (1M free + replays + feature flags)</span><strong>$${phTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Annual Savings vs Highest Option</span><strong>$${(save*12).toFixed(0)} /yr ($${save.toFixed(2)}/mo)</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcPA);
+        </script>
+        """
+    },
+    {
+        "slug": "temporal-cloud-vs-aws-step-functions-calculator",
+        "short": "Temporal Cloud vs Step Functions",
+        "title": "Temporal Cloud vs AWS Step Functions (Standard & Express) Cost Calculator (2026)",
+        "desc": "Compare monthly durable workflow orchestration costs across Temporal Cloud ($50/M actions step-down + GB-hr storage), AWS Step Functions Standard ($25/M transitions), and Express ($1/M requests).",
+        "badge": "DURABLE EXECUTION · AI AGENTS",
+        "h1": "Temporal Cloud vs AWS Step Functions Cost Calculator",
+        "lead": "Orchestrating multi-step AI agents, payment sagas, or ETL retries? Compare Temporal Cloud Actions + Storage against AWS Step Functions Standard state transitions and Express request/duration billing.",
+        "cta_text": "Learn how to build durable production AI agents & MCP workflows:",
+        "cta_link": "https://www.amazon.com/dp/B0HTKF39YF",
+        "cta_btn": "Get MCP & AI Agents Handbook ($2.99 / KU $0) →",
+        "faqs": [
+            ("How does Temporal Cloud billing differ from AWS Step Functions?", "Temporal Cloud bills per Action (workflow starts, signals, timers, activity heartbeats—typically $50/M on entry PAYG stepping down toward $25/M at volume) plus active/retained GB-hour storage. Step Functions Standard bills a flat $25/M state transitions with zero duration cost, while Express bills $1/M requests plus GB-second duration."),
+            ("When is AWS Step Functions Express dramatically cheaper?", "For high-volume, short-lived workflows under 5 minutes (event enrichment, fan-out, webhook routing), Step Functions Express eliminates per-transition fees and frequently cuts orchestration spend by 80%–90%+ compared to Standard or Temporal Cloud."),
+            ("When does Temporal Cloud justify its higher per-action cost?", "When complex agentic loops, long-running human-in-the-loop approvals, or multi-cloud microservices benefit from writing durable code natively in Python/TypeScript/Go (worker replays are free!) instead of maintaining JSON Amazon States Language definitions.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="tcRunsM">Monthly Workflow Runs (Millions)</label>
+            <input id="tcRunsM" type="number" class="input" value="2" min="0.01" step="0.5" oninput="calcTC()">
+            <label class="lbl" for="tcSteps">Avg State Transitions / Actions per Workflow</label>
+            <input id="tcSteps" type="number" class="input" value="10" min="1" step="1" oninput="calcTC()">
+            <label class="lbl" for="tcDurSec">Avg Workflow Execution Duration (Seconds · Express &lt;=300s)</label>
+            <input id="tcDurSec" type="number" class="input" value="4" min="0.1" step="0.5" oninput="calcTC()">
+            <label class="lbl" for="tcMemMb">Step Functions Express Memory (MB · 64 MB min)</label>
+            <select id="tcMemMb" class="input" onchange="calcTC()">
+              <option value="64" selected>64 MB (minimum billed)</option>
+              <option value="128">128 MB</option>
+              <option value="256">256 MB</option>
+            </select>
+            <label class="lbl" for="tcActiveGb">Temporal Active + Retained Storage (GB-month avg)</label>
+            <input id="tcActiveGb" type="number" class="input" value="2" min="0" step="1" oninput="calcTC()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Workflow Orchestration Cost (2026)</div>
+            <div id="tcOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcTC(){
+          const runsM = Math.max(0.01, Number(document.getElementById('tcRunsM').value)||0.01);
+          const steps = Math.max(1, Number(document.getElementById('tcSteps').value)||1);
+          const durSec = Math.max(0.1, Number(document.getElementById('tcDurSec').value)||0.1);
+          const memGb = Number(document.getElementById('tcMemMb').value) / 1024;
+          const activeGb = Math.max(0, Number(document.getElementById('tcActiveGb').value)||0);
+
+          const totalUnitsM = runsM * steps;
+          // Temporal Cloud: $50/M up to 5M, $40/M 5-20M, $30/M 20-50M, $25/M >50M + active storage ($0.042/GB-hr)
+          const t1 = Math.min(totalUnitsM, 5);
+          const t2 = Math.min(Math.max(0, totalUnitsM - 5), 15);
+          const t3 = Math.min(Math.max(0, totalUnitsM - 20), 30);
+          const t4 = Math.max(0, totalUnitsM - 50);
+          const tcActions = t1 * 50 + t2 * 40 + t3 * 30 + t4 * 25;
+          const tcStore = activeGb * 0.042 * 730;
+          const tcTotal = tcActions + tcStore;
+
+          // Step Functions Standard: $25/M transitions (4,000 free/mo)
+          const sfStd = Math.max(0, totalUnitsM - 0.004) * 25;
+
+          // Step Functions Express: $1/M starts + $0.00001667/GB-sec (max 300s)
+          const effDur = Math.min(durSec, 300);
+          const sfExp = runsM * 1.0 + (runsM * 1e6 * effDur * memGb * 0.00001667);
+
+          const best = Math.min(tcTotal, sfStd, sfExp);
+          const worst = Math.max(tcTotal, sfStd, sfExp);
+          const save = Math.max(0, worst - best);
+          const expNote = durSec > 300 ? ' (capped: Express max 5 min!)' : '';
+          document.getElementById('tcOut').innerHTML = `
+            <div class="m-row ${sfExp===best?'good':''}"><span>AWS Step Functions Express ($1/M + GB-sec${expNote})</span><strong>$${sfExp.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${sfStd===best?'good':''}"><span>AWS Step Functions Standard (${totalUnitsM.toFixed(1)}M transitions)</span><strong>$${sfStd.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${tcTotal===best?'good':''}"><span>Temporal Cloud (${totalUnitsM.toFixed(1)}M actions + ${activeGb} GB active)</span><strong>$${tcTotal.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Picking Lowest-Cost Engine</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcTC);
+        </script>
+        """
+    },
+    {
+        "slug": "sentry-vs-datadog-apm-vs-better-stack-calculator",
+        "short": "Sentry vs Datadog APM vs Better Stack",
+        "title": "Sentry vs Datadog APM vs Better Stack Pricing Calculator (2026 Error & Log Monitoring)",
+        "desc": "Compare monthly error monitoring, APM hosts, and log ingestion costs across Sentry (Team/Business + PAYG), Datadog APM ($46/host + logs), and Better Stack (flat per-exception + GB).",
+        "badge": "OBSERVABILITY & APM · FINOPS",
+        "h1": "Sentry vs Datadog APM vs Better Stack Cost Calculator",
+        "lead": "One noisy deployment can turn metered error quotas into surprise bills. Size Sentry separately-metered quotas, Datadog per-host APM + logs, and Better Stack flat-rate Sentry-compatible monitoring.",
+        "cta_text": "Cut hidden AWS CloudWatch, Datadog & observability spend automatically:",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("Why do Sentry bills spike unexpectedly after a noisy release?", "Sentry meters Errors, Spans, Replays, and Logs as separate quotas. Team plans start around $26–$29/mo with 50,000 errors and 5 GB logs included, so an infinite retry loop can rapidly exhaust one category and trigger pay-as-you-go overages."),
+            ("How much does Datadog APM actually cost per host?", "Datadog Infrastructure Pro starts at $15/host/mo and APM Pro adds $31/host/mo—totaling $46/host/mo before log ingestion ($0.10/GB), indexed logs ($1.70/M), custom metrics, or RUM sessions."),
+            ("Can Better Stack replace Sentry SDKs without rewriting app code?", "Yes. Better Stack error tracking is Sentry-SDK compatible (you change the DSN endpoint) and bills roughly $0.000075 per exception plus $0.15/GB log ingestion and $0.08/GB retention, with telemetry access free for engineers outside on-call responder seats.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="obHosts">Production Hosts / Containers Nodes (for Datadog APM)</label>
+            <input id="obHosts" type="number" class="input" value="10" min="1" step="1" oninput="calcOB()">
+            <label class="lbl" for="obErrK">Monthly Error / Exception Events (Thousands)</label>
+            <input id="obErrK" type="number" class="input" value="300" min="5" step="50" oninput="calcOB()">
+            <label class="lbl" for="obLogGb">Monthly Log Ingestion Volume (GB)</label>
+            <input id="obLogGb" type="number" class="input" value="100" min="1" step="20" oninput="calcOB()">
+            <label class="lbl" for="obResp">On-Call Responder Seats (Better Stack ~$29/seat)</label>
+            <input id="obResp" type="number" class="input" value="2" min="0" step="1" oninput="calcOB()">
+            <label class="lbl" for="obSentryPlan">Sentry Base Plan</label>
+            <select id="obSentryPlan" class="input" onchange="calcOB()">
+              <option value="26" selected>Team ($26/mo · 50k errors, 5 GB logs, unlimited users)</option>
+              <option value="80">Business ($80/mo · SSO + longer lookback)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Estimated Monthly Error Monitoring, APM &amp; Log Spend</div>
+            <div id="obOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcOB(){
+          const hosts = Math.max(1, Number(document.getElementById('obHosts').value)||1);
+          const errK = Math.max(5, Number(document.getElementById('obErrK').value)||5);
+          const logGb = Math.max(1, Number(document.getElementById('obLogGb').value)||1);
+          const resp = Math.max(0, Number(document.getElementById('obResp').value)||0);
+          const sBase = Number(document.getElementById('obSentryPlan').value);
+
+          // Sentry: base incl 50k errors + 5 GB logs; extra errors ~$0.00034 ($0.34/1k), extra logs ~$0.50/GB
+          const sErrOver = Math.max(0, errK - 50) * 0.34;
+          const sLogOver = Math.max(0, logGb - 5) * 0.50;
+          const sentry = sBase + sErrOver + sLogOver;
+
+          // Datadog APM: $15 infra + $31 APM = $46/host + $0.10/GB ingest + est ~0.5M indexed logs/GB * $1.70
+          const ddHosts = hosts * 46;
+          const ddLogs = logGb * 0.10 + (logGb * 0.5 * 1.70);
+          const datadog = ddHosts + ddLogs;
+
+          // Better Stack: $29/responder + 100k exceptions free then $0.000075/ex ($0.075/1k) + $0.15/GB ingest + $0.08/GB retain
+          const bsExc = Math.max(0, errK - 100) * 0.075;
+          const bsLogs = logGb * (0.15 + 0.08);
+          const betterStack = resp * 29 + bsExc + bsLogs;
+
+          const best = Math.min(sentry, datadog, betterStack);
+          const worst = Math.max(sentry, datadog, betterStack);
+          const save = Math.max(0, worst - best);
+          document.getElementById('obOut').innerHTML = `
+            <div class="m-row ${betterStack===best?'good':''}"><span>Better Stack (${resp} responders + flat GB + Sentry-compatible errors)</span><strong>$${betterStack.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${sentry===best?'good':''}"><span>Sentry (base $${sBase} + error/log PAYG overage)</span><strong>$${sentry.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${datadog===best?'good':''}"><span>Datadog APM (${hosts} hosts × $46 + ingest/indexed logs)</span><strong>$${datadog.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings vs Highest Stack ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcOB);
+        </script>
+        """
     }
 ]
 

@@ -364,4 +364,16 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/pinecone-vs-qdrant-vs-pgvector-opensearch-serverless-calculator/</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/posthog-vs-mixpanel-vs-amplitude-pricing-calculator/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/temporal-cloud-vs-aws-step-functions-calculator/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/sentry-vs-datadog-apm-vs-better-stack-calculator/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
 </urlset>
