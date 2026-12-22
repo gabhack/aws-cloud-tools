@@ -2,7 +2,7 @@
 
 100% client-side, zero-credential AWS & AI architecture utilities hosted at **https://gabhack.github.io/aws-cloud-tools/**.
 
-## 93 Live Interactive Tools
+## 96 Live Interactive Tools
 1. **[AWS IAM Policy Least-Privilege Auditor](https://gabhack.github.io/aws-cloud-tools/tools/aws-iam-policy-auditor/)** — Paste any AWS IAM JSON policy to instantly detect Action:* wildcards, Resource:* over-permissions, privilege escalation vectors (iam:PassRole, sts:AssumeRole), and get a 0-100 least-privilege score in your browser.
 2. **[AWS Bedrock & LLM Token Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/aws-bedrock-llm-cost-calculator/)** — Calculate monthly and annual AWS Bedrock, Claude, Amazon Nova, OpenAI GPT-4o, and Gemini API token spend — plus instant Prompt Caching (up to 90% off) and Batch Inference (50% off) savings.
 3. **[AWS EventBridge 6-Field Cron Builder](https://gabhack.github.io/aws-cloud-tools/tools/aws-eventbridge-cron-builder/)** — Build and validate AWS EventBridge / CloudWatch 6-field cron expressions (minutes, hours, day-of-month, month, day-of-week, year) with instant Terraform aws_cloudwatch_event_rule code.
@@ -96,6 +96,9 @@
 91. **[PostHog vs Mixpanel vs Amplitude Pricing Calculator](https://gabhack.github.io/aws-cloud-tools/tools/posthog-vs-mixpanel-vs-amplitude-pricing-calculator/)** — Compare monthly product analytics & session replay costs across PostHog (1M free + step-down), Mixpanel (1M free + $0.00028/event), and Amplitude (2M free + Plus tiers).
 92. **[Temporal Cloud vs AWS Step Functions Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/temporal-cloud-vs-aws-step-functions-calculator/)** — Compare monthly durable workflow orchestration costs across Temporal Cloud ($50/M actions step-down + GB-hr storage), AWS Step Functions Standard ($25/M transitions), and Express ($1/M requests).
 93. **[Sentry vs Datadog APM vs Better Stack Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/sentry-vs-datadog-apm-vs-better-stack-calculator/)** — Compare monthly error monitoring, APM hosts, and log ingestion costs across Sentry (Team/Business + PAYG), Datadog APM ($46/host + logs), and Better Stack (flat per-exception + GB).
+94. **[Stripe vs Paddle vs Polar.sh vs Lemon Squeezy Fees Calculator](https://gabhack.github.io/aws-cloud-tools/tools/stripe-vs-paddle-vs-polar-sh-lemon-squeezy-fees-calculator/)** — Calculate exact SaaS payment & Merchant of Record fees across Stripe (+ Intl/Tax/Billing), Paddle (5%+$0.50), Polar.sh tiered plans (Starter/Pro/Growth/Scale), and Lemon Squeezy (retiring Mar 31, 2027).
+95. **[Snowflake vs BigQuery vs Databricks SQL Serverless Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/snowflake-vs-bigquery-vs-databricks-sql-serverless-calculator/)** — Compare monthly data warehouse & lakehouse costs across Snowflake Credits ($2–$4/credit + storage), Google BigQuery ($6.25/TB scanned or Editions slots), and Databricks SQL Serverless ($0.70/DBU-hr).
+96. **[LangSmith vs Helicone vs Braintrust Cost Calculator](https://gabhack.github.io/aws-cloud-tools/tools/langsmith-vs-helicone-vs-braintrust-llm-observability-calculator/)** — Compare monthly LLM tracing & eval costs across LangSmith ($39/seat + $5/1k traces), Helicone (10k free → $79/mo Pro), and Braintrust (1 GB free + unlimited seats → $249/mo Pro).
 
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)

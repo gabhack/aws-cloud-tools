@@ -5785,6 +5785,234 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcOB);
         </script>
         """
+    },
+    {
+        "slug": "stripe-vs-paddle-vs-polar-sh-lemon-squeezy-fees-calculator",
+        "short": "Stripe vs Paddle vs Polar.sh vs LS",
+        "title": "Stripe vs Paddle vs Polar.sh vs Lemon Squeezy Fees Calculator (2026–2027 MoR Shutdown)",
+        "desc": "Calculate exact SaaS payment & Merchant of Record fees across Stripe (+ Intl/Tax/Billing), Paddle (5%+$0.50), Polar.sh tiered plans (Starter/Pro/Growth/Scale), and Lemon Squeezy (retiring Mar 31, 2027).",
+        "badge": "SAAS BILLING & MOR · 2027 MIGRATION",
+        "h1": "Stripe vs Paddle vs Polar.sh vs Lemon Squeezy Fees Calculator",
+        "lead": "With Lemon Squeezy shutting down payment processing on March 31, 2027, compare true net take-home revenue after international card surcharges, FX conversion, Stripe Tax, and Polar.sh tiered MoR plans.",
+        "cta_text": "Building a global SaaS with AWS serverless infrastructure & automated billing?",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Clone Free AWS AI SaaS Starter (MIT) →",
+        "faqs": [
+            ("When does Lemon Squeezy stop processing payments?", "Following its acquisition by Stripe, Lemon Squeezy announced a wind-down halting all payment processing on March 31, 2027. SaaS and digital product founders are actively migrating to Polar.sh, Paddle, or Stripe Managed Payments."),
+            ("Why is Stripe's real effective fee often 5%–7% instead of 2.9% + $0.30?", "Stripe's headline 2.9% + $0.30 applies only to domestic US cards. Adding international cards (+1.5%), currency conversion (+1.0%), Stripe Billing (~0.7%), and Stripe Tax (~$0.50/txn or 0.5%) quickly pushes global SaaS effective fees near 5%–7%+ while leaving tax registration liability with you."),
+            ("When do Polar.sh paid tiers beat Paddle's flat 5% + $0.50?", "Polar.sh Starter is 5% + $0.50 ($0/mo), matching Paddle's base rate. Once monthly revenue crosses ~$1,700/mo, Polar Pro ($20/mo + 3.8% + $0.40) beats flat 5% + $0.50; Growth ($100/mo + 3.6% + $0.35) and Scale ($400/mo + 3.4% + $0.30) save thousands per year at higher MRR.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="morMrr">Monthly Gross SaaS Revenue (USD)</label>
+            <input id="morMrr" type="number" class="input" value="10000" min="100" step="1000" oninput="calcMOR()">
+            <label class="lbl" for="morTicket">Average Order / Subscription Ticket (USD)</label>
+            <input id="morTicket" type="number" class="input" value="29" min="5" step="5" oninput="calcMOR()">
+            <label class="lbl" for="morIntl">International (Non-US) Customer Share (%)</label>
+            <input id="morIntl" type="number" class="input" value="50" min="0" max="100" step="10" oninput="calcMOR()">
+            <label class="lbl" for="morPolarTier">Polar.sh Plan Tier</label>
+            <select id="morPolarTier" class="input" onchange="calcMOR()">
+              <option value="auto" selected>Auto-select cheapest Polar.sh tier</option>
+              <option value="starter">Starter ($0/mo · 5.0% + $0.50)</option>
+              <option value="pro">Pro ($20/mo · 3.8% + $0.40)</option>
+              <option value="growth">Growth ($100/mo · 3.6% + $0.35)</option>
+              <option value="scale">Scale ($400/mo · 3.4% + $0.30)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Payment &amp; MoR Fee Comparison (2026–2027)</div>
+            <div id="morOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcMOR(){
+          const mrr = Math.max(100, Number(document.getElementById('morMrr').value)||100);
+          const ticket = Math.max(5, Number(document.getElementById('morTicket').value)||5);
+          const intl = Math.min(1, Math.max(0, (Number(document.getElementById('morIntl').value)||0) / 100));
+          const tier = document.getElementById('morPolarTier').value;
+          const txns = mrr / ticket;
+
+          // Stripe (you are MoR): 2.9%+$0.30 + intl 1.5% + FX 1.0%*0.5 + Billing 0.7% + Tax 0.5%
+          const stripeFee = mrr * (0.029 + intl * 0.020 + 0.007 + 0.005) + txns * 0.30;
+          // Paddle (MoR): flat 5.0% + $0.50
+          const paddleFee = mrr * 0.05 + txns * 0.50;
+          // Lemon Squeezy (retiring Mar 31, 2027): 5% + $0.50 + 1.5% intl + 0.5% sub
+          const lsFee = mrr * (0.05 + intl * 0.015 + 0.005) + txns * 0.50;
+
+          const pPlans = {
+            starter: { base: 0, pct: 0.05, fix: 0.50, label: 'Starter' },
+            pro: { base: 20, pct: 0.038, fix: 0.40, label: 'Pro' },
+            growth: { base: 100, pct: 0.036, fix: 0.35, label: 'Growth' },
+            scale: { base: 400, pct: 0.034, fix: 0.30, label: 'Scale' }
+          };
+          const polarCost = p => p.base + mrr * (p.pct + intl * 0.015) + txns * p.fix;
+          let pickedKey = tier;
+          if(tier === 'auto'){
+            pickedKey = Object.keys(pPlans).reduce((a,b) => polarCost(pPlans[a]) <= polarCost(pPlans[b]) ? a : b);
+          }
+          const polarFee = polarCost(pPlans[pickedKey]);
+
+          const best = Math.min(stripeFee, paddleFee, polarFee);
+          const saveYr = Math.max(0, lsFee - best) * 12;
+          document.getElementById('morOut').innerHTML = `
+            <div class="m-row ${stripeFee===best?'good':''}"><span>Stripe + Billing + Tax (you file taxes · ${(stripeFee/mrr*100).toFixed(2)}%)</span><strong>$${stripeFee.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${polarFee===best?'good':''}"><span>Polar.sh ${pPlans[pickedKey].label} MoR (global tax handled · ${(polarFee/mrr*100).toFixed(2)}%)</span><strong>$${polarFee.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${paddleFee===best?'good':''}"><span>Paddle MoR (flat 5%+$0.50 · ${(paddleFee/mrr*100).toFixed(2)}%)</span><strong>$${paddleFee.toFixed(2)} /mo</strong></div>
+            <div class="m-row"><span>Lemon Squeezy (retiring Mar 31, 2027 · ${(lsFee/mrr*100).toFixed(2)}%)</span><strong>$${lsFee.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Est. Annual Savings Migrating Off Lemon Squeezy</span><strong>$${saveYr.toFixed(0)} /yr</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcMOR);
+        </script>
+        """
+    },
+    {
+        "slug": "snowflake-vs-bigquery-vs-databricks-sql-serverless-calculator",
+        "short": "Snowflake vs BigQuery vs Databricks SQL",
+        "title": "Snowflake vs BigQuery vs Databricks SQL Serverless Pricing Calculator (2026)",
+        "desc": "Compare monthly data warehouse & lakehouse costs across Snowflake Credits ($2–$4/credit + storage), Google BigQuery ($6.25/TB scanned or Editions slots), and Databricks SQL Serverless ($0.70/DBU-hr).",
+        "badge": "DATA WAREHOUSE FINOPS · DEA-C01",
+        "h1": "Snowflake vs BigQuery vs Databricks SQL Serverless Cost Calculator",
+        "lead": "Every cloud data warehouse meters differently—Snowflake bills warehouse credits/hr, BigQuery charges $6.25/TB scanned (1 TB free) or slot-hours, and Databricks SQL Serverless bills DBUs/hr. Compare apples-to-apples here.",
+        "cta_text": "Preparing for AWS Certified Data Engineer – Associate (DEA-C01)?",
+        "cta_link": "https://www.amazon.com/dp/B0GX51KRYL",
+        "cta_btn": "Get AWS DEA-C01 Prep Book ($2.99 / KU $0) →",
+        "faqs": [
+            ("How does Snowflake pricing compare to Google BigQuery?", "Snowflake charges per second for running Virtual Warehouses using credits ($2 Standard, $3 Enterprise, $4 Business Critical) regardless of bytes scanned, plus ~$23–$40/TB-month storage. BigQuery On-Demand charges $6.25 per TB scanned (first 1 TB/month free) with $0 idle compute, plus ~$20/TB-month active logical storage."),
+            ("When is Databricks SQL Serverless cheaper than Snowflake?", "For bursty BI/ETL workloads running on cloud object storage (S3/ADLS/GCS) with fast scale-to-zero, Databricks SQL Serverless ($0.70/DBU-hr Premium) avoids paying Snowflake's warehouse credit markup during idle gaps while keeping Delta/Iceberg data in your own bucket."),
+            ("When do BigQuery Editions beat On-Demand $6.25/TB pricing?", "If repeated dashboards scan hundreds of TB per month, switching from BigQuery On-Demand ($6.25/TB) to Editions autoscaling slots ($0.04 Standard / $0.06 Enterprise / $0.10 Enterprise Plus per slot-hour) can sharply lower effective per-TB query spend.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="dwTbScan">Monthly Data Scanned by Queries (TB · BigQuery On-Demand)</label>
+            <input id="dwTbScan" type="number" class="input" value="80" min="1" step="10" oninput="calcDW()">
+            <label class="lbl" for="dwStoreTb">Stored Data Volume (TB · Active)</label>
+            <input id="dwStoreTb" type="number" class="input" value="20" min="1" step="5" oninput="calcDW()">
+            <label class="lbl" for="dwHrs">Active Warehouse Compute Hours / Month (Snowflake / Databricks)</label>
+            <input id="dwHrs" type="number" class="input" value="240" min="10" step="20" oninput="calcDW()">
+            <label class="lbl" for="dwSize">Equivalent Warehouse Size</label>
+            <select id="dwSize" class="input" onchange="calcDW()">
+              <option value="1,4">X-Small (1 Snowflake cr/hr · ~4 Databricks DBUs/hr)</option>
+              <option value="2,6" selected>Small (2 Snowflake cr/hr · ~6 Databricks DBUs/hr)</option>
+              <option value="4,12">Medium (4 Snowflake cr/hr · ~12 Databricks DBUs/hr)</option>
+              <option value="8,24">Large (8 Snowflake cr/hr · ~24 Databricks DBUs/hr)</option>
+            </select>
+            <label class="lbl" for="dwSfEd">Snowflake Edition ($/credit)</label>
+            <select id="dwSfEd" class="input" onchange="calcDW()">
+              <option value="2">Standard ($2.00/credit)</option>
+              <option value="3" selected>Enterprise ($3.00/credit)</option>
+              <option value="4">Business Critical ($4.00/credit)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Data Warehouse Cost Comparison (2026)</div>
+            <div id="dwOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcDW(){
+          const tbScan = Math.max(1, Number(document.getElementById('dwTbScan').value)||1);
+          const storeTb = Math.max(1, Number(document.getElementById('dwStoreTb').value)||1);
+          const hrs = Math.max(10, Number(document.getElementById('dwHrs').value)||10);
+          const [sfCrHr, dbxDbuHr] = document.getElementById('dwSize').value.split(',').map(Number);
+          const sfRate = Number(document.getElementById('dwSfEd').value);
+
+          const snowflake = hrs * sfCrHr * sfRate + storeTb * 23;
+          const bigqueryOd = Math.max(0, tbScan - 1) * 6.25 + storeTb * 20;
+          // BigQuery Standard Edition est: 100 slots * $0.04 * (hrs * 0.65) + storage
+          const bigqueryEd = (100 * 0.04 * hrs * 0.65) + storeTb * 20;
+          // Databricks SQL Serverless: $0.70/DBU-hr + ~$23/TB S3 Standard storage
+          const databricks = hrs * dbxDbuHr * 0.70 + storeTb * 23;
+
+          const best = Math.min(snowflake, bigqueryOd, bigqueryEd, databricks);
+          const worst = Math.max(snowflake, bigqueryOd, bigqueryEd, databricks);
+          const save = Math.max(0, worst - best);
+          document.getElementById('dwOut').innerHTML = `
+            <div class="m-row ${bigqueryOd===best?'good':''}"><span>BigQuery On-Demand ($6.25/TB, 1 TB free + storage)</span><strong>$${bigqueryOd.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${bigqueryEd===best?'good':''}"><span>BigQuery Standard Edition (est. 100 slots @ $0.04/slot-hr)</span><strong>$${bigqueryEd.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${databricks===best?'good':''}"><span>Databricks SQL Serverless ($0.70/DBU-hr + S3 storage)</span><strong>$${databricks.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${snowflake===best?'good':''}"><span>Snowflake (${sfCrHr} cr/hr × $${sfRate} + $23/TB storage)</span><strong>$${snowflake.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings Picking Best Fit ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcDW);
+        </script>
+        """
+    },
+    {
+        "slug": "langsmith-vs-helicone-vs-braintrust-llm-observability-calculator",
+        "short": "LangSmith vs Helicone vs Braintrust",
+        "title": "LangSmith vs Helicone vs Braintrust LLM Observability Pricing Calculator (2026)",
+        "desc": "Compare monthly LLM tracing & eval costs across LangSmith ($39/seat + $5/1k traces), Helicone (10k free → $79/mo Pro), and Braintrust (1 GB free + unlimited seats → $249/mo Pro).",
+        "badge": "LLM OPS & AGENT EVALS · FINOPS",
+        "h1": "LangSmith vs Helicone vs Braintrust Cost Calculator",
+        "lead": "Multi-step AI agents generate 5–20 traces per user prompt. Compare LangSmith per-trace billing, Helicone gateway request logs, and Braintrust GB-based unlimited-seat pricing before shipping to production.",
+        "cta_text": "Master production AI agents, MCP observability & cost guardrails:",
+        "cta_link": "https://www.amazon.com/dp/B0HTKF39YF",
+        "cta_btn": "Get MCP & AI Agents Handbook ($2.99 / KU $0) →",
+        "faqs": [
+            ("Why can LangSmith become expensive for multi-step AI agents?", "LangSmith Developer includes 5,000 free base traces/mo (1 seat, 14d retention). Plus starts at $39/seat/mo with 10,000 included base traces, then roughly $5.00 per 1,000 extra base traces (+ $2.50/1k for 400-day extended retention)."),
+            ("How does Braintrust's free tier beat LangSmith and Helicone for small teams?", "Braintrust Starter ($0/mo) includes unlimited team seats, 1 GB of processed raw text/metadata, and 10,000 eval scores—often covering hundreds of thousands of lightweight trace spans before jumping to Pro ($249/mo for 5 GB + 50k scores)."),
+            ("When is Helicone the simplest and cheapest LLM observability choice?", "Helicone acts as an open-source proxy/gateway (change one base URL). Hobby gives 10,000 requests/mo free; Pro starts at $79/mo with unlimited seats and 1-month retention without per-seat trace-loop surprises.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="llmSeats">Engineering / AI Team Seats</label>
+            <input id="llmSeats" type="number" class="input" value="4" min="1" step="1" oninput="calcLLMObs()">
+            <label class="lbl" for="llmTracesK">Monthly Traces / Requests (Thousands)</label>
+            <input id="llmTracesK" type="number" class="input" value="50" min="1" step="10" oninput="calcLLMObs()">
+            <label class="lbl" for="llmKb">Avg Payload Size per Trace (KB · for Braintrust GB)</label>
+            <input id="llmKb" type="number" class="input" value="12" min="1" step="4" oninput="calcLLMObs()">
+            <label class="lbl" for="llmExtRet">LangSmith 400-Day Extended Retention?</label>
+            <select id="llmExtRet" class="input" onchange="calcLLMObs()">
+              <option value="0" selected>No — 14-day base retention</option>
+              <option value="1">Yes — Extended retention (+$2.50/1k traces)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly LLM Observability &amp; Eval Cost (2026)</div>
+            <div id="llmObsOut" class="metrics"></div>
+          </div>
+        </div>
+        <script>
+        function calcLLMObs(){
+          const seats = Math.max(1, Number(document.getElementById('llmSeats').value)||1);
+          const trK = Math.max(1, Number(document.getElementById('llmTracesK').value)||1);
+          const kb = Math.max(1, Number(document.getElementById('llmKb').value)||1);
+          const extRet = document.getElementById('llmExtRet').value === '1';
+
+          // LangSmith: free if 1 seat & <=5k traces; else Plus $39/seat (incl 10k) + $5/1k over + opt $2.50/1k ext ret
+          let ls = 0;
+          if(!(seats === 1 && trK <= 5 && !extRet)){
+            ls = seats * 39 + Math.max(0, trK - 10) * 5.0 + (extRet ? trK * 2.50 : 0);
+          }
+
+          // Helicone: free if 1 seat & <=10k req; else Pro $79/mo (unlimited seats) + est ~$0.40/10k over 100k
+          let hc = 0;
+          if(!(seats === 1 && trK <= 10)){
+            hc = 79 + Math.max(0, trK - 100) * 0.04;
+          }
+
+          // Braintrust: processed GB = trK * 1000 * kb / 1e6; Starter free <=1 GB (unlimited seats!); else Pro $249 (5 GB) + $25/extra GB
+          const procGb = (trK * 1000 * kb) / 1000000;
+          const bt = procGb <= 1.0 ? 0 : 249 + Math.max(0, procGb - 5.0) * 25;
+
+          const best = Math.min(ls, hc, bt);
+          const worst = Math.max(ls, hc, bt);
+          const save = Math.max(0, worst - best);
+          document.getElementById('llmObsOut').innerHTML = `
+            <div class="m-row ${bt===best?'good':''}"><span>Braintrust (${procGb.toFixed(2)} GB processed · unlimited seats)</span><strong>$${bt.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${hc===best?'good':''}"><span>Helicone (${seats===1&&trK<=10?'Hobby free':'Pro · unlimited seats'})</span><strong>$${hc.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${ls===best?'good':''}"><span>LangSmith (${seats} seat(s) · ${trK}k traces${extRet?' + 400d':''})</span><strong>$${ls.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings vs Highest Platform ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcLLMObs);
+        </script>
+        """
     }
 ]
 

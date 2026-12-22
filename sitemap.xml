@@ -376,4 +376,16 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/sentry-vs-datadog-apm-vs-better-stack-calculator/</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/stripe-vs-paddle-vs-polar-sh-lemon-squeezy-fees-calculator/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/snowflake-vs-bigquery-vs-databricks-sql-serverless-calculator/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/langsmith-vs-helicone-vs-braintrust-llm-observability-calculator/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
 </urlset>
