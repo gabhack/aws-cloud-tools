@@ -388,4 +388,20 @@
     <loc>https://gabhack.github.io/aws-cloud-tools/tools/langsmith-vs-helicone-vs-braintrust-llm-observability-calculator/</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/confluent-cloud-vs-aws-msk-serverless-vs-redpanda-serverless-calculator/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/clickhouse-cloud-vs-snowflake-vs-aws-opensearch-olap-calculator/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/runpod-vs-modal-vs-lambda-labs-vs-aws-sagemaker-gpu-calculator/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://gabhack.github.io/aws-cloud-tools/tools/render-vs-railway-vs-fly-io-vs-aws-ecs-fargate-calculator/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
 </urlset>

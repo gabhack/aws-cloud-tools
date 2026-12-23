@@ -6013,6 +6013,317 @@ resource "aws_nat_gateway" "nat" {
         window.addEventListener('DOMContentLoaded', calcLLMObs);
         </script>
         """
+    },
+    {
+        "slug": "confluent-cloud-vs-aws-msk-serverless-vs-redpanda-serverless-calculator",
+        "short": "Confluent vs MSK vs Redpanda",
+        "title": "Confluent Cloud vs AWS MSK Serverless vs Redpanda Serverless Pricing Calculator (2026)",
+        "desc": "Compare monthly Apache Kafka streaming TCO across Confluent Cloud (Basic/Standard eCKU), AWS MSK Serverless ($0.75/cluster-hr floor), and Redpanda Serverless ($0.10/cluster-hr) with partition, ingress, fan-out egress & retention math.",
+        "badge": "STREAMING KAFKA · DATA FINOPS",
+        "h1": "Confluent Cloud vs AWS MSK Serverless vs Redpanda Serverless Calculator",
+        "lead": "AWS MSK Serverless starts at ~$547.50/mo even at zero traffic due to its $0.75/cluster-hr floor. Compare real monthly Kafka bills across Confluent Cloud, AWS MSK Serverless, and Redpanda Serverless in seconds.",
+        "cta_text": "Master AWS streaming, Kafka, MSK, Kinesis & Data Engineering for DEA-C01:",
+        "cta_link": "https://www.amazon.com/dp/B0GX51KRYL",
+        "cta_btn": "Get AWS DEA-C01 Study Guide on Amazon ($2.99 / KU $0) →",
+        "faqs": [
+            ("Why does AWS MSK Serverless cost ~$547/mo even when idle?", "AWS MSK Serverless charges $0.75 per cluster-hour (~$547.50/mo for 730 hours) regardless of throughput, plus $0.0015 per partition-hour, $0.10/GB data written, $0.05/GB data read, and $0.10/GB-month storage."),
+            ("How is Redpanda Serverless cheaper for spiky or startup Kafka workloads?", "Redpanda Serverless charges ~$0.10/cluster-hour (~$73/mo baseline, or $0 if partitions and storage are empty), $0.0015/partition-hour, $0.045/GB written, $0.04/GB read, and $0.09/GB-month retention storage—cutting low-to-medium cluster bills by 50–80%."),
+            ("When should I choose Confluent Cloud Basic vs Standard?", "Confluent Cloud Basic scales to $0 when idle with usage-only fees (~$0.11/GB in/out, $0.10/GB-mo storage) for dev/test up to 5 MB/s; production multi-AZ workloads use Standard eCKU clusters (~$0.75/eCKU-hr + ~$0.08/GB transfer) and unlock managed Flink SQL & Schema Registry.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="kfInGb">Monthly Data Written / Ingested (GB/mo)</label>
+            <input id="kfInGb" type="number" class="input" value="1500" min="1" step="100" oninput="calcKafka()">
+            <label class="lbl" for="kfFanout">Consumer Fan-Out Multiplier (Read GB = Write GB × Fan-Out)</label>
+            <input id="kfFanout" type="number" class="input" value="2" min="1" max="10" step="1" oninput="calcKafka()">
+            <label class="lbl" for="kfParts">Active Kafka Partitions</label>
+            <input id="kfParts" type="number" class="input" value="60" min="1" step="10" oninput="calcKafka()">
+            <label class="lbl" for="kfRetGb">Avg Retained Storage Footprint (GB-month)</label>
+            <input id="kfRetGb" type="number" class="input" value="500" min="1" step="50" oninput="calcKafka()">
+            <label class="lbl" for="kfConfTier">Confluent Cloud Tier</label>
+            <select id="kfConfTier" class="input" onchange="calcKafka()">
+              <option value="standard" selected>Standard (1+ eCKU · ~$0.75/eCKU-hr + $0.08/GB)</option>
+              <option value="basic">Basic (Scale-to-zero · $0 base + $0.11/GB)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Serverless Kafka TCO (730 hrs/mo · 2026)</div>
+            <div id="kafkaOut" class="metrics-box"></div>
+          </div>
+        </div>
+        <script>
+        function calcKafka(){
+          const inGb = Math.max(0, Number(document.getElementById('kfInGb').value)||0);
+          const fan = Math.max(1, Number(document.getElementById('kfFanout').value)||1);
+          const outGb = inGb * fan;
+          const parts = Math.max(1, Number(document.getElementById('kfParts').value)||1);
+          const retGb = Math.max(0, Number(document.getElementById('kfRetGb').value)||0);
+          const cTier = document.getElementById('kfConfTier').value;
+
+          // AWS MSK Serverless: $0.75/cluster-hr + $0.0015/part-hr + $0.10/GB in + $0.05/GB out + $0.10/GB-mo storage
+          const msk = (730 * 0.75) + (parts * 730 * 0.0015) + (inGb * 0.10) + (outGb * 0.05) + (retGb * 0.10);
+
+          // Redpanda Serverless: $0.10/cluster-hr + $0.0015/part-hr + $0.045/GB in + $0.04/GB out + $0.09/GB-mo storage
+          const rp = (730 * 0.10) + (parts * 730 * 0.0015) + (inGb * 0.045) + (outGb * 0.04) + (retGb * 0.09);
+
+          // Confluent Cloud: Basic ($0 base + $0.11/GB in + $0.11/GB out + $0.10/GB-mo) vs Standard (eCKU ~$0.75/hr + $0.08/GB in/out + $0.10/GB-mo)
+          const avgMbSec = (inGb * 1024) / (730 * 3600);
+          const eckus = Math.max(1, Math.ceil(avgMbSec / 10));
+          const conf = cTier === 'basic'
+            ? (inGb * 0.11) + (outGb * 0.11) + (retGb * 0.10)
+            : (eckus * 730 * 0.75) + (inGb * 0.08) + (outGb * 0.08) + (retGb * 0.10);
+
+          const best = Math.min(msk, rp, conf);
+          const worst = Math.max(msk, rp, conf);
+          const save = Math.max(0, worst - best);
+          document.getElementById('kafkaOut').innerHTML = `
+            <div class="m-row ${rp===best?'good':''}"><span>Redpanda Serverless (${inGb} GB in · ${outGb} GB out)</span><strong>$${rp.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${conf===best?'good':''}"><span>Confluent Cloud (${cTier==='basic'?'Basic · $0 floor':eckus+' eCKU Standard'})</span><strong>$${conf.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${msk===best?'good':''}"><span>AWS MSK Serverless ($547.50 base + ${parts} parts)</span><strong>$${msk.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings vs Highest Option ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+            <div class="m-note">Note: AWS MSK Serverless IAM-only PrivateLink endpoints add hourly VPC endpoint fees; Confluent Enterprise is required for PrivateLink.</div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcKafka);
+        </script>
+        """
+    },
+    {
+        "slug": "clickhouse-cloud-vs-snowflake-vs-aws-opensearch-olap-calculator",
+        "short": "ClickHouse vs Snowflake vs OpenSearch",
+        "title": "ClickHouse Cloud vs Snowflake vs AWS OpenSearch Real-Time OLAP Cost Calculator (2026)",
+        "desc": "Compare monthly real-time analytics & log/event OLAP costs across ClickHouse Cloud (8x columnar compression), Snowflake Virtual Warehouses, and AWS OpenSearch Managed clusters.",
+        "badge": "REAL-TIME OLAP · DATA FINOPS",
+        "h1": "ClickHouse Cloud vs Snowflake vs AWS OpenSearch Cost Calculator",
+        "lead": "High-concurrency dashboards and product telemetry can burn Snowflake credits fast or bloat OpenSearch EBS nodes. Compare ClickHouse Cloud, Snowflake, and AWS OpenSearch side by side with real compression and compute math.",
+        "cta_text": "Want automated AWS FinOps & Terraform cost audits in CI/CD & VS Code?",
+        "cta_link": "https://github.com/gabhack/aws-finops-guard",
+        "cta_btn": "Get AWS FinOps Guard CLI + MCP (Free) →",
+        "faqs": [
+            ("Why is ClickHouse Cloud often 3x–5x cheaper than Snowflake for real-time analytics?", "ClickHouse Cloud uses MergeTree columnar storage with ~7x–10x compression on event/JSON data and vectorized execution that serves hundreds of concurrent user-facing queries on small compute units without spinning up multi-cluster warehouses."),
+            ("When does Snowflake still beat ClickHouse Cloud?", "Snowflake wins for enterprise-wide BI governance, sporadic ad-hoc SQL workloads that auto-suspend for 18+ hours a day, cross-org data sharing, and mixed batch ELT pipelines."),
+            ("Why does AWS OpenSearch get expensive for high-volume analytics?", "OpenSearch requires 24/7 provisioned RAM-heavy nodes (e.g., r6g.large/xlarge across 3 AZs) plus uncompressed/inverted-index EBS gp3 storage multiplied by replica count (typically 2x–2.5x raw data size).")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="olapTb">Raw Uncompressed Data Volume (TB)</label>
+            <input id="olapTb" type="number" class="input" value="10" min="0.5" step="1" oninput="calcOlap()">
+            <label class="lbl" for="olapHrs">Active Query Hours per Day (1–24h)</label>
+            <input id="olapHrs" type="number" class="input" value="14" min="1" max="24" step="1" oninput="calcOlap()">
+            <label class="lbl" for="olapTier">Compute Concurrency Tier</label>
+            <select id="olapTier" class="input" onchange="calcOlap()">
+              <option value="small">Startup / Low Concurrency (CH 16 GB · SF Small · 3× r6g.large)</option>
+              <option value="med" selected>Production SaaS (CH 32 GB · SF Medium × 2 · 3× r6g.xlarge)</option>
+              <option value="high">High-Concurrency Dashboards (CH 64 GB · SF Large × 2 · 6× r6g.xlarge)</option>
+            </select>
+            <label class="lbl" for="sfEdition">Snowflake Credit Rate</label>
+            <select id="sfEdition" class="input" onchange="calcOlap()">
+              <option value="2">Standard ($2.00 / credit)</option>
+              <option value="3" selected>Enterprise ($3.00 / credit · multi-cluster)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Estimated Monthly OLAP Cost (Compute + Storage · 2026)</div>
+            <div id="olapOut" class="metrics-box"></div>
+          </div>
+        </div>
+        <script>
+        function calcOlap(){
+          const rawTb = Math.max(0.1, Number(document.getElementById('olapTb').value)||1);
+          const hrsDay = Math.min(24, Math.max(1, Number(document.getElementById('olapHrs').value)||1));
+          const tier = document.getElementById('olapTier').value;
+          const sfRate = Number(document.getElementById('sfEdition').value)||3;
+          const moHrs = hrsDay * 30;
+
+          // Tier specs: [ClickHouse CUs (8GB units @ $0.28/hr), Snowflake credits/hr, OpenSearch node hourly total (24/7)]
+          const specs = {
+            small: { chUnits: 2, sfCredHr: 2, osHr: 3 * 0.167, label: '3× r6g.large' },
+            med:   { chUnits: 4, sfCredHr: 8, osHr: 3 * 0.334, label: '3× r6g.xlarge' },
+            high:  { chUnits: 8, sfCredHr: 16, osHr: 6 * 0.334, label: '6× r6g.xlarge' }
+          }[tier];
+
+          // ClickHouse Cloud: ~$0.28 per 8GB compute-unit-hr + $25.30/TB-mo compressed (~8x compression)
+          const chComp = specs.chUnits * 0.28 * moHrs;
+          const chStor = (rawTb / 8) * 25.30;
+          const ch = chComp + chStor;
+
+          // Snowflake: credits/hr * moHrs * sfRate + $23/TB-mo compressed (~4x compression)
+          const sfComp = specs.sfCredHr * moHrs * sfRate;
+          const sfStor = (rawTb / 4) * 23.0;
+          const sf = sfComp + sfStor;
+
+          // AWS OpenSearch Managed: 24/7 nodes (730h) + EBS gp3 ($0.08/GB-mo * 1024 * rawTb * 2.0 index+replica factor)
+          const osComp = specs.osHr * 730;
+          const osStor = rawTb * 2.0 * 1024 * 0.08;
+          const os = osComp + osStor;
+
+          const best = Math.min(ch, sf, os);
+          const worst = Math.max(ch, sf, os);
+          const save = Math.max(0, worst - best);
+          document.getElementById('olapOut').innerHTML = `
+            <div class="m-row ${ch===best?'good':''}"><span>ClickHouse Cloud (${specs.chUnits*8} GB · ${(rawTb/8).toFixed(2)} TB comp.)</span><strong>$${ch.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${os===best?'good':''}"><span>AWS OpenSearch (${specs.label} · ${(rawTb*2).toFixed(1)} TB EBS)</span><strong>$${os.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${sf===best?'good':''}"><span>Snowflake (${specs.sfCredHr} cr/hr × ${moHrs}h @ $${sfRate}/cr)</span><strong>$${sf.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings vs Highest Platform ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+            <div class="m-note">ClickHouse &amp; Snowflake auto-suspend during idle hours; OpenSearch managed clusters bill compute 24/7 plus EBS replicas.</div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcOlap);
+        </script>
+        """
+    },
+    {
+        "slug": "runpod-vs-modal-vs-lambda-labs-vs-aws-sagemaker-gpu-calculator",
+        "short": "RunPod vs Modal vs Lambda vs AWS GPU",
+        "title": "RunPod vs Modal vs Lambda Labs vs AWS SageMaker H100 & B200 GPU Cost Calculator (2026)",
+        "desc": "Compare monthly AI GPU inference costs for NVIDIA H100 (80GB) and Blackwell B200 across RunPod, Modal (scale-to-zero per-second), Lambda Labs, and AWS SageMaker/EC2 P5/P6 including egress.",
+        "badge": "AI GPU INFERENCE · H100 & B200",
+        "h1": "RunPod vs Modal vs Lambda Labs vs AWS SageMaker GPU Calculator",
+        "lead": "Neo-clouds like RunPod, Modal, and Lambda Labs cut H100 and Blackwell B200 bills by 40–65% vs AWS SageMaker—and per-second serverless beats 24/7 pods whenever GPU duty cycle drops below 60%.",
+        "cta_text": "Learn production AI Agent architecture, MCP servers & GPU cost control:",
+        "cta_link": "https://www.amazon.com/dp/B0HTKF39YF",
+        "cta_btn": "Get MCP & AI Agents Handbook ($2.99 / KU $0) →",
+        "faqs": [
+            ("When does Modal or RunPod Serverless beat dedicated 24/7 GPU instances?", "Modal and RunPod Serverless bill strictly per active second with scale-to-zero. If your LLM or diffusion inference traffic keeps GPUs busy less than ~55–65% of the day, per-second serverless is cheaper than keeping dedicated H100 or B200 nodes running 730 hours/month."),
+            ("How much more expensive is AWS SageMaker than Lambda Labs or RunPod for H100/B200?", "Effective per-GPU rates on AWS P5 (H100) and P6 (B200) plus SageMaker's managed markup run ~45–95% higher than bare-metal neo-clouds like Lambda Labs ($3.49/hr H100, $6.49/hr B200) and RunPod Secure Cloud, before adding AWS $0.09/GB internet egress."),
+            ("Why would an enterprise still run GPUs on AWS SageMaker or EC2?", "Enterprises choose AWS when HIPAA/SOC2 VPC PrivateLink isolation, zero data egress outside AWS S3, IAM governance, or existing AWS EDP commit burn-down outweigh raw hourly GPU savings.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="gpuChip">NVIDIA GPU Model (2026 Rates)</label>
+            <select id="gpuChip" class="input" onchange="calcGpuNeo()">
+              <option value="h100" selected>NVIDIA H100 (80GB SXM/PCIe)</option>
+              <option value="b200">NVIDIA Blackwell B200 (180GB)</option>
+            </select>
+            <label class="lbl" for="gpuCount">Number of GPUs</label>
+            <input id="gpuCount" type="number" class="input" value="2" min="1" max="64" step="1" oninput="calcGpuNeo()">
+            <label class="lbl" for="gpuUtil">Active GPU Utilization % (for Scale-to-Zero Serverless): <span id="gpuUtilLbl">35%</span></label>
+            <input id="gpuUtil" type="range" min="5" max="100" value="35" oninput="document.getElementById('gpuUtilLbl').textContent=this.value+'%'; calcGpuNeo();">
+            <label class="lbl" for="gpuEgress">Monthly Internet Egress (GB/mo · AWS $0.09/GB)</label>
+            <input id="gpuEgress" type="number" class="input" value="1000" min="0" step="200" oninput="calcGpuNeo()">
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly GPU Inference Cost Comparison (2026)</div>
+            <div id="gpuNeoOut" class="metrics-box"></div>
+          </div>
+        </div>
+        <script>
+        function calcGpuNeo(){
+          const chip = document.getElementById('gpuChip').value;
+          const gpus = Math.max(1, Number(document.getElementById('gpuCount').value)||1);
+          const util = Math.max(5, Number(document.getElementById('gpuUtil').value)||35) / 100;
+          const egGb = Math.max(0, Number(document.getElementById('gpuEgress').value)||0);
+          const activeHrs = 730 * util;
+
+          const rates = chip === 'h100'
+            ? { modal: 4.29, rpSls: 4.55, rpPod: 3.49, lambda: 3.49, aws: 6.88 }
+            : { modal: 7.50, rpSls: 10.79, rpPod: 8.49, lambda: 6.49, aws: 13.50 };
+
+          const modal = gpus * activeHrs * rates.modal;
+          const rpSls = gpus * activeHrs * rates.rpSls;
+          const rpPod = gpus * 730 * rates.rpPod;
+          const lam = gpus * 730 * rates.lambda;
+          const aws = (gpus * 730 * rates.aws) + (egGb * 0.09);
+
+          const best = Math.min(modal, rpSls, rpPod, lam, aws);
+          const saveVsAws = Math.max(0, aws - best);
+          document.getElementById('gpuNeoOut').innerHTML = `
+            <div class="m-row ${modal===best?'good':''}"><span>Modal Serverless (${Math.round(activeHrs)} active hrs @ $${rates.modal}/hr)</span><strong>$${modal.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${rpSls===best?'good':''}"><span>RunPod Serverless (${Math.round(activeHrs)} active hrs @ $${rates.rpSls}/hr)</span><strong>$${rpSls.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${lam===best?'good':''}"><span>Lambda Labs Dedicated (24/7 @ $${rates.lambda}/GPU-hr)</span><strong>$${lam.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${rpPod===best?'good':''}"><span>RunPod Secure Pod (24/7 @ $${rates.rpPod}/GPU-hr)</span><strong>$${rpPod.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${aws===best?'good':''}"><span>AWS SageMaker / EC2 P5/P6 (24/7 + $${(egGb*0.09).toFixed(0)} egress)</span><strong>$${aws.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings vs AWS ($${(saveVsAws*12).toFixed(0)}/yr)</span><strong>$${saveVsAws.toFixed(2)} /mo</strong></div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcGpuNeo);
+        </script>
+        """
+    },
+    {
+        "slug": "render-vs-railway-vs-fly-io-vs-aws-ecs-fargate-calculator",
+        "short": "Render vs Railway vs Fly.io vs AWS ECS",
+        "title": "Render vs Railway vs Fly.io vs AWS ECS Fargate Pricing & TCO Calculator (2026)",
+        "desc": "Compare monthly container & web-app hosting costs across Render, Railway, Fly.io, and AWS ECS Fargate (with ALB, NAT Gateway, egress & optional DevOps engineering TCO).",
+        "badge": "PAAS VS AWS ECS · CONTAINER FINOPS",
+        "h1": "Render vs Railway vs Fly.io vs AWS ECS Fargate Cost Calculator",
+        "lead": "AWS ECS Fargate has cheaper raw vCPU/RAM, but ALB + NAT Gateway + DevOps maintenance flip the real bill for small teams. Model Render, Railway, Fly.io, and AWS ECS Fargate with both cloud-only and true TCO.",
+        "cta_text": "Ready to graduate from PaaS to production AWS Terraform in 15 minutes?",
+        "cta_link": "https://github.com/gabhack/aws-ai-saas-terraform-starter",
+        "cta_btn": "Clone Free AWS AI SaaS Terraform Starter (MIT) →",
+        "faqs": [
+            ("Why can AWS ECS Fargate cost MORE than Render, Railway, or Fly.io for small apps?", "Even a tiny 2-container ECS deployment typically adds an Application Load Balancer (~$16.43+/mo) and at least one NAT Gateway (~$32.85+/mo plus $0.045/GB data processing)—creating ~$50–$90/mo of fixed AWS networking overhead before counting container compute or DevOps setup time."),
+            ("How does Railway's usage-based container pricing compare to Render's fixed instances?", "Railway charges per second for actual RAM ($10/GB-mo) and active vCPU ($20/vCPU-mo) used on top of a $20/mo Pro credit, whereas Render bills fixed monthly instance tiers ($25 for 2GB/1vCPU, $85 for 4GB/2vCPU) plus $19/developer seat."),
+            ("When is the breakeven point to migrate from Render/Railway/Fly.io to AWS ECS Fargate?", "Most SaaS teams break even around 8–15 always-on containers (or >$500–$800/mo PaaS spend), where AWS Fargate Graviton Savings Plans, VPC PrivateLink to RDS/Bedrock, and SOC2/HIPAA controls beat PaaS seat and bandwidth markups.")
+        ],
+        "body_html": """
+        <div class="tool-grid">
+          <div class="card">
+            <label class="lbl" for="paasSvcs">Always-On Container Services / Replicas</label>
+            <input id="paasSvcs" type="number" class="input" value="4" min="1" max="100" step="1" oninput="calcPaas()">
+            <label class="lbl" for="paasSize">Instance Profile per Service</label>
+            <select id="paasSize" class="input" onchange="calcPaas()">
+              <option value="2,1,25,12.5">Standard — 2 GB RAM · 1 vCPU</option>
+              <option value="4,2,85,31" selected>Pro — 4 GB RAM · 2 vCPU</option>
+              <option value="8,4,175,62">Scale — 8 GB RAM · 4 vCPU</option>
+            </select>
+            <label class="lbl" for="paasDevs">Team Developers (Render Pro = $19/seat)</label>
+            <input id="paasDevs" type="number" class="input" value="3" min="1" max="50" step="1" oninput="calcPaas()">
+            <label class="lbl" for="paasEg">Monthly Bandwidth / Egress (GB/mo)</label>
+            <input id="paasEg" type="number" class="input" value="400" min="0" step="100" oninput="calcPaas()">
+            <label class="lbl" for="paasOps">Include Hidden AWS DevOps Ops Time? (e.g., 4 hrs/mo @ $85/hr)</label>
+            <select id="paasOps" class="input" onchange="calcPaas()">
+              <option value="0" selected>Cloud Bill Only ($0 ops labor)</option>
+              <option value="340">Include Lean DevOps TCO (+$340/mo · 4 hrs)</option>
+              <option value="850">Include Dedicated Ops TCO (+$850/mo · 10 hrs)</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="lbl">Monthly Container Hosting Comparison (2026)</div>
+            <div id="paasOut" class="metrics-box"></div>
+          </div>
+        </div>
+        <script>
+        function calcPaas(){
+          const svcs = Math.max(1, Number(document.getElementById('paasSvcs').value)||1);
+          const [ram, vcpu, renderUnit, flyUnit] = document.getElementById('paasSize').value.split(',').map(Number);
+          const devs = Math.max(1, Number(document.getElementById('paasDevs').value)||1);
+          const egGb = Math.max(0, Number(document.getElementById('paasEg').value)||0);
+          const opsTco = Number(document.getElementById('paasOps').value)||0;
+
+          // Render: $19/dev Pro + renderUnit * svcs + $30 per 100GB over 500GB
+          const render = (devs * 19) + (svcs * renderUnit) + (Math.max(0, egGb - 500) * 0.30);
+
+          // Railway: $20 Pro (includes $20 usage) + usage (~75% avg CPU duty, 100% RAM) + $0.05/GB egress
+          const rwRaw = svcs * (ram * 10 + vcpu * 20 * 0.65) + (egGb * 0.05);
+          const railway = 20 + Math.max(0, rwRaw - 20);
+
+          // Fly.io: flyUnit * svcs + $0.02/GB egress
+          const fly = (svcs * flyUnit) + (egGb * 0.02);
+
+          // AWS ECS Fargate (us-east-1 ARM Graviton ~20% cheaper than x86): vCPU $0.03238/hr, RAM $0.00356/hr + ALB $22 + 1 NAT GW $32.85 + egress $0.09/GB + optional ops TCO
+          const fargateComp = svcs * 730 * (vcpu * 0.03238 + ram * 0.00356);
+          const awsNet = 22.0 + 32.85 + (egGb * 0.09);
+          const aws = fargateComp + awsNet + opsTco;
+
+          const best = Math.min(render, railway, fly, aws);
+          const worst = Math.max(render, railway, fly, aws);
+          const save = Math.max(0, worst - best);
+          document.getElementById('paasOut').innerHTML = `
+            <div class="m-row ${fly===best?'good':''}"><span>Fly.io (${svcs}× ${ram}GB/${vcpu}vCPU + ${egGb} GB egress)</span><strong>$${fly.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${railway===best?'good':''}"><span>Railway Pro (usage-billed RAM + 65% avg CPU)</span><strong>$${railway.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${aws===best?'good':''}"><span>AWS ECS Fargate ARM + ALB/NAT${opsTco>0?' + Ops TCO':''}</span><strong>$${aws.toFixed(2)} /mo</strong></div>
+            <div class="m-row ${render===best?'good':''}"><span>Render Pro (${devs} seats + ${svcs} fixed instances)</span><strong>$${render.toFixed(2)} /mo</strong></div>
+            <div class="m-row good"><span>Monthly Savings vs Highest Option ($${(save*12).toFixed(0)}/yr)</span><strong>$${save.toFixed(2)} /mo</strong></div>
+            <div class="m-note">AWS includes ~$54.85/mo fixed ALB + 1 NAT Gateway overhead; switching NAT to VPC Endpoints or IPv6 cuts $33+/mo immediately.</div>
+          `;
+        }
+        window.addEventListener('DOMContentLoaded', calcPaas);
+        </script>
+        """
     }
 ]
 
