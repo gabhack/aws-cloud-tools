@@ -3,11 +3,11 @@
 Builds the 100% client-side, $0/mo Programmatic SEO AWS & AI Developer Tools Hub:
 https://gabhack.github.io/aws-cloud-tools/
 """
-import datetime, email.utils, html, json, pathlib
+import datetime, email.utils, html, json, os, pathlib
 
-ROOT = pathlib.Path(__file__).resolve().parent
-BASE_URL = "https://gabhack.github.io/aws-cloud-tools"
-INDEXNOW_KEY = "9f4b2c7e1a8d4053b6e91c2f7a4d8e10"
+ROOT = pathlib.Path(os.environ.get("TOOLS_OUT_DIR", str(pathlib.Path(__file__).resolve().parent)))
+BASE_URL = os.environ.get("TOOLS_BASE_URL", "https://gabhack.github.io/aws-cloud-tools").rstrip("/")
+INDEXNOW_KEY = os.environ.get("TOOLS_INDEXNOW_KEY", "9f4b2c7e1a8d4053b6e91c2f7a4d8e10")
 TODAY = datetime.date.today().isoformat()
 
 TOOLS = [
@@ -6466,23 +6466,23 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
       </div>
       <div class="b2b-card">
         <div>
-          <span class="badge">B2B TEAM &amp; FINOPS AUDIT</span>
-          <h2>AWS FinOps Audit, AI Agents &amp; Team Kits (5–10+ Seats)</h2>
-          <p>Cut 30–40% AWS waste, deploy self-hosted B2B AI agents for your company, or license our FinOps &amp; CloudCert Vault Kits for your engineering team.</p>
+          <span class="badge">SHIFT-LEFT FINOPS · PAPERBACKS &amp; B2B AUDIT</span>
+          <h2>Stop AWS Waste Automatically — GitHub Action, Books &amp; Team Kits</h2>
+          <p>Run our free GitHub Action &amp; MCP Server (<code>aws-finops-guard</code>), grab the bestselling <strong>MCP &amp; AI Agents Paperback</strong>, or license our FinOps &amp; CloudCert Vault Kits for your team.</p>
         </div>
         <div class="btn-row" style="margin-top:0;">
-          <a class="btn btn-primary" href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=b2b-card&amp;utm_campaign=finops-audit" target="_blank" rel="noopener">TuringAgentes.com →</a>
-          <a class="btn" href="https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&amp;utm_medium=b2b-card&amp;utm_campaign=gumroad-kits" target="_blank" rel="noopener">Gumroad Kits</a>
-          <a class="btn" href="mailto:gabriel@turingagentes.com?subject=AWS%20FinOps%20Audit%20%2F%20Team%20License">Email B2B</a>
+          <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=b2b-card&amp;utm_campaign=gumroad-kits" target="_blank" rel="noopener">Pro Vault ($19.99) →</a>
+          <a class="btn" href="https://www.amazon.com/dp/B0HVHRX4YP" target="_blank" rel="noopener">MCP Paperback (Amazon)</a>
+          <a class="btn" href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=b2b-card&amp;utm_campaign=finops-audit" target="_blank" rel="noopener">TuringAgentes B2B</a>
         </div>
       </div>
     </section>
     <footer>
       <div>© 2026 TuringTec · 100% Client-Side Browser Tools (Zero Cloud Credentials Uploaded) · Updated {TODAY}</div>
       <div>
-        <a href="https://github.com/gabhack/aws-finops-guard" target="_blank" rel="noopener">AWS FinOps Guard</a> ·
-        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab (16 Certs · 4,220 Qs)</a> ·
-        <a href="https://www.amazon.com/dp/B0HTKF39YF" target="_blank" rel="noopener">MCP &amp; AI Agents Handbook ($2.99)</a> ·
+        <a href="https://gabrielnino.com/libros/" target="_blank" rel="noopener">42 Cloud &amp; AI Books (Paperback/Kindle)</a> ·
+        <a href="https://github.com/gabhack/aws-finops-guard" target="_blank" rel="noopener">AWS FinOps Guard Action + MCP</a> ·
+        <a href="https://gabrielnino.com/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab (16 Certs · 4,220 Qs)</a> ·
         <a href="https://turingagentes.com/" target="_blank" rel="noopener">TuringAgentes.com</a>
       </div>
     </footer>
