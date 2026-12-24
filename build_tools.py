@@ -187,7 +187,7 @@ TOOLS = [
         "h1": "AWS EventBridge 6-Field Cron Builder",
         "lead": "Unlike 5-field Linux cron, AWS EventBridge requires 6 fields and a '?' in either Day-of-Month or Day-of-Week. Build, validate, and export Terraform instantly.",
         "cta_text": "Preparing for AWS Developer Associate (DVA-C03) or SAA-C03?",
-        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-dva-c03/",
+        "cta_link": "https://gabrielnino.com/cloudcert-lab/exams/aws-dva-c03/",
         "cta_btn": "Take 15 Free AWS DVA-C03 Questions →",
         "faqs": [
             ("Why does AWS EventBridge reject standard Linux 5-field cron?", "AWS EventBridge requires a 6th field (Year) and forbids specifying both Day-of-Month and Day-of-Week simultaneously — one of them must be '?'. "),
@@ -308,7 +308,7 @@ TOOLS = [
         "h1": "AWS DynamoDB On-Demand vs Provisioned Calculator",
         "lead": "Plug in your average reads/sec, writes/sec, and item size to instantly see whether DynamoDB On-Demand or Provisioned capacity is cheaper.",
         "cta_text": "Mastering DynamoDB capacity & hot partitions for AWS DVA-C03 / SAA-C03?",
-        "cta_link": "https://gabhack.github.io/cloudcert-lab/",
+        "cta_link": "https://gabrielnino.com/cloudcert-lab/",
         "cta_btn": "Launch Free CloudCert Lab Simulator →",
         "faqs": [
             ("How are DynamoDB WCU and RCU calculated?", "1 WCU handles one write up to 1 KB/sec. 1 RCU handles one strongly consistent read (or two eventually consistent reads) up to 4 KB/sec."),
@@ -430,7 +430,7 @@ resource "aws_nat_gateway" "nat" {
         "h1": "AWS Lambda Pricing & ARM64 Graviton Calculator",
         "lead": "Compute exact monthly GB-seconds and compare x86_64 ($0.0000166667/GB-s) vs ARM64 Graviton ($0.0000133334/GB-s — 20% off) including the permanent AWS Free Tier.",
         "cta_text": "Preparing for AWS Developer Associate (DVA-C03) Lambda & SnapStart questions?",
-        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-dva-c03/",
+        "cta_link": "https://gabrielnino.com/cloudcert-lab/exams/aws-dva-c03/",
         "cta_btn": "Practice 15 Free DVA-C03 Questions →",
         "faqs": [
             ("How much cheaper is AWS Lambda on ARM64 Graviton?", "ARM64 Graviton cuts Lambda compute duration rates by 20% ($0.0000133334 vs $0.0000166667 per GB-second) and often executes Node.js/Python/Go faster for compounded savings."),
@@ -542,7 +542,7 @@ resource "aws_nat_gateway" "nat" {
         "h1": "AWS API Gateway (HTTP vs REST) vs ALB Cost Calculator",
         "lead": "See the exact break-even point where switching from API Gateway REST API ($3.50/M) to HTTP API ($1.00/M) or ALB ($16.43/mo + LCU) saves thousands.",
         "cta_text": "Mastering AWS API Gateway vs ALB architectural trade-offs for SAA-C03?",
-        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-saa-c03/",
+        "cta_link": "https://gabrielnino.com/cloudcert-lab/exams/aws-saa-c03/",
         "cta_btn": "Practice 15 Free SAA-C03 Questions →",
         "faqs": [
             ("When is AWS HTTP API better than REST API?", "HTTP API costs $1.00/M requests (71% cheaper than REST API's $3.50/M) and has lower latency — ideal unless you need API keys/usage plans, WAF, or built-in response caching."),
@@ -636,7 +636,7 @@ resource "aws_nat_gateway" "nat" {
         "h1": "AWS Aurora Serverless v2 vs RDS PostgreSQL Calculator",
         "lead": "Plug in your average ACU load, active hours/day, and storage GB to see whether Aurora Serverless v2 or fixed RDS PostgreSQL is cheaper.",
         "cta_text": "Studying Aurora Serverless v2 & RDS Multi-AZ for AWS SAA-C03 / DEA-C01?",
-        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-saa-c03/",
+        "cta_link": "https://gabrielnino.com/cloudcert-lab/exams/aws-saa-c03/",
         "cta_btn": "Practice 15 Free SAA-C03 Questions →",
         "faqs": [
             ("How much does 1 Aurora Capacity Unit (ACU) cost?", "Aurora Serverless v2 costs $0.12 per ACU-hour in us-east-1 (~2 GiB RAM per ACU), billed per second with scale-to-zero auto-pause for idle dev/staging clusters."),
@@ -804,7 +804,7 @@ resource "aws_nat_gateway" "nat" {
         "h1": "AWS SQS vs SNS vs EventBridge Cost Calculator",
         "lead": "Account for AWS's 64 KB billing chunk rule and compare SQS Standard, SQS FIFO, SNS fan-out, and EventBridge custom buses.",
         "cta_text": "Preparing for AWS DVA-C03 or SAA-C03 decoupling & event-driven questions?",
-        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-dva-c03/",
+        "cta_link": "https://gabrielnino.com/cloudcert-lab/exams/aws-dva-c03/",
         "cta_btn": "Practice 15 Free DVA-C03 Scenarios →",
         "faqs": [
             ("How does the SQS / SNS 64 KB chunk rule affect billing?", "Every 64 KB chunk of a message counts as 1 billable request. A 256 KB message is billed as 4 requests; batching up to 10 small messages in SendMessageBatch cuts SQS request costs by up to 90%."),
@@ -971,7 +971,7 @@ resource "aws_nat_gateway" "nat" {
         "h1": "AWS CloudFront vs S3 Direct Egress Calculator",
         "lead": "Stop paying $0.09/GB for S3 internet egress: see how CloudFront's 1 TB/month Always-Free tier and $0 S3 origin transfer cut monthly AWS bandwidth bills.",
         "cta_text": "Want automated AWS architecture & FinOps exam prep (SAA-C03 / SAP-C02)?",
-        "cta_link": "https://gabhack.github.io/cloudcert-lab/",
+        "cta_link": "https://gabrielnino.com/cloudcert-lab/",
         "cta_btn": "Practice Free on CloudCert Lab →",
         "faqs": [
             ("Is Amazon CloudFront really cheaper than serving directly from S3?", "Yes. CloudFront includes 1 TB of data transfer out and 10 million HTTP/HTTPS requests free every month forever, charges $0.00 for S3-to-CloudFront origin fetches, and costs $0.085/GB after 1 TB vs S3's $0.09/GB."),
@@ -1343,7 +1343,7 @@ resource "aws_nat_gateway" "nat" {
         "h1": "AWS Transit Gateway vs VPC Peering Calculator",
         "lead": "Calculate whether hub-and-spoke Transit Gateway ($36.50/mo per VPC + $0.02/GB) is worth the operational simplicity vs zero-hourly-fee VPC Peering.",
         "cta_text": "Studying AWS Networking for SAA-C03 or ANS-C01?",
-        "cta_link": "https://gabhack.github.io/cloudcert-lab/",
+        "cta_link": "https://gabrielnino.com/cloudcert-lab/",
         "cta_btn": "Practice Free on CloudCert Lab →",
         "faqs": [
             ("How much does AWS Transit Gateway cost per VPC?", "In us-east-1, each VPC attachment costs $0.05/hour (~$36.50/month) plus $0.02 per GB of data processed through the Transit Gateway."),
@@ -1503,7 +1503,7 @@ resource "aws_nat_gateway" "nat" {
         "h1": "AWS Kinesis Data Streams vs MSK Serverless Calculator",
         "lead": "Amazon MSK Serverless carries a hidden ~$547.50/month cluster-hour floor before your first byte flows. Compare KDS Provisioned, KDS On-Demand, and MSK Serverless for your exact streaming throughput.",
         "cta_text": "Preparing for AWS Data Engineer (DEA-C01) or Solutions Architect (SAA-C03)?",
-        "cta_link": "https://gabhack.github.io/cloudcert-lab/",
+        "cta_link": "https://gabrielnino.com/cloudcert-lab/",
         "cta_btn": "Practice Free on CloudCert Lab →",
         "faqs": [
             ("Why is Amazon MSK Serverless so expensive at low traffic?", "MSK Serverless charges a flat $0.75 per cluster-hour (~$547.50/month) baseline fee plus $0.0015/partition-hour, $0.10/GB data-in, and $0.05/GB data-out — making it pricey for low-to-medium streams."),
@@ -1556,7 +1556,7 @@ resource "aws_nat_gateway" "nat" {
         "h1": "AWS Redshift Serverless vs Amazon Athena Calculator",
         "lead": "Decide between paying for active compute time (Redshift Serverless RPUs) vs paying per TB scanned on S3 (Amazon Athena) — including the massive impact of converting CSV/JSON to Apache Parquet.",
         "cta_text": "Studying for AWS Data Engineer Associate (DEA-C01) or SAA-C03?",
-        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-dea-c01/",
+        "cta_link": "https://gabrielnino.com/cloudcert-lab/exams/aws-dea-c01/",
         "cta_btn": "Practice DEA-C01 Free on CloudCert Lab →",
         "faqs": [
             ("How much does Amazon Redshift Serverless cost per hour?", "In us-east-1, Redshift Serverless bills $0.375 per RPU-hour (minimum base capacity 4 RPUs = $1.50/active hour, billed per second with a 60-second minimum, $0 compute when idle) plus $0.024/GB-month for Redshift Managed Storage."),
@@ -1673,7 +1673,7 @@ resource "aws_nat_gateway" "nat" {
         "h1": "Amazon Aurora DSQL vs Aurora Serverless v2 vs DynamoDB Calculator",
         "lead": "Model request-based Distributed Processing Units (DPUs) on Amazon Aurora DSQL ($8.00/M DPUs, scale-to-zero) against Aurora Serverless v2 ACU-hours and DynamoDB On-Demand.",
         "cta_text": "Preparing for AWS SAA-C03, DEA-C01, or SAP-C03 database & architecture questions?",
-        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-saa-c03/",
+        "cta_link": "https://gabrielnino.com/cloudcert-lab/exams/aws-saa-c03/",
         "cta_btn": "Practice Free AWS Architecture Qs →",
         "faqs": [
             ("How does Amazon Aurora DSQL pricing work in us-east-1?", "Aurora DSQL bills by Distributed Processing Units (DPUs) at $8.00 per million DPUs plus $0.33/GB-month storage, with a monthly free tier of 100,000 DPUs and 1 GB. Idle compute cost is $0.00."),
@@ -1848,7 +1848,7 @@ resource "aws_nat_gateway" "nat" {
         "h1": "AWS Glue vs Amazon EMR Serverless Cost Calculator",
         "lead": "1 AWS Glue DPU equals 4 vCPUs and 16 GB RAM ($0.44/hr Standard), whereas the exact same 4 vCPU + 16 GB block on EMR Serverless costs ~$0.303/hr. Compare Spark ETL costs for your workload.",
         "cta_text": "Preparing for AWS Data Engineer Associate (DEA-C01)?",
-        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/aws-dea-c01/",
+        "cta_link": "https://gabrielnino.com/cloudcert-lab/exams/aws-dea-c01/",
         "cta_btn": "Practice DEA-C01 Free on CloudCert Lab →",
         "faqs": [
             ("How much cheaper is Amazon EMR Serverless than AWS Glue Standard?", "In us-east-1, 1 standard AWS Glue DPU (4 vCPU + 16 GB RAM) costs $0.44/hour, while the exact equivalent compute block on EMR Serverless costs ~$0.303/hour (~31% cheaper raw compute)."),
@@ -2008,7 +2008,7 @@ resource "aws_nat_gateway" "nat" {
         "h1": "Amazon Route 53 Pricing Calculator",
         "lead": "Estimate Route 53 hosted zone fees, DNS query charges (remember: Alias queries to CloudFront, ALB & S3 are $0.00!), and optional HTTPS/fast health check add-ons.",
         "cta_text": "Studying AWS Networking & DNS for SAA-C03 or DVA-C03?",
-        "cta_link": "https://gabhack.github.io/cloudcert-lab/",
+        "cta_link": "https://gabrielnino.com/cloudcert-lab/",
         "cta_btn": "Practice Free on CloudCert Lab →",
         "faqs": [
             ("Are Amazon Route 53 Alias queries really free?", "Yes. Route 53 charges $0.00 for Alias queries mapped directly to AWS resources including CloudFront distributions, Elastic Load Balancers (ALB/NLB), S3 website endpoints, and API Gateway."),
@@ -4392,7 +4392,7 @@ resource "aws_nat_gateway" "nat" {
         "h1": "AWS WAF 2026 vs Feb 2027 Resource-Based Pricing Calculator",
         "lead": "Starting February 1, 2027, AWS WAF drops $5/mo Web ACL fees and $1/mo rule fees (up to 2,500 WCUs included) and switches to ~$0.01/hr (~$7.30/mo) per protected resource. Check instantly whether your bill goes UP or DOWN.",
         "cta_text": "Passing CompTIA Security+, CySA+ CS0-004, or AWS Security Specialty SCS-C03?",
-        "cta_link": "https://gabhack.github.io/cloudcert-lab/exams/comptia-sy0-801-vs-cysa-cs0-004-vs-aws-scs-c03/",
+        "cta_link": "https://gabrielnino.com/cloudcert-lab/exams/comptia-sy0-801-vs-cysa-cs0-004-vs-aws-scs-c03/",
         "cta_btn": "Compare SY0-801 vs CS0-004 vs SCS-C03 →",
         "faqs": [
             ("What changes in AWS WAF pricing on February 1, 2027?", "AWS removes separate fees for Web ACLs ($5/mo), rules/rule groups ($1/mo each), CAPTCHA/Challenge, and body inspection up to 2,500 WCUs — replacing them with ~$0.01/hr (~$7.30/mo) per protected resource (CloudFront distribution or ALB) plus $0.60/M base requests."),
@@ -6440,7 +6440,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
       </a>
       <nav class="nav">
         <a href="{prefix}">All {len(TOOLS)} Tools</a>
-        <a href="https://gabhack.github.io/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
+        <a href="https://gabrielnino.com/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
         <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
         <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
         <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Pro Vault 4,220 Qs ($19.99)</a>
@@ -6480,7 +6480,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
     <footer>
       <div>© 2026 TuringTec · 100% Client-Side Browser Tools (Zero Cloud Credentials Uploaded) · Updated {TODAY}</div>
       <div>
-        <a href="https://gabrielnino.com/libros/" target="_blank" rel="noopener">42 Cloud &amp; AI Books (Paperback/Kindle)</a> ·
+        <a href="https://gabrielnino.com/free-kit/" target="_blank" rel="noopener"><strong>Free 2027 48-Hack PDF Kit</strong></a> · <a href="https://gabrielnino.com/libros/" target="_blank" rel="noopener">42 Cloud &amp; AI Books (Paperback/Kindle)</a> ·
         <a href="https://github.com/gabhack/aws-finops-guard" target="_blank" rel="noopener">AWS FinOps Guard Action + MCP</a> ·
         <a href="https://gabrielnino.com/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab (16 Certs · 4,220 Qs)</a> ·
         <a href="https://turingagentes.com/" target="_blank" rel="noopener">TuringAgentes.com</a>
@@ -6592,7 +6592,7 @@ def main():
       </div>
       <div class="btn-row" style="margin-top:0;">
         <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Unlock 4,220 Qs Pro Vault ($19.99) →</a>
-        <a class="btn" href="https://gabhack.github.io/cloudcert-lab/?utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Try 240 Free Exam Qs</a>
+        <a class="btn" href="https://gabrielnino.com/cloudcert-lab/?utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Try 240 Free Exam Qs</a>
       </div>
     </section>"""
 
@@ -6624,7 +6624,7 @@ def main():
         f"- Home Hub: {BASE_URL}/",
         "- Open-Core CLI + MCP: https://github.com/gabhack/aws-finops-guard",
         "- Gumroad CloudCert Pro Vault ($19.99 · 4,220 Qs · 16 Certs): https://gabbler407.gumroad.com/l/cloudcert-lab-pro",
-        "- CloudCert Lab Simulator (16 Certs / 4,220 Qs): https://gabhack.github.io/cloudcert-lab/",
+        "- CloudCert Lab Simulator (16 Certs / 4,220 Qs): https://gabrielnino.com/cloudcert-lab/",
         "- Live B2B AI Employees: https://turingagentes.com/",
         "",
         "## Free Interactive Tools",
@@ -6757,7 +6757,7 @@ def main():
 ## Related TuringTec Ecosystem
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)
 - **AWS AI SaaS Terraform Starter (MIT):** [gabhack/aws-ai-saas-terraform-starter](https://github.com/gabhack/aws-ai-saas-terraform-starter)
-- **CloudCert Lab (16 Certs / 4,220 Scenarios):** [gabhack.github.io/cloudcert-lab](https://gabhack.github.io/cloudcert-lab/)
+- **CloudCert Lab (16 Certs / 4,220 Scenarios):** [gabhack.github.io/cloudcert-lab](https://gabrielnino.com/cloudcert-lab/)
 - **Building Production MCP Servers & AI Agents (Kindle $2.99 / KU $0):** [amazon.com/dp/B0HTKF39YF](https://www.amazon.com/dp/B0HTKF39YF)
 - **TuringTec Agent Studio (B2B AI Kits & ROI Calculators):** [gabhack.github.io/turingtec-agent-studio](https://gabhack.github.io/turingtec-agent-studio/)
 - **Live B2B AI Employees:** [turingagentes.com](https://turingagentes.com/)
