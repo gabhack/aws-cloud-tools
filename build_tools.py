@@ -25,7 +25,7 @@ TOOLS = [
         "faqs": [
             ("Does this IAM policy auditor send my JSON to a server?", "No. 100% of parsing and security rule evaluation runs client-side in your browser JavaScript with zero network uploads."),
             ("What IAM risks does it detect?", "It flags full wildcard Actions (*), wildcard service actions (s3:*, iam:*), Resource:*, NotAction/NotResource anti-patterns, missing Condition blocks on sensitive actions, and privilege escalation permissions like iam:PassRole and iam:AttachUserPolicy."),
-            ("How can I pass AWS security questions on SAA-C03 or DVA-C03?", "Practice 15 free AWS IAM & Security scenarios on CloudCert Lab or unlock all 4,220 multi-cloud scenarios for $19.99 one-time on Gumroad.")
+            ("How can I pass AWS security questions on SAA-C03 or DVA-C03?", "Practice 15 free AWS IAM & Security scenarios on CloudCert Lab or unlock all 4,220 multi-cloud scenarios for $3.99 one-time on Gumroad.")
         ],
         "body_html": """
         <div class="tool-grid">
@@ -694,7 +694,7 @@ resource "aws_nat_gateway" "nat" {
         "lead": "AWS reserves 5 IP addresses in every subnet (not 2 like standard networking). Calculate exact usable hosts and generate Multi-AZ Terraform cidrsubnet() blocks.",
         "cta_text": "Need production AWS/AI Agent templates or CloudCert Lab SAA-C03 prep?",
         "cta_link": "https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&utm_medium=tool-cta&utm_campaign=vpc-cidr",
-        "cta_btn": "Explore TuringTec Pro Kits ($19.99+) →",
+        "cta_btn": "Explore Pro Kits ($2.99–$7) →",
         "faqs": [
             ("Why does AWS reserve 5 IP addresses per VPC subnet?", "AWS reserves .0 (network), .1 (VPC router), .2 (Amazon DNS), .3 (future use), and the last IP (broadcast). Formula: 2^(32 - prefix) - 5."),
             ("What is the smallest subnet CIDR allowed in an AWS VPC?", "AWS allows subnets from /16 down to /28 (16 total IPs minus 5 reserved = 11 usable IPs).")
@@ -859,7 +859,7 @@ resource "aws_nat_gateway" "nat" {
         "lead": "Model a hybrid FinOps compute strategy: lock steady baseline capacity with Compute Savings Plans and shift stateless workers to EC2 Spot.",
         "cta_text": "Want our production AWS AI SaaS Terraform + FinOps starter kits?",
         "cta_link": "https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&utm_medium=tool-cta&utm_campaign=ec2-savings",
-        "cta_btn": "Browse TuringTec Pro Kits ($19.99–$99) →",
+        "cta_btn": "Browse Pro Kits ($2.99–$7) & $99 Audit →",
         "faqs": [
             ("Do AWS Compute Savings Plans also cover Fargate and Lambda?", "Yes. Compute Savings Plans automatically apply across EC2 (any family, size, OS, region), AWS Fargate, and AWS Lambda for up to 66% off On-Demand."),
             ("How much warning does AWS give before reclaiming a Spot Instance?", "AWS sends a 2-minute Spot Instance interruption notice via EventBridge and instance metadata, making Spot ideal for stateless workers, batch jobs, and CI/CD runners.")
@@ -2261,7 +2261,7 @@ resource "aws_nat_gateway" "nat" {
         "lead": "EC2 looks cheap at 100% utilization, but most production clusters run at 15–30% average CPU plus OS patching overhead. Find your exact Serverless vs EC2 breakeven point.",
         "cta_text": "Need production Terraform templates for Serverless + AI SaaS on AWS?",
         "cta_link": "https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&utm_medium=serverless-ec2-tco",
-        "cta_btn": "Get AWS AI SaaS Terraform Kit ($19.99+) →",
+        "cta_btn": "Get FinOps Guard Pro ($7) & Pro Kits →",
         "faqs": [
             ("When is AWS Lambda cheaper than EC2?", "Lambda is almost always cheaper for spiky, event-driven, or low-to-medium traffic APIs (typically under 10–30 million requests/month with <500ms duration) because you pay $0 for idle night/weekend hours."),
             ("When does EC2 or ECS Fargate beat Lambda on cost?", "For sustained high-RPS workloads (50M+ requests/month) or long-running compute tasks, Graviton EC2 with 1-Year Compute Savings Plans or ECS Fargate Spot can cost 40%–70% less than Lambda."),
@@ -2462,7 +2462,7 @@ resource "aws_nat_gateway" "nat" {
         "lead": "Should you pay per token on Amazon Bedrock / Claude API or rent AWS GPU instances (g6e L40S, p4d A100, p5 H100) running vLLM on EKS? Find your exact monthly token break-even threshold.",
         "cta_text": "Want the production Terraform & FinOps starter kit for AWS AI SaaS?",
         "cta_link": "https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&utm_medium=gpu-vs-api",
-        "cta_btn": "Get AWS AI SaaS & FinOps Pro Kits ($19.99+) →",
+        "cta_btn": "Get FinOps Guard Pro ($7) & $99 Audit →",
         "faqs": [
             ("When is self-hosting an LLM on AWS GPUs cheaper than Bedrock or Claude API?", "Self-hosting on AWS g6e (L40S) or p4d/p5 GPU instances typically only beats managed token APIs once sustained volume exceeds 150M–500M+ tokens/month with >45% average GPU utilization."),
             ("What hidden costs do teams miss when self-hosting vLLM on EKS?", "Beyond hourly GPU rental, production teams must factor in multi-AZ redundancy (minimum 2 nodes for HA), EKS control plane ($73/mo), NAT/egress, and ML infrastructure engineering hours."),
@@ -2537,7 +2537,7 @@ resource "aws_nat_gateway" "nat" {
         "lead": "Prevent surprise AWS security telemetry bills by sizing Security Hub compliance checks, Inspector v2 EC2/ECR/Lambda vulnerability scans, and Amazon Macie S3 sensitive-data discovery before enabling org-wide.",
         "cta_text": "Preparing for AWS SAA-C03, CompTIA Security+ SY0-801, SecAI+ or CySA+ CS0-004?",
         "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=security-hub-calc",
-        "cta_btn": "Unlock 4,220 Exam Scenarios ($19.99) →",
+        "cta_btn": "Unlock 4,220 Exam Scenarios ($3.99) →",
         "faqs": [
             ("How is AWS Security Hub priced per month?", "Security Hub charges per security check evaluation ($0.0010/check for first 100k checks/account/region, $0.0008 up to 500k, $0.0005 above) plus $0.00003 per finding ingestion event after the first 10,000 free monthly events per account."),
             ("How can teams cut Amazon Inspector & Macie spend without losing coverage?", "Use ECR scan-on-push instead of continuous re-scanning for dormant images, restrict Macie automated discovery to production/PII S3 buckets (rather than raw log/archive buckets), and disable duplicate AWS Config rules across overlapping Security Hub standards."),
@@ -2611,7 +2611,7 @@ resource "aws_nat_gateway" "nat" {
         "lead": "Uncover the #1 surprise line item on AWS bills: model EC2/ALB/S3 Internet Egress, Cross-AZ microservice chatter ($0.01 out + $0.01 in = $0.02/GB), Cross-Region transfer, and CloudFront 1 TB Always-Free savings.",
         "cta_text": "Mastering Data Transfer traps for AWS SAA-C03, SAP-C03, DVA-C03 or CLF-C02?",
         "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=data-transfer-calc",
-        "cta_btn": "Unlock 4,220 Exam Scenarios ($19.99) →",
+        "cta_btn": "Unlock 4,220 Exam Scenarios ($3.99) →",
         "faqs": [
             ("Why does Cross-AZ traffic cost $0.02/GB in AWS?", "AWS bills $0.01/GB for data leaving an Availability Zone and $0.01/GB for data entering a different Availability Zone within the same region — totaling $0.02/GB per cross-AZ transfer (compared to $0.00/GB within the same AZ using private IPs)."),
             ("How does Amazon CloudFront cut AWS Internet Egress costs?", "AWS CloudFront includes 1 TB (1,000 GB) of free outbound data transfer every month, charges $0.00 for origin fetches from Amazon S3 or EC2/ALB in AWS regions, and starts at $0.085/GB after 1 TB instead of S3/EC2's $0.09/GB."),
@@ -2829,7 +2829,7 @@ resource "aws_nat_gateway" "nat" {
         "lead": "With AWS ANS-C01 retiring Dec 31, 2026 and VPC Lattice featured heavily on SAP-C03, size the real monthly bill of multi-account service-to-service connectivity before choosing Transit Gateway, PrivateLink, or VPC Lattice.",
         "cta_text": "Mastering AWS SAP-C03, SAA-C03 or ANS-C01 transition networking blueprints?",
         "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=vpc-lattice-calc",
-        "cta_btn": "Unlock 4,220 Exam Scenarios ($19.99) →",
+        "cta_btn": "Unlock 4,220 Exam Scenarios ($3.99) →",
         "faqs": [
             ("When is Amazon VPC Lattice cheaper and simpler than AWS Transit Gateway?", "VPC Lattice eliminates Layer-3 routing tables and handles overlapping VPC CIDRs natively with IAM AuthPolicy. It is often cheaper for microservice HTTP/gRPC traffic across many VPCs when data volume is moderate and you avoid NLB/ALB chains."),
             ("How is AWS PrivateLink priced vs Transit Gateway?", "AWS PrivateLink interface endpoints cost ~$0.01/AZ/hr (~$7.30/AZ-mo) plus $0.01/GB processed (plus NLB ~$0.0225/hr). Transit Gateway costs $0.05/VPC attachment/hr (~$36.50/mo per VPC) plus $0.02/GB processed."),
@@ -3102,7 +3102,7 @@ resource "aws_nat_gateway" "nat" {
         "lead": "Autonomous coding agents re-send large codebase contexts every turn. Model your true monthly API cost with 90% prompt cache read discounts (1.25x writes) vs flat-rate $20, $100, and $200 AI subscriptions.",
         "cta_text": "Want the production AWS Bedrock Prompt Caching & Guardrails Terraform starter?",
         "cta_link": "https://gabbler407.gumroad.com/?utm_source=aws-cloud-tools&utm_medium=sub-vs-api-cache",
-        "cta_btn": "Get AWS AI SaaS & FinOps Pro Kits ($19.99+) →",
+        "cta_btn": "Get FinOps Guard Pro ($7) & $99 Audit →",
         "faqs": [
             ("How does Amazon Bedrock / Claude Prompt Caching pricing work?", "Cache reads receive up to a 90% discount off standard input token rates, while initial cache writes carry a ~25% surcharge (1.25x). Keeping stable system prompts and MCP tool prefixes in 5-min or 1-hr TTL windows yields massive savings."),
             ("When is a $200/mo AI Ultra/Max/Pro subscription cheaper than API?", "For heavy agentic coding (2,000+ calls/month with 50k–100k context windows), raw API spend often reaches $300–$1,500+/month even with caching—giving $200/mo power subscriptions a 2x–10x+ arbitrage multiplier."),
@@ -4265,7 +4265,7 @@ resource "aws_nat_gateway" "nat" {
         "lead": "Amazon SageMaker adds a 20%–40% managed markup over raw EC2 GPU instances (e.g., ml.g5.xlarge ~$1.41/hr vs EC2 g5.xlarge ~$1.01/hr), while Amazon Bedrock eliminates idle GPU billing completely. Model your real monthly AI infrastructure cost.",
         "cta_text": "Master AWS AI & ML Certifications (AIP-C01, MLA-C01, AIF-C01) with 4,220 practice scenarios:",
         "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=sagemaker-calc",
-        "cta_btn": "Unlock CloudCert Lab Pro ($19.99) →",
+        "cta_btn": "Unlock CloudCert Lab Pro ($3.99) →",
         "faqs": [
             ("How much more expensive is Amazon SageMaker than raw EC2 GPU instances?", "SageMaker managed instances typically carry a 20% to 40% premium over equivalent EC2 On-Demand GPU instances (for example, ml.g5.xlarge is ~$1.41/hr vs $1.006/hr on EC2 g5.xlarge in us-east-1)."),
             ("When is Amazon Bedrock Fine-Tuning cheaper than self-hosting on SageMaker or EC2?", "For low-to-medium traffic or spiky workloads, Bedrock Custom Models avoid 24/7 idle GPU bills: you pay once per training token, $1.95/month for model storage, and per-token On-Demand inference (Nova/Llama) with zero idle GPU spend."),
@@ -4328,7 +4328,7 @@ resource "aws_nat_gateway" "nat" {
         "lead": "Picking the wrong serverless database paradigm causes runaway GSI write multipliers or hidden $0.20/M I/O bills. Compare DynamoDB On-Demand, Aurora Serverless v2 (Standard & I/O-Optimized), and DocumentDB Serverless side by side.",
         "cta_text": "Master AWS database & architecture tradeoffs for SAA-C03, DVA-C03 & DEA-C01:",
         "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=ddb-aurora-docdb",
-        "cta_btn": "Unlock CloudCert Lab Pro ($19.99) →",
+        "cta_btn": "Unlock CloudCert Lab Pro ($3.99) →",
         "faqs": [
             ("How much does DynamoDB On-Demand cost per million requests in 2026?", "Following AWS price cuts, DynamoDB On-Demand in us-east-1 is ~$0.125 per million Read Request Units (RRUs), ~$0.625 per million Write Request Units (WRUs), and $0.25/GB-month storage — with true scale-to-zero and no idle instance fee. Remember each Global Secondary Index (GSI) multiplies writes."),
             ("When is Aurora Serverless v2 I/O-Optimized cheaper than Standard?", "Aurora Standard charges ~$0.12/ACU-hour, $0.10/GB-month storage, and $0.20 per million I/O operations. Aurora I/O-Optimized raises compute/storage rates by ~30% but drops I/O charges to $0.00 — saving money whenever I/O exceeds ~25% of your total Aurora bill."),
@@ -4643,7 +4643,7 @@ resource "aws_nat_gateway" "nat" {
         "lead": "Standard internet egress over Site-to-Site VPN ($0.09/GB) explodes at multi-TB scale, while AWS Direct Connect cuts egress to ~$0.02/GB. Find the exact breakeven across VPN, Direct Connect 1G/10G, and Cloud WAN.",
         "cta_text": "Pass AWS Advanced Networking, SAP-C03 & SAA-C03 with 4,220 realistic practice scenarios:",
         "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=dx-vpn-cwan",
-        "cta_btn": "Unlock CloudCert Lab Pro ($19.99) →",
+        "cta_btn": "Unlock CloudCert Lab Pro ($3.99) →",
         "faqs": [
             ("At what egress volume is AWS Direct Connect cheaper than Site-to-Site VPN?", "A single Site-to-Site VPN costs ~$36.50/mo ($0.05/hr) + ~$0.09/GB internet egress. A dedicated 1 Gbps Direct Connect port costs ~$219/mo ($0.30/hr) + ~$0.02/GB egress. Above ~2.6 TB/month of outbound transfer, Direct Connect pays for itself strictly in egress savings."),
             ("How much does AWS Cloud WAN cost on top of transport links?", "AWS Cloud WAN charges $0.50/hr (~$365/mo) per regional Core Network Edge (CNE), hourly attachment fees per VPC/VPN/DX, plus $0.02/GB data processing — designed for global multi-Region policy orchestration rather than simple point-to-point cost cutting."),
@@ -4767,7 +4767,7 @@ resource "aws_nat_gateway" "nat" {
         "lead": "Amazon EFS Standard ($0.30/GB-mo + Elastic throughput fees) gets brutally expensive at multi-TB scale, while FSx for Lustre and FSx for NetApp ONTAP tier cold data down to pennies per GB. Compare all three.",
         "cta_text": "Pass AWS SAA-C03, SAP-C03 & DEA-C01 storage tradeoff questions effortlessly:",
         "cta_link": "https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&utm_source=aws-cloud-tools&utm_medium=fsx-efs",
-        "cta_btn": "Unlock CloudCert Lab Pro ($19.99) →",
+        "cta_btn": "Unlock CloudCert Lab Pro ($3.99) →",
         "faqs": [
             ("Why is Amazon EFS Standard more expensive than FSx at scale?", "EFS Standard costs ~$0.30/GB-month (Multi-AZ) plus Elastic throughput ($0.03/GB read, $0.06/GB write), making it ideal for small serverless/container shares but costly for 10+ TB datasets unless aggressively tiered to EFS IA ($0.016/GB) or Archive ($0.008/GB)."),
             ("When should I choose FSx for Lustre over EFS?", "For GPU/AI training, HPC, and analytics pipelines reading directly from S3 at massive parallel throughput, FSx for Lustre avoids EFS per-GB read/write metering and supports Intelligent-Tiering cold storage under $0.005/GB-month."),
@@ -6443,7 +6443,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
         <a href="https://gabrielnino.com/cloudcert-lab/" target="_blank" rel="noopener">CloudCert Lab</a>
         <a href="https://gabhack.github.io/turingtec-agent-studio/" target="_blank" rel="noopener">AI Agent Studio</a>
         <a href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Live AI Agents</a>
-        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Pro Vault 4,220 Qs ($19.99)</a>
+        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=nav" target="_blank" rel="noopener">Pro Vault 4,220 Qs ($3.99)</a>
       </nav>
     </div>
   </header>
@@ -6471,7 +6471,7 @@ def page_shell(title, desc, canonical, schema_obj, content, depth=0):
           <p>Run our free GitHub Action &amp; MCP Server (<code>aws-finops-guard</code>), grab the bestselling <strong>MCP &amp; AI Agents Paperback</strong>, or license our FinOps &amp; CloudCert Vault Kits for your team.</p>
         </div>
         <div class="btn-row" style="margin-top:0;">
-          <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=b2b-card&amp;utm_campaign=gumroad-kits" target="_blank" rel="noopener">Pro Vault ($19.99) →</a>
+          <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=b2b-card&amp;utm_campaign=gumroad-kits" target="_blank" rel="noopener">Pro Vault ($3.99) →</a>
           <a class="btn" href="https://www.amazon.com/dp/B0HVHRX4YP" target="_blank" rel="noopener">MCP Paperback (Amazon)</a>
           <a class="btn" href="https://turingagentes.com/?utm_source=aws-cloud-tools&amp;utm_medium=b2b-card&amp;utm_campaign=finops-audit" target="_blank" rel="noopener">TuringAgentes B2B</a>
         </div>
@@ -6591,7 +6591,7 @@ def main():
         <div style="color:var(--muted); font-size:0.9rem; margin-top:0.2rem;">Explore our open-core CLI/MCP tools, 4,220-question 16-cert exam simulator, and self-hosted AI Agent kits.</div>
       </div>
       <div class="btn-row" style="margin-top:0;">
-        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Unlock 4,220 Qs Pro Vault ($19.99) →</a>
+        <a class="btn btn-primary" href="https://gabbler407.gumroad.com/l/cloudcert-lab-pro?wanted=true&amp;utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Unlock 4,220 Qs Pro Vault ($3.99) →</a>
         <a class="btn" href="https://gabrielnino.com/cloudcert-lab/?utm_source=aws-cloud-tools&amp;utm_medium=home-cta" target="_blank" rel="noopener">Try 240 Free Exam Qs</a>
       </div>
     </section>"""
@@ -6623,7 +6623,7 @@ def main():
         "",
         f"- Home Hub: {BASE_URL}/",
         "- Open-Core CLI + MCP: https://github.com/gabhack/aws-finops-guard",
-        "- Gumroad CloudCert Pro Vault ($19.99 · 4,220 Qs · 16 Certs): https://gabbler407.gumroad.com/l/cloudcert-lab-pro",
+        "- Gumroad CloudCert Pro Vault ($3.99 · 4,220 Qs · 16 Certs): https://gabbler407.gumroad.com/l/cloudcert-lab-pro",
         "- CloudCert Lab Simulator (16 Certs / 4,220 Qs): https://gabrielnino.com/cloudcert-lab/",
         "- Live B2B AI Employees: https://turingagentes.com/",
         "",

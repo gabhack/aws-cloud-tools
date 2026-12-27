@@ -3,8 +3,10 @@
 > 100% client-side, zero-credential AWS & AI developer utilities built by TuringTec: IAM Policy Auditor, Bedrock/LLM Token Cost Calculator, EventBridge 6-Field Cron Builder, ECS Fargate Graviton Calculator, DynamoDB On-Demand vs Provisioned Calculator, and Terraform FinOps Linter.
 
 - Home Hub: https://gabhack.github.io/aws-cloud-tools/
-- Open-Core CLI + MCP: https://github.com/gabhack/aws-finops-guard
-- Gumroad CloudCert Pro Vault ($19.99 · 4,220 Qs · 16 Certs): https://gabbler407.gumroad.com/l/cloudcert-lab-pro
+- Open-Core CLI + MCP + VS Code v0.1.2 (Pro $7): https://github.com/gabhack/aws-finops-guard
+- 48h Async AWS & LLM FinOps Audit ($99): https://gabrielnino.com/finops-audit/ (Checkout: https://gabbler407.gumroad.com/l/aws-finops-audit-99)
+- Gabriel Niño Hub & Services: https://gabrielnino.com/ | Workshops: https://gabrielnino.com/taller-ia/ | MCP Sprints: https://gabrielnino.com/sprints/
+- Gumroad CloudCert Pro Vault ($3.99 · 4,220 Qs · 16 Certs): https://gabbler407.gumroad.com/l/cloudcert-lab-pro
 - CloudCert Lab Simulator (16 Certs / 4,220 Qs): https://gabhack.github.io/cloudcert-lab/
 - Live B2B AI Employees: https://turingagentes.com/
 

@@ -104,7 +104,14 @@
 99. **[RunPod vs Modal vs Lambda Labs vs AWS SageMaker GPU Calculator](https://gabrielnino.com/aws-cloud-tools/tools/runpod-vs-modal-vs-lambda-labs-vs-aws-sagemaker-gpu-calculator/)** — Compare monthly AI GPU inference costs for NVIDIA H100 (80GB) and Blackwell B200 across RunPod, Modal (scale-to-zero per-second), Lambda Labs, and AWS SageMaker/EC2 P5/P6 including egress.
 100. **[Render vs Railway vs Fly.io vs AWS ECS Fargate Cost Calculator](https://gabrielnino.com/aws-cloud-tools/tools/render-vs-railway-vs-fly-io-vs-aws-ecs-fargate-calculator/)** — Compare monthly container & web-app hosting costs across Render, Railway, Fly.io, and AWS ECS Fargate (with ALB, NAT Gateway, egress & optional DevOps engineering TCO).
 
-## Related TuringTec Ecosystem
+## Gabriel Niño · Cloud & AI Ecosystem
+- **Main Hub (42 KDP Books, Blog & Open-Source Tools):** [gabrielnino.com](https://gabrielnino.com/)
+- **48h Async AWS & LLM FinOps Audit (`$99` Flat):** [gabrielnino.com/finops-audit](https://gabrielnino.com/finops-audit/) ([Direct Checkout →](https://gabbler407.gumroad.com/l/aws-finops-audit-99))
+- **AWS & AI FinOps Guard `v1.1.2` (`$7` Pro License):** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard) ([Pro `$7` →](https://gabbler407.gumroad.com/l/aws-finops-guard-pro))
+- **CloudCert Lab Pro (`$3.99` · 16 Certs / 4,220 Scenarios):** [gabrielnino.com/cloudcert-lab](https://gabrielnino.com/cloudcert-lab/) ([Pro `$3.99` →](https://gabbler407.gumroad.com/l/cloudcert-lab-pro))
+- **Live AI & MCP Engineering Workshops:** [gabrielnino.com/taller-ia](https://gabrielnino.com/taller-ia/) · **Custom MCP Sprints:** [gabrielnino.com/sprints](https://gabrielnino.com/sprints/)
+
+### More Open-Core Projects & Books
 - **Open-Core CLI & MCP Server:** [gabhack/aws-finops-guard](https://github.com/gabhack/aws-finops-guard)
 - **AWS AI SaaS Terraform Starter (MIT):** [gabhack/aws-ai-saas-terraform-starter](https://github.com/gabhack/aws-ai-saas-terraform-starter)
 - **CloudCert Lab (16 Certs / 4,220 Scenarios):** [gabrielnino.com/cloudcert-lab](https://gabrielnino.com/cloudcert-lab/)
